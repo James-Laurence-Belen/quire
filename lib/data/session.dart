@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'library.dart';
 import 'store.dart';
@@ -139,6 +140,7 @@ class VaultController extends Notifier<VaultState> {
     final uid = state.uid;
     if (uid != null) await _storage.delete(key: _cacheKey(uid));
     await FirebaseAuth.instance.signOut();
+    await GoogleSignIn.instance.signOut();
   }
 }
 
@@ -155,6 +157,29 @@ final noteStoreProvider = Provider<NoteStore?>((ref) {
   return FirestoreNoteStore(uid: v.uid!, vault: v.vault!);
 });
 
-/// Google sign-in through Firebase (a browser sheet on Android).
-Future<void> signInWithGoogle() =>
-    FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider());
+/// The project's web OAuth client; Google issues ID tokens for it.
+const _webClientId =
+    '664805064237-qn61r5bqt9467g6a2k0fgj8qcb324qp5.apps.googleusercontent.com';
+
+var _googleReady = false;
+
+/// Google sign-in with the phone's own account picker, handed to Firebase.
+/// Returns quietly if the person backs out of the picker.
+Future<void> signInWithGoogle() async {
+  final google = GoogleSignIn.instance;
+  if (!_googleReady) {
+    await google.initialize(serverClientId: _webClientId);
+    _googleReady = true;
+  }
+  final GoogleSignInAccount account;
+  try {
+    account = await google.authenticate();
+  } on GoogleSignInException catch (e) {
+    if (e.code == GoogleSignInExceptionCode.canceled) return;
+    rethrow;
+  }
+  final idToken = account.authentication.idToken;
+  await FirebaseAuth.instance.signInWithCredential(
+    GoogleAuthProvider.credential(idToken: idToken),
+  );
+}

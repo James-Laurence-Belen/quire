@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -153,12 +152,10 @@ class _SignInState extends State<_SignIn> {
     });
     try {
       await signInWithGoogle();
-    } on FirebaseAuthException catch (e) {
+    } on Exception {
       if (!mounted) return;
       setState(
-        () => _error = e.code == 'web-context-canceled'
-            ? null
-            : "Couldn't sign in. Check your connection and try again.",
+        () => _error = "Couldn't sign in. Check your connection and try again.",
       );
     } finally {
       if (mounted) setState(() => _busy = false);
