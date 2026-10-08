@@ -5,22 +5,55 @@ import 'package:flutter/material.dart';
 import '../theme/quire_palette.dart';
 import '../theme/quire_theme.dart';
 
-/// The wax seal with a pressed "Q". Marks every sealed item.
+/// Roman numerals for page counts (docs/design/06 §5). Screen readers get
+/// the plain number from the owning widget's semantics label.
+String roman(int n) {
+  if (n <= 0) return '';
+  const values = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+  const glyphs = [
+    'M',
+    'CM',
+    'D',
+    'CD',
+    'C',
+    'XC',
+    'L',
+    'XL',
+    'X',
+    'IX',
+    'V',
+    'IV',
+    'I',
+  ];
+  final out = StringBuffer();
+  var rest = n;
+  for (var i = 0; i < values.length; i++) {
+    while (rest >= values[i]) {
+      out.write(glyphs[i]);
+      rest -= values[i];
+    }
+  }
+  return out.toString();
+}
+
+/// The wax seal with a pressed "Q": the logo, and the mark of every
+/// sealed item. Never a perfect circle.
 class WaxSeal extends StatelessWidget {
-  const WaxSeal({super.key, this.size = 26});
+  const WaxSeal({super.key, this.size = 26, this.semanticLabel = 'Sealed'});
 
   final double size;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
-    return Semantics(
-      label: 'Sealed',
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: _WaxSealPainter(p.seal, p.sealInk),
-      ),
+    final paint = CustomPaint(
+      size: Size.square(size),
+      painter: _WaxSealPainter(p.seal, p.sealInk),
     );
+    return semanticLabel == null
+        ? ExcludeSemantics(child: paint)
+        : Semantics(label: semanticLabel, child: paint);
   }
 }
 
@@ -32,9 +65,7 @@ class _WaxSealPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 28;
-    canvas.scale(s);
-    // An uneven pour, never a perfect circle.
+    canvas.scale(size.width / 28);
     final blob = Path()
       ..moveTo(14, 1.5)
       ..cubicTo(17.5, 1.2, 19.6, 3.4, 22, 4.6)
@@ -46,24 +77,32 @@ class _WaxSealPainter extends CustomPainter {
       ..cubicTo(1.4, 9.8, 2.8, 6.6, 5.6, 4.4)
       ..cubicTo(7.9, 2.6, 10.6, 1.6, 14, 1.5)
       ..close();
+    // Wax stands slightly proud of the surface it's poured on.
+    canvas.drawShadow(blob, Colors.black, 1.6, false);
     canvas.drawPath(blob, Paint()..color = wax);
+    // The die's pressed ring, catching a little light on its lower edge.
     canvas.drawCircle(
       const Offset(14, 14),
       8.4,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.black.withValues(alpha: 0.28),
+        ..strokeWidth = 1.1
+        ..color = Colors.black.withValues(alpha: 0.32),
+    );
+    canvas.drawArc(
+      Rect.fromCircle(center: const Offset(14, 14.6), radius: 8.4),
+      0.4,
+      2.3,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = Colors.white.withValues(alpha: 0.18),
     );
     final q = TextPainter(
       text: TextSpan(
         text: 'Q',
-        style: TextStyle(
-          fontFamily: QuireTheme.textFamily,
-          fontSize: 12,
-          fontVariations: const [FontVariation('wght', 640)],
-          color: letter,
-        ),
+        style: QuireTheme.caslon(12, weight: 700).copyWith(color: letter),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -75,7 +114,7 @@ class _WaxSealPainter extends CustomPainter {
       old.wax != wax || old.letter != letter;
 }
 
-/// Steel paperclip: the pin.
+/// Brass paperclip: the pin.
 class Paperclip extends StatelessWidget {
   const Paperclip({super.key, this.height = 30});
 
@@ -87,7 +126,7 @@ class Paperclip extends StatelessWidget {
       label: 'Pinned',
       child: CustomPaint(
         size: Size(height * 14 / 31, height),
-        painter: _PaperclipPainter(QuirePalette.of(context).steel),
+        painter: _PaperclipPainter(QuirePalette.of(context).brass),
       ),
     );
   }
@@ -114,7 +153,7 @@ class _PaperclipPainter extends CustomPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.7
+        ..strokeWidth = 1.8
         ..strokeCap = StrokeCap.round
         ..color = color,
     );
@@ -124,95 +163,93 @@ class _PaperclipPainter extends CustomPainter {
   bool shouldRepaint(_PaperclipPainter old) => old.color != color;
 }
 
-/// A rubber date stamp in violet ink.
-class DateStamp extends StatelessWidget {
-  const DateStamp(this.text, {super.key});
+/// Binding thread: Quire's only divider. Stitches vary slightly in length
+/// and lift, like hand sewing; [seed] keeps each thread's pattern stable.
+class StitchedThread extends StatelessWidget {
+  const StitchedThread({super.key, this.seed = 0, this.color});
 
-  final String text;
+  final int seed;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final p = QuirePalette.of(context);
-    return Transform.rotate(
-      angle: -2.2 * math.pi / 180,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 2, 6, 3),
-        decoration: BoxDecoration(
-          border: Border.all(color: p.stamp, width: 1.4),
-          borderRadius: BorderRadius.circular(3),
-        ),
-        child: Text(
-          text.toUpperCase(),
-          style: QuireTheme.typed(
-            p.stamp,
-            size: 11.5,
-          ).copyWith(fontWeight: FontWeight.w700),
-        ),
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: const Size(double.infinity, 4),
+        painter: _ThreadPainter(color ?? QuirePalette.of(context).thread, seed),
       ),
     );
   }
 }
 
-/// A tag, drawn as the tab of a guide card. Each tag owns a fixed cut
-/// position (0–4), so the same tag lines up down a whole stack of cards.
+class _ThreadPainter extends CustomPainter {
+  _ThreadPainter(this.color, this.seed);
+
+  final Color color;
+  final int seed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rnd = math.Random(seed);
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.3
+      ..strokeCap = StrokeCap.round;
+    final y = size.height / 2;
+    var x = 0.0;
+    while (x < size.width) {
+      final len = 7 + rnd.nextDouble() * 3;
+      final lift = (rnd.nextDouble() - 0.5) * 0.9;
+      final end = math.min(x + len, size.width);
+      canvas.drawLine(Offset(x, y + lift), Offset(end, y - lift), paint);
+      x = end + 4 + rnd.nextDouble() * 1.5;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ThreadPainter old) =>
+      old.color != color || old.seed != seed;
+}
+
+/// A tag, drawn as an index tab. Each tag owns a cut position (0–4), so the
+/// same tag starts in the same column across the desk.
 class TagTabData {
   const TagTabData(this.name, this.color, this.cut);
 
   final String name;
-  final GuideColor color;
+  final TabColor color;
   final int cut;
 }
 
+/// Tabs along the top edge of a sheet. Sized to their names (never cut);
+/// a tab that would collide steps right.
 class TagTabs extends StatelessWidget {
-  const TagTabs({super.key, required this.tags, this.compact = false});
+  const TagTabs({super.key, required this.tags});
 
   static const _cuts = 5;
   static const _gap = 3.0;
 
-  /// Tab height follows the phone's text size, so names never clip.
   static double heightOf(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(11) + 8;
+      MediaQuery.textScalerOf(context).scale(12) + 8;
 
   final List<TagTabData> tags;
 
-  /// Too narrow for cut positions (a notebook cover): tabs sit side by side.
-  final bool compact;
-
   @override
   Widget build(BuildContext context) {
-    final height = heightOf(context);
-    if (compact) {
-      // Whole tabs that don't fit drop out of sight; a name is never cut.
-      // The notebook's semantics label still lists every tag.
-      return SizedBox(
-        height: height,
-        child: ClipRect(
-          child: Wrap(
-            spacing: _gap,
-            children: [
-              for (final tag in tags)
-                SizedBox(height: height, child: _Tab(tag)),
-            ],
-          ),
-        ),
-      );
-    }
     final ordered = [...tags]..sort((a, b) => a.cut.compareTo(b.cut));
     return SizedBox(
-      height: height,
+      height: heightOf(context),
       child: CustomMultiChildLayout(
         delegate: _CutLayout(ordered.map((t) => t.cut).toList()),
         children: [
           for (var i = 0; i < ordered.length; i++)
-            LayoutId(id: i, child: _Tab(ordered[i])),
+            LayoutId(id: i, child: TagTab(ordered[i])),
         ],
       ),
     );
   }
 }
 
-/// Each tab starts at its tag's cut position; a tab that would collide with
-/// the one before it steps right instead. Tabs are sized to their names.
 class _CutLayout extends MultiChildLayoutDelegate {
   _CutLayout(this.cuts);
 
@@ -221,7 +258,7 @@ class _CutLayout extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     final slot = (size.width - 24) / TagTabs._cuts;
-    var right = 0.0;
+    var right = double.negativeInfinity;
     for (var i = 0; i < cuts.length; i++) {
       final child = layoutChild(
         i,
@@ -231,10 +268,7 @@ class _CutLayout extends MultiChildLayoutDelegate {
           maxHeight: size.height,
         ),
       );
-      final start = 12 + cuts[i] * slot;
-      final x = i == 0
-          ? start
-          : (start > right + TagTabs._gap ? start : right + TagTabs._gap);
+      final x = math.max(12 + cuts[i] * slot, right + TagTabs._gap);
       positionChild(i, Offset(x, 0));
       right = x + child.width;
     }
@@ -244,33 +278,38 @@ class _CutLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_CutLayout old) => old.cuts.join() != cuts.join();
 }
 
-class _Tab extends StatelessWidget {
-  const _Tab(this.tag);
+class TagTab extends StatelessWidget {
+  const TagTab(this.tag, {super.key, this.vertical = false});
 
   final TagTabData tag;
+
+  /// Reads top to bottom, for a tab rising out of a spine.
+  final bool vertical;
 
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
+    final label = Text(
+      tag.name,
+      maxLines: 1,
+      softWrap: false,
+      style: QuireTheme.caslon(
+        12,
+        weight: 600,
+        height: 1,
+      ).copyWith(color: tag.color.text(p)),
+    );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: vertical
+          ? const EdgeInsets.fromLTRB(3, 6, 3, 4)
+          : const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: tag.color.fill(p),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
       ),
-      // Width hugs the name; height fills the tab row.
-      child: Align(
-        widthFactor: 1,
-        child: Text(
-          tag.name,
-          maxLines: 1,
-          softWrap: false,
-          style: QuireTheme.typed(
-            tag.color.text(p),
-            size: 11,
-          ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.2),
-        ),
-      ),
+      child: vertical
+          ? RotatedBox(quarterTurns: 1, child: label)
+          : Align(widthFactor: 1, child: label),
     );
   }
 }

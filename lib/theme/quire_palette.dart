@@ -1,110 +1,120 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
-/// Colors for one light mode. Two instances exist: [QuirePalette.daylight]
-/// and [QuirePalette.lamplight]. Widgets read the active one with
-/// `QuirePalette.of(context)`.
+/// Colors for one light mode (docs/design/07-design-system.md).
+/// Read the active one with `QuirePalette.of(context)`.
 @immutable
 class QuirePalette extends ThemeExtension<QuirePalette> {
   const QuirePalette({
-    required this.box,
-    required this.onBox,
-    required this.ground,
-    required this.onGround,
-    required this.onGroundSoft,
-    required this.card,
+    required this.paper,
+    required this.paperRaised,
     required this.ink,
     required this.inkSoft,
-    required this.headRule,
-    required this.ruling,
-    required this.stamp,
+    required this.rule,
+    required this.marginLine,
+    required this.thread,
+    required this.brass,
+    required this.brassLit,
     required this.seal,
     required this.sealInk,
-    required this.steel,
+    required this.shelf,
+    required this.shelfEdge,
     required this.shadow,
-    required this.fab,
-    required this.onFab,
+    required this.glow,
+    required this.vignette,
+    required this.desk,
+    required this.deskLip,
+    required this.onBrass,
     required this.night,
   });
 
-  /// The card box: app bar and shell.
-  final Color box;
-  final Color onBox;
+  /// Lamplight's darker room edges; transparent by day.
+  final Color vignette;
 
-  /// Inside of the box, behind the cards, and the text set directly on it.
-  final Color ground;
-  final Color onGround;
-  final Color onGroundSoft;
+  /// The desk below the shelves: its own plane, with a front lip.
+  final Color desk;
+  final Color deskLip;
 
-  /// Index card stock.
-  final Color card;
+  /// Text and icons on brass (the ribbon).
+  final Color onBrass;
+
+  final Color paper;
+  final Color paperRaised;
   final Color ink;
   final Color inkSoft;
 
-  /// The red line across the head of every card.
-  final Color headRule;
+  /// Lines on the paper.
+  final Color rule;
 
-  /// Pale blue ruled lines.
-  final Color ruling;
+  /// Faded-rose ledger margin line. Never seal red.
+  final Color marginLine;
 
-  /// Violet rubber-stamp ink for dates.
-  final Color stamp;
+  /// Binding thread: the only divider.
+  final Color thread;
 
-  /// Wax seal. Used for seals and nothing else.
+  /// Hardware only: paperclip, lamp, ribbon, frames.
+  final Color brass;
+
+  /// The lamp when it is on.
+  final Color brassLit;
+
+  /// Wax seals and nothing else.
   final Color seal;
   final Color sealInk;
 
-  /// Binder rings and paperclips.
-  final Color steel;
+  /// Shelf boards: the plank face and its darker front edge.
+  final Color shelf;
+  final Color shelfEdge;
   final Color shadow;
 
-  /// The primary action. Holds 3:1 against both the ground and the cards.
-  final Color fab;
-  final Color onFab;
+  /// Lamplight's warm glow from the top; transparent by day.
+  final Color glow;
 
-  /// Whether card stocks and guide tabs use their night values.
+  /// Whether cloth and tabs use their night values.
   final bool night;
 
   static const daylight = QuirePalette(
-    box: Color(0xFF1E5B57),
-    onBox: Color(0xFFF2F7F5),
-    ground: Color(0xFFDCE7E4),
-    onGround: Color(0xFF1E1B18),
-    onGroundSoft: Color(0xFF4F5653),
-    card: Color(0xFFFBFBF8),
-    ink: Color(0xFF1E1B18),
-    inkSoft: Color(0xFF5A5650),
-    headRule: Color(0xFFD8343F),
-    ruling: Color(0xFFB9D3EC),
-    stamp: Color(0xFF5A3E9B),
-    seal: Color(0xFF7E1F2A),
-    sealInk: Color(0xFFF3D9D3),
-    steel: Color(0xFF7C878A),
-    shadow: Color(0x2E0B2A27),
-    fab: Color(0xFF1E5B57),
-    onFab: Color(0xFFF2F7F5),
+    paper: Color(0xFFEADFCB),
+    paperRaised: Color(0xFFF1E8D6),
+    ink: Color(0xFF2B211A),
+    inkSoft: Color(0xFF6A5A4A),
+    rule: Color(0x38785A37),
+    marginLine: Color(0x66B06060),
+    thread: Color(0xFF8C7558),
+    brass: Color(0xFF8E6E2F),
+    brassLit: Color(0xFF8E6E2F),
+    seal: Color(0xFF8A1F24),
+    sealInk: Color(0xFFF0D9B8),
+    shelf: Color(0xFFB89A6E),
+    shelfEdge: Color(0xFF8F7550),
+    shadow: Color(0x40281A0C),
+    glow: Color(0x00ECA450),
+    vignette: Color(0x00000000),
+    desk: Color(0xFFD9C8A8),
+    deskLip: Color(0xFFB59C74),
+    onBrass: Color(0xFFF7F0E2),
     night: false,
   );
 
-  /// Night: the open card box itself is the ground; cards are dark stock
-  /// lifted off it.
   static const lamplight = QuirePalette(
-    box: Color(0xFF1E5B57),
-    onBox: Color(0xFFEEF3F1),
-    ground: Color(0xFF1E5B57),
-    onGround: Color(0xFFF0F4F2),
-    onGroundSoft: Color(0xFFC9D6D2),
-    card: Color(0xFF123A37),
-    ink: Color(0xFFE9EDE9),
-    inkSoft: Color(0xFFAFC0BB),
-    headRule: Color(0xFFDB7378),
-    ruling: Color(0xFF2B5A60),
-    stamp: Color(0xFFBFAEF0),
-    seal: Color(0xFF9A2B37),
-    sealInk: Color(0xFFF3D9D3),
-    steel: Color(0xFF9AA7AA),
-    shadow: Color(0x59000000),
-    fab: Color(0xFFE9E4D6),
-    onFab: Color(0xFF123A37),
+    paper: Color(0xFF1C140F),
+    paperRaised: Color(0xFF2A1F17),
+    ink: Color(0xFFEADBC3),
+    inkSoft: Color(0xFFB8A487),
+    rule: Color(0x1FEADBC3),
+    marginLine: Color(0x4DC87873),
+    thread: Color(0xFF9C8566),
+    brass: Color(0xFFC9A45C),
+    brassLit: Color(0xFFF0B85A),
+    seal: Color(0xFFA0262C),
+    sealInk: Color(0xFFF0D9B8),
+    shelf: Color(0xFF4A3524),
+    shelfEdge: Color(0xFF33241A),
+    shadow: Color(0x80000000),
+    glow: Color(0x38ECA450),
+    vignette: Color(0x59000000),
+    desk: Color(0xFF261A12),
+    deskLip: Color(0xFF3A2819),
+    onBrass: Color(0xFF1C140F),
     night: true,
   );
 
@@ -119,101 +129,70 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
     if (other == null) return this;
     Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
     return QuirePalette(
-      box: mix(box, other.box),
-      onBox: mix(onBox, other.onBox),
-      ground: mix(ground, other.ground),
-      onGround: mix(onGround, other.onGround),
-      onGroundSoft: mix(onGroundSoft, other.onGroundSoft),
-      card: mix(card, other.card),
+      paper: mix(paper, other.paper),
+      paperRaised: mix(paperRaised, other.paperRaised),
       ink: mix(ink, other.ink),
       inkSoft: mix(inkSoft, other.inkSoft),
-      headRule: mix(headRule, other.headRule),
-      ruling: mix(ruling, other.ruling),
-      stamp: mix(stamp, other.stamp),
+      rule: mix(rule, other.rule),
+      marginLine: mix(marginLine, other.marginLine),
+      thread: mix(thread, other.thread),
+      brass: mix(brass, other.brass),
+      brassLit: mix(brassLit, other.brassLit),
       seal: mix(seal, other.seal),
       sealInk: mix(sealInk, other.sealInk),
-      steel: mix(steel, other.steel),
+      shelf: mix(shelf, other.shelf),
+      shelfEdge: mix(shelfEdge, other.shelfEdge),
       shadow: mix(shadow, other.shadow),
-      fab: mix(fab, other.fab),
-      onFab: mix(onFab, other.onFab),
+      glow: mix(glow, other.glow),
+      vignette: mix(vignette, other.vignette),
+      desk: mix(desk, other.desk),
+      deskLip: mix(deskLip, other.deskLip),
+      onBrass: mix(onBrass, other.onBrass),
       night: t < 0.5 ? night : other.night,
     );
   }
 }
 
-/// The eight card stocks a notebook cover can be. Day stocks carry dark
-/// ink; night stocks are the same hues at low value and carry light ink.
-/// Both pass 4.5:1.
-enum CardStock {
-  canary('Canary', Color(0xFFF2D23C), Color(0xFF6E5E16)),
-  tangerine('Tangerine', Color(0xFFF2A541), Color(0xFF7A4C17)),
-  salmon('Salmon', Color(0xFFF08A6C), Color(0xFF7E3B2C)),
-  rose('Rose', Color(0xFFEE9BB5), Color(0xFF7A3A50)),
-  lilac('Lilac', Color(0xFFB9A3E3), Color(0xFF4E3F7A)),
-  sky('Sky', Color(0xFF7FB6E8), Color(0xFF2C5378)),
-  mint('Mint', Color(0xFF7FCFA8), Color(0xFF255E48)),
-  kraft('Kraft', Color(0xFFC9A06A), Color(0xFF634A2A));
+/// The eight bookcloths a notebook can be bound in. Gold-foil titles pass
+/// 4.5:1 on every cloth, day and night.
+enum Cloth {
+  bottleGreen('Bottle green', Color(0xFF2F4A3A), Color(0xFF263D30)),
+  burgundy('Burgundy', Color(0xFF5E2330), Color(0xFF4E1D28)),
+  tobacco('Tobacco', Color(0xFF5E4128), Color(0xFF4F3622)),
+  slate('Slate', Color(0xFF3B444D), Color(0xFF313941)),
+  navy('Navy', Color(0xFF26324A), Color(0xFF1F2A3E)),
+  moss('Moss', Color(0xFF3A4728), Color(0xFF303B21)),
+  plum('Plum', Color(0xFF4A2742), Color(0xFF3E2037)),
+  charcoal('Charcoal', Color(0xFF2E2C2A), Color(0xFF262422));
 
-  const CardStock(this.label, this.day, this.nightColor);
+  const Cloth(this.label, this.day, this.nightColor);
 
   final String label;
   final Color day;
   final Color nightColor;
 
-  static const _dayInk = Color(0xFF1E1B18);
-  static const _nightInk = Color(0xFFF2EFE8);
+  static const foil = Color(0xFFD6B26A);
+  static const foilNight = Color(0xFFDDBB76);
 
-  Color cover(QuirePalette p) => p.night ? nightColor : day;
-  Color inkOn(QuirePalette p) => p.night ? _nightInk : _dayInk;
+  Color of(QuirePalette p) => p.night ? nightColor : day;
+  static Color foilOf(QuirePalette p) => p.night ? foilNight : foil;
 }
 
-/// Guide-card colors for tags. Each tag also owns a fixed cut position,
-/// so the same tag starts in the same column across a stack.
-enum GuideColor {
-  manila(
-    Color(0xFFE9D29A),
-    Color(0xFF6E5A24),
-    Color(0xFF5E4E22),
-    Color(0xFFF3E7C2),
-  ),
-  pink(
-    Color(0xFFF4C2CF),
-    Color(0xFF7A3A4B),
-    Color(0xFF6B3444),
-    Color(0xFFF7D9E1),
-  ),
-  blue(
-    Color(0xFFBFD8F2),
-    Color(0xFF2E5378),
-    Color(0xFF2B4A6B),
-    Color(0xFFD6E6F7),
-  ),
-  green(
-    Color(0xFFC6E5C3),
-    Color(0xFF2F5E2C),
-    Color(0xFF2E5530),
-    Color(0xFFD7EED5),
-  ),
-  lilac(
-    Color(0xFFDCCFF1),
-    Color(0xFF4F3C7A),
-    Color(0xFF46386E),
-    Color(0xFFE6DDF7),
-  ),
-  peach(
-    Color(0xFFF6CDA9),
-    Color(0xFF7A4A22),
-    Color(0xFF6B4426),
-    Color(0xFFF8DEC8),
-  );
+/// Tag tab colors: muted by day with ink text, deep by night with light text.
+enum TabColor {
+  ochre(Color(0xFFDDBF8A), Color(0xFF6E5532)),
+  sage(Color(0xFFB9C7A8), Color(0xFF4A5A40)),
+  rose(Color(0xFFDDB1A4), Color(0xFF6E4036)),
+  slateBlue(Color(0xFFB6C0CF), Color(0xFF43506A)),
+  lavender(Color(0xFFCBBFDB), Color(0xFF54476E)),
+  clay(Color(0xFFD2A98E), Color(0xFF6A4530));
 
-  const GuideColor(this.dayFill, this.dayText, this.nightFill, this.nightText);
+  const TabColor(this.dayFill, this.nightFill);
 
   final Color dayFill;
-  final Color dayText;
   final Color nightFill;
-  final Color nightText;
 
   Color fill(QuirePalette p) => p.night ? nightFill : dayFill;
-  Color text(QuirePalette p) => p.night ? nightText : dayText;
+  Color text(QuirePalette p) =>
+      p.night ? const Color(0xFFF1E4CC) : const Color(0xFF2B211A);
 }

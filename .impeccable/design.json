@@ -1,1226 +1,177 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-08T09:50:52+00:00",
+  "generatedAt": "2026-10-08T12:00:00+00:00",
   "title": "Design System: Quire",
   "extensions": {
     "colorMeta": {
-      "box": {
-        "role": "primary",
-        "displayName": "Card-Box Teal",
-        "canonical": "oklch(43.1% 0.062 189.0)",
-        "tonalRamp": [
-          "oklch(15% 0.062 189.0)",
-          "oklch(26% 0.062 189.0)",
-          "oklch(37% 0.062 189.0)",
-          "oklch(48% 0.062 189.0)",
-          "oklch(59% 0.062 189.0)",
-          "oklch(70% 0.062 189.0)",
-          "oklch(82% 0.062 189.0)",
-          "oklch(95% 0.062 189.0)"
-        ]
-      },
-      "on-box-day": {
-        "role": "neutral",
-        "displayName": "On Box",
-        "canonical": "oklch(97.2% 0.006 170.4)",
-        "tonalRamp": [
-          "oklch(15% 0.006 170.4)",
-          "oklch(26% 0.006 170.4)",
-          "oklch(37% 0.006 170.4)",
-          "oklch(48% 0.006 170.4)",
-          "oklch(59% 0.006 170.4)",
-          "oklch(70% 0.006 170.4)",
-          "oklch(82% 0.006 170.4)",
-          "oklch(95% 0.006 170.4)"
-        ]
-      },
-      "on-box-night": {
-        "role": "neutral",
-        "displayName": "On Box (lamplight)",
-        "canonical": "oklch(96.0% 0.006 170.4)",
-        "tonalRamp": [
-          "oklch(15% 0.006 170.4)",
-          "oklch(26% 0.006 170.4)",
-          "oklch(37% 0.006 170.4)",
-          "oklch(48% 0.006 170.4)",
-          "oklch(59% 0.006 170.4)",
-          "oklch(70% 0.006 170.4)",
-          "oklch(82% 0.006 170.4)",
-          "oklch(95% 0.006 170.4)"
-        ]
-      },
-      "ground-day": {
-        "role": "neutral",
-        "displayName": "Teal-Grey Ground",
-        "canonical": "oklch(91.9% 0.012 178.0)",
-        "tonalRamp": [
-          "oklch(15% 0.012 178.0)",
-          "oklch(26% 0.012 178.0)",
-          "oklch(37% 0.012 178.0)",
-          "oklch(48% 0.012 178.0)",
-          "oklch(59% 0.012 178.0)",
-          "oklch(70% 0.012 178.0)",
-          "oklch(82% 0.012 178.0)",
-          "oklch(95% 0.012 178.0)"
-        ]
-      },
-      "on-ground-soft-day": {
-        "role": "neutral",
-        "displayName": "On Ground Soft",
-        "canonical": "oklch(44.6% 0.010 168.3)",
-        "tonalRamp": [
-          "oklch(15% 0.010 168.3)",
-          "oklch(26% 0.010 168.3)",
-          "oklch(37% 0.010 168.3)",
-          "oklch(48% 0.010 168.3)",
-          "oklch(59% 0.010 168.3)",
-          "oklch(70% 0.010 168.3)",
-          "oklch(82% 0.010 168.3)",
-          "oklch(95% 0.010 168.3)"
-        ]
-      },
-      "on-ground-night": {
-        "role": "neutral",
-        "displayName": "On Ground (lamplight)",
-        "canonical": "oklch(96.4% 0.005 165.0)",
-        "tonalRamp": [
-          "oklch(15% 0.005 165.0)",
-          "oklch(26% 0.005 165.0)",
-          "oklch(37% 0.005 165.0)",
-          "oklch(48% 0.005 165.0)",
-          "oklch(59% 0.005 165.0)",
-          "oklch(70% 0.005 165.0)",
-          "oklch(82% 0.005 165.0)",
-          "oklch(95% 0.005 165.0)"
-        ]
-      },
-      "on-ground-soft-night": {
-        "role": "neutral",
-        "displayName": "On Ground Soft (lamplight)",
-        "canonical": "oklch(86.5% 0.015 175.7)",
-        "tonalRamp": [
-          "oklch(15% 0.015 175.7)",
-          "oklch(26% 0.015 175.7)",
-          "oklch(37% 0.015 175.7)",
-          "oklch(48% 0.015 175.7)",
-          "oklch(59% 0.015 175.7)",
-          "oklch(70% 0.015 175.7)",
-          "oklch(82% 0.015 175.7)",
-          "oklch(95% 0.015 175.7)"
-        ]
-      },
-      "card-day": {
-        "role": "neutral",
-        "displayName": "Card Stock White",
-        "canonical": "oklch(98.7% 0.004 106.5)",
-        "tonalRamp": [
-          "oklch(15% 0.004 106.5)",
-          "oklch(26% 0.004 106.5)",
-          "oklch(37% 0.004 106.5)",
-          "oklch(48% 0.004 106.5)",
-          "oklch(59% 0.004 106.5)",
-          "oklch(70% 0.004 106.5)",
-          "oklch(82% 0.004 106.5)",
-          "oklch(95% 0.004 106.5)"
-        ]
-      },
-      "card-night": {
-        "role": "neutral",
-        "displayName": "Night Stock",
-        "canonical": "oklch(31.9% 0.045 188.3)",
-        "tonalRamp": [
-          "oklch(15% 0.045 188.3)",
-          "oklch(26% 0.045 188.3)",
-          "oklch(37% 0.045 188.3)",
-          "oklch(48% 0.045 188.3)",
-          "oklch(59% 0.045 188.3)",
-          "oklch(70% 0.045 188.3)",
-          "oklch(82% 0.045 188.3)",
-          "oklch(95% 0.045 188.3)"
-        ]
-      },
-      "ink-day": {
-        "role": "neutral",
-        "displayName": "Card Ink",
-        "canonical": "oklch(22.4% 0.007 67.4)",
-        "tonalRamp": [
-          "oklch(15% 0.007 67.4)",
-          "oklch(26% 0.007 67.4)",
-          "oklch(37% 0.007 67.4)",
-          "oklch(48% 0.007 67.4)",
-          "oklch(59% 0.007 67.4)",
-          "oklch(70% 0.007 67.4)",
-          "oklch(82% 0.007 67.4)",
-          "oklch(95% 0.007 67.4)"
-        ]
-      },
-      "ink-soft-day": {
-        "role": "neutral",
-        "displayName": "Ink Soft",
-        "canonical": "oklch(45.5% 0.011 78.2)",
-        "tonalRamp": [
-          "oklch(15% 0.011 78.2)",
-          "oklch(26% 0.011 78.2)",
-          "oklch(37% 0.011 78.2)",
-          "oklch(48% 0.011 78.2)",
-          "oklch(59% 0.011 78.2)",
-          "oklch(70% 0.011 78.2)",
-          "oklch(82% 0.011 78.2)",
-          "oklch(95% 0.011 78.2)"
-        ]
-      },
-      "ink-night": {
-        "role": "neutral",
-        "displayName": "Card Ink (Lamplight)",
-        "canonical": "oklch(94.2% 0.007 145.5)",
-        "tonalRamp": [
-          "oklch(15% 0.007 145.5)",
-          "oklch(26% 0.007 145.5)",
-          "oklch(37% 0.007 145.5)",
-          "oklch(48% 0.007 145.5)",
-          "oklch(59% 0.007 145.5)",
-          "oklch(70% 0.007 145.5)",
-          "oklch(82% 0.007 145.5)",
-          "oklch(95% 0.007 145.5)"
-        ]
-      },
-      "ink-soft-night": {
-        "role": "neutral",
-        "displayName": "Ink Soft (lamplight)",
-        "canonical": "oklch(79.3% 0.020 176.3)",
-        "tonalRamp": [
-          "oklch(15% 0.020 176.3)",
-          "oklch(26% 0.020 176.3)",
-          "oklch(37% 0.020 176.3)",
-          "oklch(48% 0.020 176.3)",
-          "oklch(59% 0.020 176.3)",
-          "oklch(70% 0.020 176.3)",
-          "oklch(82% 0.020 176.3)",
-          "oklch(95% 0.020 176.3)"
-        ]
-      },
-      "head-rule-day": {
-        "role": "neutral",
-        "displayName": "Head-Rule Red",
-        "canonical": "oklch(58.3% 0.199 22.8)",
-        "tonalRamp": [
-          "oklch(15% 0.199 22.8)",
-          "oklch(26% 0.199 22.8)",
-          "oklch(37% 0.199 22.8)",
-          "oklch(48% 0.199 22.8)",
-          "oklch(59% 0.199 22.8)",
-          "oklch(70% 0.199 22.8)",
-          "oklch(82% 0.199 22.8)",
-          "oklch(95% 0.199 22.8)"
-        ]
-      },
-      "head-rule-night": {
-        "role": "neutral",
-        "displayName": "Head-Rule Red (Lamplight)",
-        "canonical": "oklch(67.5% 0.130 18.1)",
-        "tonalRamp": [
-          "oklch(15% 0.130 18.1)",
-          "oklch(26% 0.130 18.1)",
-          "oklch(37% 0.130 18.1)",
-          "oklch(48% 0.130 18.1)",
-          "oklch(59% 0.130 18.1)",
-          "oklch(70% 0.130 18.1)",
-          "oklch(82% 0.130 18.1)",
-          "oklch(95% 0.130 18.1)"
-        ]
-      },
-      "ruling-day": {
-        "role": "neutral",
-        "displayName": "Ruling Blue",
-        "canonical": "oklch(85.6% 0.045 247.3)",
-        "tonalRamp": [
-          "oklch(15% 0.045 247.3)",
-          "oklch(26% 0.045 247.3)",
-          "oklch(37% 0.045 247.3)",
-          "oklch(48% 0.045 247.3)",
-          "oklch(59% 0.045 247.3)",
-          "oklch(70% 0.045 247.3)",
-          "oklch(82% 0.045 247.3)",
-          "oklch(95% 0.045 247.3)"
-        ]
-      },
-      "ruling-night": {
-        "role": "neutral",
-        "displayName": "Ruling Blue (Lamplight)",
-        "canonical": "oklch(43.7% 0.052 206.4)",
-        "tonalRamp": [
-          "oklch(15% 0.052 206.4)",
-          "oklch(26% 0.052 206.4)",
-          "oklch(37% 0.052 206.4)",
-          "oklch(48% 0.052 206.4)",
-          "oklch(59% 0.052 206.4)",
-          "oklch(70% 0.052 206.4)",
-          "oklch(82% 0.052 206.4)",
-          "oklch(95% 0.052 206.4)"
-        ]
-      },
-      "stamp-day": {
-        "role": "secondary",
-        "displayName": "Rubber-Stamp Violet",
-        "canonical": "oklch(44.5% 0.145 293.5)",
-        "tonalRamp": [
-          "oklch(15% 0.145 293.5)",
-          "oklch(26% 0.145 293.5)",
-          "oklch(37% 0.145 293.5)",
-          "oklch(48% 0.145 293.5)",
-          "oklch(59% 0.145 293.5)",
-          "oklch(70% 0.145 293.5)",
-          "oklch(82% 0.145 293.5)",
-          "oklch(95% 0.145 293.5)"
-        ]
-      },
-      "stamp-night": {
-        "role": "secondary",
-        "displayName": "Rubber-Stamp Violet (Lamplight)",
-        "canonical": "oklch(78.8% 0.094 296.0)",
-        "tonalRamp": [
-          "oklch(15% 0.094 296.0)",
-          "oklch(26% 0.094 296.0)",
-          "oklch(37% 0.094 296.0)",
-          "oklch(48% 0.094 296.0)",
-          "oklch(59% 0.094 296.0)",
-          "oklch(70% 0.094 296.0)",
-          "oklch(82% 0.094 296.0)",
-          "oklch(95% 0.094 296.0)"
-        ]
-      },
-      "seal-day": {
-        "role": "tertiary",
-        "displayName": "Oxblood Wax",
-        "canonical": "oklch(39.8% 0.129 19.1)",
-        "tonalRamp": [
-          "oklch(15% 0.129 19.1)",
-          "oklch(26% 0.129 19.1)",
-          "oklch(37% 0.129 19.1)",
-          "oklch(48% 0.129 19.1)",
-          "oklch(59% 0.129 19.1)",
-          "oklch(70% 0.129 19.1)",
-          "oklch(82% 0.129 19.1)",
-          "oklch(95% 0.129 19.1)"
-        ]
-      },
-      "seal-night": {
-        "role": "tertiary",
-        "displayName": "Oxblood Wax (Lamplight)",
-        "canonical": "oklch(46.4% 0.146 19.1)",
-        "tonalRamp": [
-          "oklch(15% 0.146 19.1)",
-          "oklch(26% 0.146 19.1)",
-          "oklch(37% 0.146 19.1)",
-          "oklch(48% 0.146 19.1)",
-          "oklch(59% 0.146 19.1)",
-          "oklch(70% 0.146 19.1)",
-          "oklch(82% 0.146 19.1)",
-          "oklch(95% 0.146 19.1)"
-        ]
-      },
-      "seal-letter": {
-        "role": "tertiary",
-        "displayName": "Pressed-Q Blush",
-        "canonical": "oklch(90.5% 0.030 33.1)",
-        "tonalRamp": [
-          "oklch(15% 0.030 33.1)",
-          "oklch(26% 0.030 33.1)",
-          "oklch(37% 0.030 33.1)",
-          "oklch(48% 0.030 33.1)",
-          "oklch(59% 0.030 33.1)",
-          "oklch(70% 0.030 33.1)",
-          "oklch(82% 0.030 33.1)",
-          "oklch(95% 0.030 33.1)"
-        ]
-      },
-      "steel-day": {
-        "role": "neutral",
-        "displayName": "Binder Steel",
-        "canonical": "oklch(61.5% 0.014 215.9)",
-        "tonalRamp": [
-          "oklch(15% 0.014 215.9)",
-          "oklch(26% 0.014 215.9)",
-          "oklch(37% 0.014 215.9)",
-          "oklch(48% 0.014 215.9)",
-          "oklch(59% 0.014 215.9)",
-          "oklch(70% 0.014 215.9)",
-          "oklch(82% 0.014 215.9)",
-          "oklch(95% 0.014 215.9)"
-        ]
-      },
-      "steel-night": {
-        "role": "neutral",
-        "displayName": "Binder Steel (Lamplight)",
-        "canonical": "oklch(71.9% 0.015 213.1)",
-        "tonalRamp": [
-          "oklch(15% 0.015 213.1)",
-          "oklch(26% 0.015 213.1)",
-          "oklch(37% 0.015 213.1)",
-          "oklch(48% 0.015 213.1)",
-          "oklch(59% 0.015 213.1)",
-          "oklch(70% 0.015 213.1)",
-          "oklch(82% 0.015 213.1)",
-          "oklch(95% 0.015 213.1)"
-        ]
-      },
-      "shadow-day": {
-        "role": "neutral",
-        "displayName": "Shadow",
-        "canonical": "oklch(26.1% 0.037 186.4 / 0.18)",
-        "tonalRamp": [
-          "oklch(15% 0.037 186.4)",
-          "oklch(26% 0.037 186.4)",
-          "oklch(37% 0.037 186.4)",
-          "oklch(48% 0.037 186.4)",
-          "oklch(59% 0.037 186.4)",
-          "oklch(70% 0.037 186.4)",
-          "oklch(82% 0.037 186.4)",
-          "oklch(95% 0.037 186.4)"
-        ]
-      },
-      "shadow-night": {
-        "role": "neutral",
-        "displayName": "Shadow (lamplight)",
-        "canonical": "oklch(0.0% 0.000 0.0 / 0.35)",
-        "tonalRamp": [
-          "oklch(15% 0.000 0.0)",
-          "oklch(26% 0.000 0.0)",
-          "oklch(37% 0.000 0.0)",
-          "oklch(48% 0.000 0.0)",
-          "oklch(59% 0.000 0.0)",
-          "oklch(70% 0.000 0.0)",
-          "oklch(82% 0.000 0.0)",
-          "oklch(95% 0.000 0.0)"
-        ]
-      },
-      "fab-night": {
-        "role": "neutral",
-        "displayName": "Lamplight FAB Cream",
-        "canonical": "oklch(91.9% 0.019 90.5)",
-        "tonalRamp": [
-          "oklch(15% 0.019 90.5)",
-          "oklch(26% 0.019 90.5)",
-          "oklch(37% 0.019 90.5)",
-          "oklch(48% 0.019 90.5)",
-          "oklch(59% 0.019 90.5)",
-          "oklch(70% 0.019 90.5)",
-          "oklch(82% 0.019 90.5)",
-          "oklch(95% 0.019 90.5)"
-        ]
-      },
-      "stock-ink-night": {
-        "role": "neutral",
-        "displayName": "Stock Ink (lamplight)",
-        "canonical": "oklch(95.3% 0.010 87.5)",
-        "tonalRamp": [
-          "oklch(15% 0.010 87.5)",
-          "oklch(26% 0.010 87.5)",
-          "oklch(37% 0.010 87.5)",
-          "oklch(48% 0.010 87.5)",
-          "oklch(59% 0.010 87.5)",
-          "oklch(70% 0.010 87.5)",
-          "oklch(82% 0.010 87.5)",
-          "oklch(95% 0.010 87.5)"
-        ]
-      },
-      "stock-canary-day": {
-        "role": "neutral",
-        "displayName": "Stock Canary",
-        "canonical": "oklch(86.6% 0.162 96.5)",
-        "tonalRamp": [
-          "oklch(15% 0.162 96.5)",
-          "oklch(26% 0.162 96.5)",
-          "oklch(37% 0.162 96.5)",
-          "oklch(48% 0.162 96.5)",
-          "oklch(59% 0.162 96.5)",
-          "oklch(70% 0.162 96.5)",
-          "oklch(82% 0.162 96.5)",
-          "oklch(95% 0.162 96.5)"
-        ]
-      },
-      "stock-canary-night": {
-        "role": "neutral",
-        "displayName": "Stock Canary (lamplight)",
-        "canonical": "oklch(48.4% 0.090 95.9)",
-        "tonalRamp": [
-          "oklch(15% 0.090 95.9)",
-          "oklch(26% 0.090 95.9)",
-          "oklch(37% 0.090 95.9)",
-          "oklch(48% 0.090 95.9)",
-          "oklch(59% 0.090 95.9)",
-          "oklch(70% 0.090 95.9)",
-          "oklch(82% 0.090 95.9)",
-          "oklch(95% 0.090 95.9)"
-        ]
-      },
-      "stock-tangerine-day": {
-        "role": "neutral",
-        "displayName": "Stock Tangerine",
-        "canonical": "oklch(78.0% 0.144 69.4)",
-        "tonalRamp": [
-          "oklch(15% 0.144 69.4)",
-          "oklch(26% 0.144 69.4)",
-          "oklch(37% 0.144 69.4)",
-          "oklch(48% 0.144 69.4)",
-          "oklch(59% 0.144 69.4)",
-          "oklch(70% 0.144 69.4)",
-          "oklch(82% 0.144 69.4)",
-          "oklch(95% 0.144 69.4)"
-        ]
-      },
-      "stock-tangerine-night": {
-        "role": "neutral",
-        "displayName": "Stock Tangerine (lamplight)",
-        "canonical": "oklch(46.0% 0.091 65.1)",
-        "tonalRamp": [
-          "oklch(15% 0.091 65.1)",
-          "oklch(26% 0.091 65.1)",
-          "oklch(37% 0.091 65.1)",
-          "oklch(48% 0.091 65.1)",
-          "oklch(59% 0.091 65.1)",
-          "oklch(70% 0.091 65.1)",
-          "oklch(82% 0.091 65.1)",
-          "oklch(95% 0.091 65.1)"
-        ]
-      },
-      "stock-salmon-day": {
-        "role": "neutral",
-        "displayName": "Stock Salmon",
-        "canonical": "oklch(73.7% 0.132 37.2)",
-        "tonalRamp": [
-          "oklch(15% 0.132 37.2)",
-          "oklch(26% 0.132 37.2)",
-          "oklch(37% 0.132 37.2)",
-          "oklch(48% 0.132 37.2)",
-          "oklch(59% 0.132 37.2)",
-          "oklch(70% 0.132 37.2)",
-          "oklch(82% 0.132 37.2)",
-          "oklch(95% 0.132 37.2)"
-        ]
-      },
-      "stock-salmon-night": {
-        "role": "neutral",
-        "displayName": "Stock Salmon (lamplight)",
-        "canonical": "oklch(43.7% 0.097 33.9)",
-        "tonalRamp": [
-          "oklch(15% 0.097 33.9)",
-          "oklch(26% 0.097 33.9)",
-          "oklch(37% 0.097 33.9)",
-          "oklch(48% 0.097 33.9)",
-          "oklch(59% 0.097 33.9)",
-          "oklch(70% 0.097 33.9)",
-          "oklch(82% 0.097 33.9)",
-          "oklch(95% 0.097 33.9)"
-        ]
-      },
-      "stock-rose-day": {
-        "role": "neutral",
-        "displayName": "Stock Rose",
-        "canonical": "oklch(77.9% 0.104 359.5)",
-        "tonalRamp": [
-          "oklch(15% 0.104 359.5)",
-          "oklch(26% 0.104 359.5)",
-          "oklch(37% 0.104 359.5)",
-          "oklch(48% 0.104 359.5)",
-          "oklch(59% 0.104 359.5)",
-          "oklch(70% 0.104 359.5)",
-          "oklch(82% 0.104 359.5)",
-          "oklch(95% 0.104 359.5)"
-        ]
-      },
-      "stock-rose-night": {
-        "role": "neutral",
-        "displayName": "Stock Rose (lamplight)",
-        "canonical": "oklch(43.8% 0.092 359.9)",
-        "tonalRamp": [
-          "oklch(15% 0.092 359.9)",
-          "oklch(26% 0.092 359.9)",
-          "oklch(37% 0.092 359.9)",
-          "oklch(48% 0.092 359.9)",
-          "oklch(59% 0.092 359.9)",
-          "oklch(70% 0.092 359.9)",
-          "oklch(82% 0.092 359.9)",
-          "oklch(95% 0.092 359.9)"
-        ]
-      },
-      "stock-lilac-day": {
-        "role": "neutral",
-        "displayName": "Stock Lilac",
-        "canonical": "oklch(75.7% 0.093 300.0)",
-        "tonalRamp": [
-          "oklch(15% 0.093 300.0)",
-          "oklch(26% 0.093 300.0)",
-          "oklch(37% 0.093 300.0)",
-          "oklch(48% 0.093 300.0)",
-          "oklch(59% 0.093 300.0)",
-          "oklch(70% 0.093 300.0)",
-          "oklch(82% 0.093 300.0)",
-          "oklch(95% 0.093 300.0)"
-        ]
-      },
-      "stock-lilac-night": {
-        "role": "neutral",
-        "displayName": "Stock Lilac (lamplight)",
-        "canonical": "oklch(41.2% 0.097 293.4)",
-        "tonalRamp": [
-          "oklch(15% 0.097 293.4)",
-          "oklch(26% 0.097 293.4)",
-          "oklch(37% 0.097 293.4)",
-          "oklch(48% 0.097 293.4)",
-          "oklch(59% 0.097 293.4)",
-          "oklch(70% 0.097 293.4)",
-          "oklch(82% 0.097 293.4)",
-          "oklch(95% 0.097 293.4)"
-        ]
-      },
-      "stock-sky-day": {
-        "role": "neutral",
-        "displayName": "Stock Sky",
-        "canonical": "oklch(75.7% 0.093 246.8)",
-        "tonalRamp": [
-          "oklch(15% 0.093 246.8)",
-          "oklch(26% 0.093 246.8)",
-          "oklch(37% 0.093 246.8)",
-          "oklch(48% 0.093 246.8)",
-          "oklch(59% 0.093 246.8)",
-          "oklch(70% 0.093 246.8)",
-          "oklch(82% 0.093 246.8)",
-          "oklch(95% 0.093 246.8)"
-        ]
-      },
-      "stock-sky-night": {
-        "role": "neutral",
-        "displayName": "Stock Sky (lamplight)",
-        "canonical": "oklch(43.1% 0.076 248.8)",
-        "tonalRamp": [
-          "oklch(15% 0.076 248.8)",
-          "oklch(26% 0.076 248.8)",
-          "oklch(37% 0.076 248.8)",
-          "oklch(48% 0.076 248.8)",
-          "oklch(59% 0.076 248.8)",
-          "oklch(70% 0.076 248.8)",
-          "oklch(82% 0.076 248.8)",
-          "oklch(95% 0.076 248.8)"
-        ]
-      },
-      "stock-mint-day": {
-        "role": "neutral",
-        "displayName": "Stock Mint",
-        "canonical": "oklch(79.2% 0.097 161.9)",
-        "tonalRamp": [
-          "oklch(15% 0.097 161.9)",
-          "oklch(26% 0.097 161.9)",
-          "oklch(37% 0.097 161.9)",
-          "oklch(48% 0.097 161.9)",
-          "oklch(59% 0.097 161.9)",
-          "oklch(70% 0.097 161.9)",
-          "oklch(82% 0.097 161.9)",
-          "oklch(95% 0.097 161.9)"
-        ]
-      },
-      "stock-mint-night": {
-        "role": "neutral",
-        "displayName": "Stock Mint (lamplight)",
-        "canonical": "oklch(43.7% 0.071 165.1)",
-        "tonalRamp": [
-          "oklch(15% 0.071 165.1)",
-          "oklch(26% 0.071 165.1)",
-          "oklch(37% 0.071 165.1)",
-          "oklch(48% 0.071 165.1)",
-          "oklch(59% 0.071 165.1)",
-          "oklch(70% 0.071 165.1)",
-          "oklch(82% 0.071 165.1)",
-          "oklch(95% 0.071 165.1)"
-        ]
-      },
-      "stock-kraft-day": {
-        "role": "neutral",
-        "displayName": "Stock Kraft",
-        "canonical": "oklch(73.1% 0.086 73.5)",
-        "tonalRamp": [
-          "oklch(15% 0.086 73.5)",
-          "oklch(26% 0.086 73.5)",
-          "oklch(37% 0.086 73.5)",
-          "oklch(48% 0.086 73.5)",
-          "oklch(59% 0.086 73.5)",
-          "oklch(70% 0.086 73.5)",
-          "oklch(82% 0.086 73.5)",
-          "oklch(95% 0.086 73.5)"
-        ]
-      },
-      "stock-kraft-night": {
-        "role": "neutral",
-        "displayName": "Stock Kraft (lamplight)",
-        "canonical": "oklch(42.8% 0.058 72.1)",
-        "tonalRamp": [
-          "oklch(15% 0.058 72.1)",
-          "oklch(26% 0.058 72.1)",
-          "oklch(37% 0.058 72.1)",
-          "oklch(48% 0.058 72.1)",
-          "oklch(59% 0.058 72.1)",
-          "oklch(70% 0.058 72.1)",
-          "oklch(82% 0.058 72.1)",
-          "oklch(95% 0.058 72.1)"
-        ]
-      },
-      "guide-manila-fill-day": {
-        "role": "neutral",
-        "displayName": "Guide Manila Fill",
-        "canonical": "oklch(87.0% 0.077 88.2)",
-        "tonalRamp": [
-          "oklch(15% 0.077 88.2)",
-          "oklch(26% 0.077 88.2)",
-          "oklch(37% 0.077 88.2)",
-          "oklch(48% 0.077 88.2)",
-          "oklch(59% 0.077 88.2)",
-          "oklch(70% 0.077 88.2)",
-          "oklch(82% 0.077 88.2)",
-          "oklch(95% 0.077 88.2)"
-        ]
-      },
-      "guide-manila-text-day": {
-        "role": "neutral",
-        "displayName": "Guide Manila Text",
-        "canonical": "oklch(47.6% 0.076 88.8)",
-        "tonalRamp": [
-          "oklch(15% 0.076 88.8)",
-          "oklch(26% 0.076 88.8)",
-          "oklch(37% 0.076 88.8)",
-          "oklch(48% 0.076 88.8)",
-          "oklch(59% 0.076 88.8)",
-          "oklch(70% 0.076 88.8)",
-          "oklch(82% 0.076 88.8)",
-          "oklch(95% 0.076 88.8)"
-        ]
-      },
-      "guide-manila-fill-night": {
-        "role": "neutral",
-        "displayName": "Guide Manila Fill (lamplight)",
-        "canonical": "oklch(43.0% 0.065 89.5)",
-        "tonalRamp": [
-          "oklch(15% 0.065 89.5)",
-          "oklch(26% 0.065 89.5)",
-          "oklch(37% 0.065 89.5)",
-          "oklch(48% 0.065 89.5)",
-          "oklch(59% 0.065 89.5)",
-          "oklch(70% 0.065 89.5)",
-          "oklch(82% 0.065 89.5)",
-          "oklch(95% 0.065 89.5)"
-        ]
-      },
-      "guide-manila-text-night": {
-        "role": "neutral",
-        "displayName": "Guide Manila Text (lamplight)",
-        "canonical": "oklch(92.8% 0.050 92.2)",
-        "tonalRamp": [
-          "oklch(15% 0.050 92.2)",
-          "oklch(26% 0.050 92.2)",
-          "oklch(37% 0.050 92.2)",
-          "oklch(48% 0.050 92.2)",
-          "oklch(59% 0.050 92.2)",
-          "oklch(70% 0.050 92.2)",
-          "oklch(82% 0.050 92.2)",
-          "oklch(95% 0.050 92.2)"
-        ]
-      },
-      "guide-pink-fill-day": {
-        "role": "neutral",
-        "displayName": "Guide Pink Fill",
-        "canonical": "oklch(86.2% 0.059 1.1)",
-        "tonalRamp": [
-          "oklch(15% 0.059 1.1)",
-          "oklch(26% 0.059 1.1)",
-          "oklch(37% 0.059 1.1)",
-          "oklch(48% 0.059 1.1)",
-          "oklch(59% 0.059 1.1)",
-          "oklch(70% 0.059 1.1)",
-          "oklch(82% 0.059 1.1)",
-          "oklch(95% 0.059 1.1)"
-        ]
-      },
-      "guide-pink-text-day": {
-        "role": "neutral",
-        "displayName": "Guide Pink Text",
-        "canonical": "oklch(43.7% 0.091 4.7)",
-        "tonalRamp": [
-          "oklch(15% 0.091 4.7)",
-          "oklch(26% 0.091 4.7)",
-          "oklch(37% 0.091 4.7)",
-          "oklch(48% 0.091 4.7)",
-          "oklch(59% 0.091 4.7)",
-          "oklch(70% 0.091 4.7)",
-          "oklch(82% 0.091 4.7)",
-          "oklch(95% 0.091 4.7)"
-        ]
-      },
-      "guide-pink-fill-night": {
-        "role": "neutral",
-        "displayName": "Guide Pink Fill (lamplight)",
-        "canonical": "oklch(40.2% 0.080 2.9)",
-        "tonalRamp": [
-          "oklch(15% 0.080 2.9)",
-          "oklch(26% 0.080 2.9)",
-          "oklch(37% 0.080 2.9)",
-          "oklch(48% 0.080 2.9)",
-          "oklch(59% 0.080 2.9)",
-          "oklch(70% 0.080 2.9)",
-          "oklch(82% 0.080 2.9)",
-          "oklch(95% 0.080 2.9)"
-        ]
-      },
-      "guide-pink-text-night": {
-        "role": "neutral",
-        "displayName": "Guide Pink Text (lamplight)",
-        "canonical": "oklch(91.2% 0.035 359.8)",
-        "tonalRamp": [
-          "oklch(15% 0.035 359.8)",
-          "oklch(26% 0.035 359.8)",
-          "oklch(37% 0.035 359.8)",
-          "oklch(48% 0.035 359.8)",
-          "oklch(59% 0.035 359.8)",
-          "oklch(70% 0.035 359.8)",
-          "oklch(82% 0.035 359.8)",
-          "oklch(95% 0.035 359.8)"
-        ]
-      },
-      "guide-blue-fill-day": {
-        "role": "neutral",
-        "displayName": "Guide Blue Fill",
-        "canonical": "oklch(87.2% 0.045 249.4)",
-        "tonalRamp": [
-          "oklch(15% 0.045 249.4)",
-          "oklch(26% 0.045 249.4)",
-          "oklch(37% 0.045 249.4)",
-          "oklch(48% 0.045 249.4)",
-          "oklch(59% 0.045 249.4)",
-          "oklch(70% 0.045 249.4)",
-          "oklch(82% 0.045 249.4)",
-          "oklch(95% 0.045 249.4)"
-        ]
-      },
-      "guide-blue-text-day": {
-        "role": "neutral",
-        "displayName": "Guide Blue Text",
-        "canonical": "oklch(43.2% 0.075 249.9)",
-        "tonalRamp": [
-          "oklch(15% 0.075 249.9)",
-          "oklch(26% 0.075 249.9)",
-          "oklch(37% 0.075 249.9)",
-          "oklch(48% 0.075 249.9)",
-          "oklch(59% 0.075 249.9)",
-          "oklch(70% 0.075 249.9)",
-          "oklch(82% 0.075 249.9)",
-          "oklch(95% 0.075 249.9)"
-        ]
-      },
-      "guide-blue-fill-night": {
-        "role": "neutral",
-        "displayName": "Guide Blue Fill (lamplight)",
-        "canonical": "oklch(40.1% 0.067 251.2)",
-        "tonalRamp": [
-          "oklch(15% 0.067 251.2)",
-          "oklch(26% 0.067 251.2)",
-          "oklch(37% 0.067 251.2)",
-          "oklch(48% 0.067 251.2)",
-          "oklch(59% 0.067 251.2)",
-          "oklch(70% 0.067 251.2)",
-          "oklch(82% 0.067 251.2)",
-          "oklch(95% 0.067 251.2)"
-        ]
-      },
-      "guide-blue-text-night": {
-        "role": "neutral",
-        "displayName": "Guide Blue Text (lamplight)",
-        "canonical": "oklch(91.8% 0.029 249.8)",
-        "tonalRamp": [
-          "oklch(15% 0.029 249.8)",
-          "oklch(26% 0.029 249.8)",
-          "oklch(37% 0.029 249.8)",
-          "oklch(48% 0.029 249.8)",
-          "oklch(59% 0.029 249.8)",
-          "oklch(70% 0.029 249.8)",
-          "oklch(82% 0.029 249.8)",
-          "oklch(95% 0.029 249.8)"
-        ]
-      },
-      "guide-green-fill-day": {
-        "role": "neutral",
-        "displayName": "Guide Green Fill",
-        "canonical": "oklch(89.0% 0.056 142.7)",
-        "tonalRamp": [
-          "oklch(15% 0.056 142.7)",
-          "oklch(26% 0.056 142.7)",
-          "oklch(37% 0.056 142.7)",
-          "oklch(48% 0.056 142.7)",
-          "oklch(59% 0.056 142.7)",
-          "oklch(70% 0.056 142.7)",
-          "oklch(82% 0.056 142.7)",
-          "oklch(95% 0.056 142.7)"
-        ]
-      },
-      "guide-green-text-day": {
-        "role": "neutral",
-        "displayName": "Guide Green Text",
-        "canonical": "oklch(43.5% 0.094 142.6)",
-        "tonalRamp": [
-          "oklch(15% 0.094 142.6)",
-          "oklch(26% 0.094 142.6)",
-          "oklch(37% 0.094 142.6)",
-          "oklch(48% 0.094 142.6)",
-          "oklch(59% 0.094 142.6)",
-          "oklch(70% 0.094 142.6)",
-          "oklch(82% 0.094 142.6)",
-          "oklch(95% 0.094 142.6)"
-        ]
-      },
-      "guide-green-fill-night": {
-        "role": "neutral",
-        "displayName": "Guide Green Fill (lamplight)",
-        "canonical": "oklch(41.0% 0.075 145.1)",
-        "tonalRamp": [
-          "oklch(15% 0.075 145.1)",
-          "oklch(26% 0.075 145.1)",
-          "oklch(37% 0.075 145.1)",
-          "oklch(48% 0.075 145.1)",
-          "oklch(59% 0.075 145.1)",
-          "oklch(70% 0.075 145.1)",
-          "oklch(82% 0.075 145.1)",
-          "oklch(95% 0.075 145.1)"
-        ]
-      },
-      "guide-green-text-night": {
-        "role": "neutral",
-        "displayName": "Guide Green Text (lamplight)",
-        "canonical": "oklch(92.5% 0.041 143.0)",
-        "tonalRamp": [
-          "oklch(15% 0.041 143.0)",
-          "oklch(26% 0.041 143.0)",
-          "oklch(37% 0.041 143.0)",
-          "oklch(48% 0.041 143.0)",
-          "oklch(59% 0.041 143.0)",
-          "oklch(70% 0.041 143.0)",
-          "oklch(82% 0.041 143.0)",
-          "oklch(95% 0.041 143.0)"
-        ]
-      },
-      "guide-lilac-fill-day": {
-        "role": "neutral",
-        "displayName": "Guide Lilac Fill",
-        "canonical": "oklch(87.6% 0.048 302.8)",
-        "tonalRamp": [
-          "oklch(15% 0.048 302.8)",
-          "oklch(26% 0.048 302.8)",
-          "oklch(37% 0.048 302.8)",
-          "oklch(48% 0.048 302.8)",
-          "oklch(59% 0.048 302.8)",
-          "oklch(70% 0.048 302.8)",
-          "oklch(82% 0.048 302.8)",
-          "oklch(95% 0.048 302.8)"
-        ]
-      },
-      "guide-lilac-text-day": {
-        "role": "neutral",
-        "displayName": "Guide Lilac Text",
-        "canonical": "oklch(40.7% 0.102 295.7)",
-        "tonalRamp": [
-          "oklch(15% 0.102 295.7)",
-          "oklch(26% 0.102 295.7)",
-          "oklch(37% 0.102 295.7)",
-          "oklch(48% 0.102 295.7)",
-          "oklch(59% 0.102 295.7)",
-          "oklch(70% 0.102 295.7)",
-          "oklch(82% 0.102 295.7)",
-          "oklch(95% 0.102 295.7)"
-        ]
-      },
-      "guide-lilac-fill-night": {
-        "role": "neutral",
-        "displayName": "Guide Lilac Fill (lamplight)",
-        "canonical": "oklch(38.3% 0.090 293.6)",
-        "tonalRamp": [
-          "oklch(15% 0.090 293.6)",
-          "oklch(26% 0.090 293.6)",
-          "oklch(37% 0.090 293.6)",
-          "oklch(48% 0.090 293.6)",
-          "oklch(59% 0.090 293.6)",
-          "oklch(70% 0.090 293.6)",
-          "oklch(82% 0.090 293.6)",
-          "oklch(95% 0.090 293.6)"
-        ]
-      },
-      "guide-lilac-text-night": {
-        "role": "neutral",
-        "displayName": "Guide Lilac Text (lamplight)",
-        "canonical": "oklch(91.3% 0.036 301.4)",
-        "tonalRamp": [
-          "oklch(15% 0.036 301.4)",
-          "oklch(26% 0.036 301.4)",
-          "oklch(37% 0.036 301.4)",
-          "oklch(48% 0.036 301.4)",
-          "oklch(59% 0.036 301.4)",
-          "oklch(70% 0.036 301.4)",
-          "oklch(82% 0.036 301.4)",
-          "oklch(95% 0.036 301.4)"
-        ]
-      },
-      "guide-peach-fill-day": {
-        "role": "neutral",
-        "displayName": "Guide Peach Fill",
-        "canonical": "oklch(87.5% 0.067 63.1)",
-        "tonalRamp": [
-          "oklch(15% 0.067 63.1)",
-          "oklch(26% 0.067 63.1)",
-          "oklch(37% 0.067 63.1)",
-          "oklch(48% 0.067 63.1)",
-          "oklch(59% 0.067 63.1)",
-          "oklch(70% 0.067 63.1)",
-          "oklch(82% 0.067 63.1)",
-          "oklch(95% 0.067 63.1)"
-        ]
-      },
-      "guide-peach-text-day": {
-        "role": "neutral",
-        "displayName": "Guide Peach Text",
-        "canonical": "oklch(45.7% 0.085 58.0)",
-        "tonalRamp": [
-          "oklch(15% 0.085 58.0)",
-          "oklch(26% 0.085 58.0)",
-          "oklch(37% 0.085 58.0)",
-          "oklch(48% 0.085 58.0)",
-          "oklch(59% 0.085 58.0)",
-          "oklch(70% 0.085 58.0)",
-          "oklch(82% 0.085 58.0)",
-          "oklch(95% 0.085 58.0)"
-        ]
-      },
-      "guide-peach-fill-night": {
-        "role": "neutral",
-        "displayName": "Guide Peach Fill (lamplight)",
-        "canonical": "oklch(42.5% 0.070 57.0)",
-        "tonalRamp": [
-          "oklch(15% 0.070 57.0)",
-          "oklch(26% 0.070 57.0)",
-          "oklch(37% 0.070 57.0)",
-          "oklch(48% 0.070 57.0)",
-          "oklch(59% 0.070 57.0)",
-          "oklch(70% 0.070 57.0)",
-          "oklch(82% 0.070 57.0)",
-          "oklch(95% 0.070 57.0)"
-        ]
-      },
-      "guide-peach-text-night": {
-        "role": "neutral",
-        "displayName": "Guide Peach Text (lamplight)",
-        "canonical": "oklch(91.6% 0.041 62.5)",
-        "tonalRamp": [
-          "oklch(15% 0.041 62.5)",
-          "oklch(26% 0.041 62.5)",
-          "oklch(37% 0.041 62.5)",
-          "oklch(48% 0.041 62.5)",
-          "oklch(59% 0.041 62.5)",
-          "oklch(70% 0.041 62.5)",
-          "oklch(82% 0.041 62.5)",
-          "oklch(95% 0.041 62.5)"
-        ]
-      }
+      "paper": { "role": "neutral", "displayName": "Oatmeal Paper", "canonical": "oklch(90.7% 0.029 83)", "tonalRamp": ["#0E0B04", "#29241B", "#474136", "#676053", "#898172", "#ADA493", "#D2C8B5", "#F8EDDA"] },
+      "paper-raised": { "role": "neutral", "displayName": "Raised Sheet", "canonical": "oklch(93.3% 0.026 85)", "tonalRamp": ["#0E0B05", "#29251D", "#464138", "#666155", "#888275", "#ACA495", "#D0C8B8", "#F6EEDC"] },
+      "ink": { "role": "neutral", "displayName": "Iron-Brown Ink", "canonical": "oklch(25.7% 0.020 57)", "tonalRamp": ["#110904", "#2D231C", "#4A4039", "#695F58", "#8A8079", "#ACA39D", "#D0C7C1", "#F5EDE7"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "oklch(47.9% 0.032 67)", "tonalRamp": ["#120902", "#2E2216", "#4D3F31", "#6E5E4E", "#8F7F70", "#B1A293", "#D5C6B8", "#FAECDF"] },
+      "rule": { "role": "neutral", "displayName": "Paper Rule" },
+      "margin-line": { "role": "neutral", "displayName": "Faded-Rose Margin" },
+      "thread": { "role": "neutral", "displayName": "Binding Thread", "canonical": "oklch(57.7% 0.051 73)", "tonalRamp": ["#140800", "#31220C", "#513E27", "#725D42", "#957E61", "#B7A186", "#DBC5AB", "#FFEBD2"] },
+      "brass": { "role": "secondary", "displayName": "Hardware Brass", "canonical": "oklch(55.7% 0.090 82)", "tonalRamp": ["#190600", "#372000", "#573D00", "#7A5C1E", "#9D7D41", "#BFA069", "#E2C591", "#FFEBBA"] },
+      "on-brass": { "role": "secondary", "displayName": "On Brass" },
+      "seal": { "role": "secondary", "displayName": "Wax Seal Red", "canonical": "oklch(42.0% 0.142 24)", "tonalRamp": ["#2D0000", "#530001", "#7B121A", "#A03A3A", "#C2615D", "#E58782", "#FFAEA8", "#FFD5CF"] },
+      "seal-ink": { "role": "secondary", "displayName": "Pressed Q" },
+      "shelf": { "role": "neutral", "displayName": "Shelf Plank", "canonical": "oklch(70.3% 0.069 77)", "tonalRamp": ["#160800", "#332103", "#533E1D", "#755D39", "#997D55", "#BEA074", "#E1C49B", "#FFEAC3"] },
+      "shelf-edge": { "role": "neutral", "displayName": "Plank Front Edge" },
+      "desk": { "role": "neutral", "displayName": "Desk", "canonical": "oklch(83.9% 0.047 83)", "tonalRamp": ["#110A01", "#2C2413", "#4B412D", "#6C6049", "#8E8167", "#B2A386", "#D8C7A7", "#FDEDCE"] },
+      "desk-lip": { "role": "neutral", "displayName": "Desk Lip" },
+      "shadow": { "role": "neutral", "displayName": "Warm Shadow" },
+      "lamplight-paper": { "role": "neutral", "displayName": "Walnut Room", "canonical": "oklch(20.0% 0.016 54)", "tonalRamp": ["#110906", "#2B231E", "#49403B", "#685F5A", "#89807C", "#ABA39F", "#CFC7C3", "#F4EDE9"] },
+      "lamplight-brass": { "role": "secondary", "displayName": "Lamplight Brass", "canonical": "oklch(73.7% 0.101 83)", "tonalRamp": ["#180600", "#362000", "#563D00", "#795C1F", "#9E7D3B", "#C49F58", "#E7C480", "#FFEAAB"] },
+      "lamplight-brass-lit": { "role": "secondary", "displayName": "Lit Lamp", "canonical": "oklch(81.6% 0.128 78)", "tonalRamp": ["#1B0400", "#3B1D00", "#5D3A00", "#815800", "#A77925", "#CE9B42", "#F6BF62", "#FFE591"] },
+      "lamplight-glow": { "role": "neutral", "displayName": "Amber Lamp Glow" },
+      "lamplight-vignette": { "role": "neutral", "displayName": "Room Edges" },
+      "foil": { "role": "primary", "displayName": "Gold Foil", "canonical": "oklch(78.0% 0.100 84)", "tonalRamp": ["#170700", "#352100", "#553E03", "#785D23", "#9C7D3F", "#C2A05B", "#E7C47F", "#FFEAA9"] },
+      "cloth-bottle-green": { "role": "primary", "displayName": "Bottle Green Cloth", "canonical": "oklch(38.2% 0.043 158)", "tonalRamp": ["#001006", "#132B1D", "#2E4939", "#4E6858", "#70897A", "#94AC9D", "#B9D0C1", "#E0F5E7"] },
+      "cloth-burgundy": { "role": "primary", "displayName": "Burgundy Cloth", "canonical": "oklch(34.7% 0.087 9)", "tonalRamp": ["#220005", "#440E1C", "#672C38", "#884D58", "#A97079", "#CB949C", "#EEB9C1", "#FFE0E6"] },
+      "cloth-tobacco": { "role": "primary", "displayName": "Tobacco Cloth" },
+      "cloth-slate": { "role": "primary", "displayName": "Slate Cloth" },
+      "cloth-navy": { "role": "primary", "displayName": "Navy Cloth", "canonical": "oklch(31.8% 0.046 264)", "tonalRamp": ["#040A1C", "#1A253B", "#36425A", "#556179", "#77839A", "#9AA5BC", "#BFCADF", "#E5EFFF"] },
+      "cloth-moss": { "role": "primary", "displayName": "Moss Cloth" },
+      "cloth-plum": { "role": "primary", "displayName": "Plum Cloth" },
+      "cloth-charcoal": { "role": "primary", "displayName": "Charcoal Cloth" },
+      "tab-ochre": { "role": "tertiary", "displayName": "Ochre Tab" },
+      "tab-sage": { "role": "tertiary", "displayName": "Sage Tab" },
+      "tab-rose": { "role": "tertiary", "displayName": "Rose Tab" },
+      "tab-slate-blue": { "role": "tertiary", "displayName": "Slate Blue Tab" },
+      "tab-lavender": { "role": "tertiary", "displayName": "Lavender Tab" },
+      "tab-clay": { "role": "tertiary", "displayName": "Clay Tab" }
     },
     "typographyMeta": {
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "Section heads set on the ground."
-      },
-      "wordmark": {
-        "displayName": "Wordmark",
-        "purpose": "The Quire app-bar title."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Index card and notebook cover titles."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Snackbars and short UI text."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Extended FAB label."
-      },
-      "typed": {
-        "displayName": "Typed",
-        "purpose": "Typed card details; cover page counts use it bold and uppercase."
-      },
-      "typed-stamp": {
-        "displayName": "Typed Stamp",
-        "purpose": "Date stamp text, uppercase."
-      },
-      "typed-tab": {
-        "displayName": "Typed Tab",
-        "purpose": "Tag names on guide tabs."
-      },
-      "typed-count": {
-        "displayName": "Typed Count",
-        "purpose": "Item count beside a section head."
-      }
+      "display": { "displayName": "Display", "purpose": "Page titles." },
+      "headline": { "displayName": "Headline", "purpose": "Shelf section heads, followed by an italic count and a stitched thread." },
+      "app-title": { "displayName": "App Title", "purpose": "\"Quire\" beside the wax seal in the app bar." },
+      "title": { "displayName": "Title", "purpose": "Screen headers." },
+      "title-sheet": { "displayName": "Sheet Title", "purpose": "Loose-page titles on the 30px ruling." },
+      "body": { "displayName": "Body", "purpose": "Writing on 30px lines." },
+      "body-small": { "displayName": "Body Small", "purpose": "Menus and snackbars." },
+      "label": { "displayName": "Label", "purpose": "Buttons." },
+      "meta": { "displayName": "Meta (italic)", "purpose": "Dates and counts in soft ink." },
+      "spine-title": { "displayName": "Spine Title", "purpose": "Foil-stamped title reading top to bottom." },
+      "spine-count": { "displayName": "Spine Count", "purpose": "Roman page count after the title." },
+      "tab": { "displayName": "Tab", "purpose": "Tag names on index tabs." },
+      "ribbon": { "displayName": "Ribbon", "purpose": "\"New\" on the ribbon; dropped above 22px rendered size." }
     },
     "shadows": [
-      {
-        "name": "card-rest-day",
-        "value": "0 1px 2px #0B2A272E, 0 4px 10px #0B2A2717",
-        "purpose": "Every index card at rest in Daylight."
-      },
-      {
-        "name": "card-rest-night",
-        "value": "0 1px 2px #00000059, 0 4px 10px #0000002C",
-        "purpose": "Every index card at rest in Lamplight."
-      },
-      {
-        "name": "stack-foot",
-        "value": "1.5px solid line in the mode's shadow color",
-        "purpose": "Base of a notebook's page stack."
-      },
-      {
-        "name": "fab",
-        "value": "Material elevation 3",
-        "purpose": "The extended FAB only."
-      }
+      { "name": "board-cast", "value": "0 4px 6px rgba(40,26,12,0.25)", "purpose": "Under shelf boards. Lamplight: rgba(0,0,0,0.5)." },
+      { "name": "sheet-resting", "value": "0 1px 1.5px rgba(40,26,12,0.25), 1px 5px 12px rgba(40,26,12,0.1125)", "purpose": "Loose pages on the desk." },
+      { "name": "desk-lip", "value": "0 -2px 6px rgba(40,26,12,0.25)", "purpose": "Desk plane meeting the room above." },
+      { "name": "ribbon", "value": "-1px 2px 7px rgba(40,26,12,0.25)", "purpose": "The hanging ribbon." },
+      { "name": "wax", "value": "Material elevation 1.6, black", "purpose": "Wax seals stand proud of their surface." }
     ],
-    "motion": [],
+    "motion": [
+      { "name": "ink-sparkle", "value": "InkSparkle splash factory", "purpose": "Tap feedback on spines, sheets, ribbon." },
+      { "name": "ribbon-pull", "value": "upward fling, velocity > 200 px/s", "purpose": "Pulling the ribbon up opens a new page." }
+    ],
     "breakpoints": []
   },
   "components": [
     {
-      "name": "New Page FAB",
-      "kind": "button",
-      "refersTo": "fab-new-page",
-      "description": "Extended FAB, the single primary action on the Shelf. Teal in Daylight.",
-      "html": "<button class=\"ds-fab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\" fill=\"currentColor\"/></svg>New page</button>",
-      "css": ".ds-fab{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border:none;border-radius:16px;font-family:'Literata',Georgia,serif;font-size:15px;font-weight:600;font-variation-settings:'wght' 600;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);cursor:pointer;transition:box-shadow .2s;background:#1E5B57;color:#F2F7F5} .ds-fab:hover{box-shadow:0 2px 3px rgba(0,0,0,.3),0 6px 10px 4px rgba(0,0,0,.15)} .ds-fab:focus-visible{outline:2px solid #5A3E9B;outline-offset:3px} .ds-fab:active{background:#174845}"
+      "name": "Spine",
+      "kind": "custom",
+      "refersTo": "spine",
+      "description": "A notebook standing on the shelf; width is its page count, foil title and Roman count read top to bottom.",
+      "html": "<button class=\"ds-spine\" aria-label=\"Travel, notebook, 12 pages\"><span class=\"ds-spine-text\">Travel <small>XII</small></span></button>",
+      "css": ".ds-spine { position: relative; width: 53px; height: 188px; border: none; border-radius: 3px 3px 0 0; color: #D6B26A; cursor: pointer; background: linear-gradient(90deg, rgba(0,0,0,0.30) 0%, rgba(255,255,255,0.07) 32%, rgba(255,255,255,0.02) 60%, rgba(0,0,0,0.22) 100%), repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 3px), #2F4A3A; box-shadow: inset 0 0 0 5px transparent; } .ds-spine::before { content: ''; position: absolute; inset: 5px; border: 0.8px solid rgba(214,178,106,0.55); } .ds-spine::after { content: ''; position: absolute; left: 10px; right: 9px; top: 12px; bottom: 12px; border-top: 1.2px dashed rgba(214,178,106,0.6); border-bottom: 1.2px dashed rgba(214,178,106,0.6); } .ds-spine-text { position: absolute; inset: 18px 0; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 15px/1 'Libre Caslon Text', Georgia, serif; letter-spacing: 0.5px; white-space: nowrap; } .ds-spine-text small { font-size: 12px; letter-spacing: 0.4px; } .ds-spine:hover { filter: brightness(1.06); } .ds-spine:focus-visible { outline: 2px solid #2B211A; outline-offset: 2px; }"
     },
     {
-      "name": "New Page FAB (Lamplight)",
+      "name": "Desk Sheet",
+      "kind": "card",
+      "refersTo": "desk-sheet",
+      "description": "A loose page: ruled raised paper with a faded-rose margin, title and italic date.",
+      "html": "<div class=\"ds-tabs\"><span class=\"ds-tab\">family</span></div><button class=\"ds-sheet\"><span class=\"ds-sheet-title\">Birthday ideas for Mum</span><span class=\"ds-sheet-date\">Yesterday</span></button>",
+      "css": ".ds-sheet { display: flex; flex-direction: column; align-items: flex-start; width: 300px; padding: 5px 16px 3px 30px; border: none; border-radius: 2px; text-align: left; cursor: pointer; transform: rotate(-0.8deg); background: linear-gradient(90deg, transparent 17.4px, rgba(176,96,96,0.40) 17.4px 18.6px, transparent 18.6px), repeating-linear-gradient(180deg, transparent 0 29px, rgba(120,90,55,0.22) 29px 30px), #F1E8D6; box-shadow: 0 1px 1.5px rgba(40,26,12,0.25), 1px 5px 12px rgba(40,26,12,0.11); } .ds-sheet-title { font: 500 18px/30px 'Libre Caslon Text', Georgia, serif; color: #2B211A; } .ds-sheet-date { font: italic 400 14px/30px 'Libre Caslon Text', Georgia, serif; color: #6A5A4A; } .ds-sheet:hover { background-color: #F4ECDD; } .ds-sheet:focus-visible { outline: 2px solid #2B211A; outline-offset: 2px; } .ds-tabs { display: flex; gap: 3px; padding-left: 60px; height: 20px; } .ds-tab { display: inline-flex; align-items: center; padding: 0 8px; border-radius: 3px 3px 0 0; background: #DDB1A4; color: #2B211A; font: 600 12px/1 'Libre Caslon Text', Georgia, serif; }"
+    },
+    {
+      "name": "Ribbon Button",
       "kind": "button",
-      "refersTo": "fab-new-page-lamplight",
-      "description": "The same FAB in Lamplight: cream with night-stock ink, on the teal box.",
-      "html": "<div class=\"ds-lamp\"><button class=\"ds-fabn\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\" fill=\"currentColor\"/></svg>New page</button></div>",
-      "css": ".ds-lamp{background:#1E5B57;padding:16px} .ds-fabn{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border:none;border-radius:16px;font-family:'Literata',Georgia,serif;font-size:15px;font-weight:600;font-variation-settings:'wght' 600;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);cursor:pointer;transition:box-shadow .2s;background:#E9E4D6;color:#123A37} .ds-fabn:hover{box-shadow:0 2px 3px rgba(0,0,0,.3),0 6px 10px 4px rgba(0,0,0,.15)} .ds-fabn:focus-visible{outline:2px solid #BFAEF0;outline-offset:3px} .ds-fabn:active{background:#DCD6C5}"
+      "refersTo": "ribbon-button",
+      "description": "Brass grosgrain ribbon hanging from the bottom edge; the new-page control in the FAB's place.",
+      "html": "<button class=\"ds-ribbon\" aria-label=\"New page or notebook\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\" fill=\"currentColor\"/></svg><span>New</span></button>",
+      "css": ".ds-ribbon { width: 54px; height: 96px; padding-top: 22px; border: none; display: flex; flex-direction: column; align-items: center; color: #F7F0E2; cursor: pointer; clip-path: polygon(0 0, 50% 14px, 100% 0, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(0,0,0,0.16) 0%, rgba(255,255,255,0.12) 38%, rgba(255,255,255,0) 62%, rgba(0,0,0,0.14) 100%), repeating-linear-gradient(180deg, rgba(0,0,0,0.07) 0 0.8px, transparent 0.8px 2.2px), #8E6E2F; filter: drop-shadow(-1px 2px 3.5px rgba(40,26,12,0.25)); transition: transform 150ms ease-out; } .ds-ribbon span { margin-top: 2px; font: 700 19px/1.1 'Libre Caslon Text', Georgia, serif; } .ds-ribbon:hover { transform: translateY(-3px); } .ds-ribbon:focus-visible { outline: 2px solid #2B211A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tag Tab",
+      "kind": "chip",
+      "refersTo": "tag-tab",
+      "description": "An index tab on a sheet's top edge, sized to its name; vertical variant rises from a spine.",
+      "html": "<span class=\"ds-tagtab\">errands</span><span class=\"ds-tagtab ds-tagtab-v\">trips</span>",
+      "css": ".ds-tagtab { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-right: 3px; border-radius: 3px 3px 0 0; background: #DDBF8A; color: #2B211A; font: 600 12px/1 'Libre Caslon Text', Georgia, serif; vertical-align: bottom; } .ds-tagtab-v { writing-mode: vertical-rl; height: auto; padding: 6px 3px 4px; background: #B9C7A8; }"
+    },
+    {
+      "name": "Shelf Board",
+      "kind": "custom",
+      "refersTo": "shelf-board",
+      "description": "A 9px plank with a darker front edge and a cast shadow; spines stand on it.",
+      "html": "<div class=\"ds-board\"></div>",
+      "css": ".ds-board { width: 320px; height: 9px; background: #B89A6E; border-bottom: 3px solid #8F7550; box-sizing: border-box; box-shadow: 0 4px 6px rgba(40,26,12,0.25); }"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "A real headline with an italic count and a stitched binding thread filling the row.",
+      "html": "<div class=\"ds-heading\" role=\"heading\" aria-level=\"2\"><span class=\"ds-heading-text\">Notebooks</span><span class=\"ds-heading-count\">8</span><span class=\"ds-thread\"></span></div>",
+      "css": ".ds-heading { display: flex; align-items: center; width: 340px; } .ds-heading-text { font: 600 28px/1.1 'Libre Caslon Text', Georgia, serif; color: #2B211A; } .ds-heading-count { margin-left: 8px; font: italic 400 14px/1.4 'Libre Caslon Text', Georgia, serif; color: #6A5A4A; } .ds-thread { flex: 1; margin-left: 14px; height: 0; border-top: 1.3px dashed #8C7558; }"
+    },
+    {
+      "name": "Wax Seal",
+      "kind": "custom",
+      "refersTo": "seal",
+      "description": "The logo and the mark of every sealed item: an irregular wax blob pressed with a Q.",
+      "html": "<svg class=\"ds-seal\" width=\"30\" height=\"30\" viewBox=\"0 0 28 28\" role=\"img\" aria-label=\"Sealed\"><path d=\"M14 1.5C17.5 1.2 19.6 3.4 22 4.6C25 6.2 26.6 9 26.4 12.6C26.9 15.8 26.2 19 24 21.6C21.8 24.6 18.6 26.6 14.6 26.5C10.8 26.9 7.4 25.6 5 23C2.4 20.6 1.3 17.2 1.6 13.6C1.4 9.8 2.8 6.6 5.6 4.4C7.9 2.6 10.6 1.6 14 1.5Z\" fill=\"#8A1F24\"/><circle cx=\"14\" cy=\"14\" r=\"8.4\" fill=\"none\" stroke=\"rgba(0,0,0,0.32)\" stroke-width=\"1.1\"/><text x=\"14\" y=\"18.2\" text-anchor=\"middle\" font-family=\"Libre Caslon Text, Georgia, serif\" font-weight=\"700\" font-size=\"12\" fill=\"#F0D9B8\">Q</text></svg>",
+      "css": ".ds-seal { filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }"
     },
     {
       "name": "App Bar",
       "kind": "nav",
       "refersTo": "app-bar",
-      "description": "Teal top bar: wax-seal logo, wordmark, lamp toggle, Index. No elevation.",
-      "html": "<header class=\"ds-bar\"><span class=\"ds-bar-seal\">Q</span><span class=\"ds-bar-title\">Quire</span><span class=\"ds-bar-sp\"></span><button class=\"ds-bar-btn\" aria-label=\"Switch to Lamplight\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6A5 5 0 0 1 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z\" fill=\"currentColor\"/></svg></button><button class=\"ds-bar-btn\" aria-label=\"Index\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\" fill=\"currentColor\"/></svg></button></header>",
-      "css": ".ds-bar{display:flex;align-items:center;gap:10px;height:64px;padding:0 4px 0 16px;background:#1E5B57;color:#F2F7F5} .ds-bar-seal{display:grid;place-items:center;width:30px;height:30px;border-radius:48% 52% 50% 47%;background:#7E1F2A;color:#F3D9D3;font-family:'Literata',Georgia,serif;font-size:13px;font-weight:640;box-shadow:inset 0 0 0 4px #7E1F2A,inset 0 0 0 5px rgba(0,0,0,.28)} .ds-bar-title{font-family:'Literata',Georgia,serif;font-size:26px;font-weight:640;line-height:1.15} .ds-bar-sp{flex:1} .ds-bar-btn{width:48px;height:48px;display:grid;place-items:center;border:none;border-radius:50%;background:transparent;color:inherit;cursor:pointer} .ds-bar-btn:hover{background:rgba(242,247,245,.08)} .ds-bar-btn:focus-visible{outline:2px solid #F2F7F5;outline-offset:-4px}"
-    },
-    {
-      "name": "Index Card",
-      "kind": "card",
-      "refersTo": "index-card",
-      "description": "A loose page: guide tab above, title, red head rule, pale blue ruling, violet date stamp.",
-      "html": "<div class=\"ds-ground\"><div class=\"ds-tabs\"><span class=\"ds-tab\">errands</span></div><a class=\"ds-card\" href=\"#\"><span class=\"ds-card-title\">Grocery list</span><span class=\"ds-rule\"></span><span class=\"ds-ruled\"><span class=\"ds-stamp\">TODAY</span></span></a></div>",
-      "css": ".ds-ground{background:#DCE7E4;padding:20px} .ds-tabs{height:19px;padding-left:12px} .ds-tab{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:5px 5px 0 0;background:#E9D29A;color:#6E5A24;font-family:'Courier Prime','Courier New',monospace;font-size:11px;font-weight:700;letter-spacing:.2px} .ds-card{display:block;padding:14px 16px 0 18px;border-radius:4px;background:#FBFBF8;color:#1E1B18;text-decoration:none;overflow:hidden;box-shadow:0 1px 2px #0B2A272E,0 4px 10px #0B2A2717;transition:background .15s} .ds-card:hover{background:#F3F5F2} .ds-card:focus-visible{outline:2px solid #5A3E9B;outline-offset:2px} .ds-card-title{display:block;font-family:'Literata',Georgia,serif;font-size:18px;font-weight:500;line-height:1.25} .ds-rule{display:block;height:1.6px;margin-top:10px;background:#D8343F} .ds-ruled{display:block;position:relative;height:52px;margin:0 -16px 0 -18px;background:linear-gradient(#B9D3EC,#B9D3EC) 0 22px/100% 1px no-repeat,linear-gradient(#B9D3EC,#B9D3EC) 0 44px/100% 1px no-repeat} .ds-stamp{position:absolute;right:16px;top:10px;padding:2px 6px 3px;border:1.4px solid #5A3E9B;border-radius:3px;color:#5A3E9B;font-family:'Courier Prime','Courier New',monospace;font-size:11.5px;font-weight:700;letter-spacing:.6px;transform:rotate(-2.2deg)}"
-    },
-    {
-      "name": "Index Card (Lamplight)",
-      "kind": "card",
-      "refersTo": "index-card-lamplight",
-      "description": "Night-stock card lifted off the teal box.",
-      "html": "<div class=\"ds-groundn\"><a class=\"ds-cardn\" href=\"#\"><span class=\"ds-cardn-title\">Things to remember</span><span class=\"ds-rulen\"></span><span class=\"ds-ruledn\"><span class=\"ds-stampn\">2 OCT</span></span></a></div>",
-      "css": ".ds-groundn{background:#1E5B57;padding:20px} .ds-cardn{display:block;padding:14px 16px 0 18px;border-radius:4px;background:#123A37;color:#E9EDE9;text-decoration:none;overflow:hidden;box-shadow:0 1px 2px #00000059,0 4px 10px #0000002C;transition:background .15s} .ds-cardn:hover{background:#17423F} .ds-cardn:focus-visible{outline:2px solid #BFAEF0;outline-offset:2px} .ds-cardn-title{display:block;font-family:'Literata',Georgia,serif;font-size:18px;font-weight:500;line-height:1.25} .ds-rulen{display:block;height:1.6px;margin-top:10px;background:#DB7378} .ds-ruledn{display:block;position:relative;height:52px;margin:0 -16px 0 -18px;background:linear-gradient(#2B5A60,#2B5A60) 0 22px/100% 1px no-repeat,linear-gradient(#2B5A60,#2B5A60) 0 44px/100% 1px no-repeat} .ds-stampn{position:absolute;right:16px;top:10px;padding:2px 6px 3px;border:1.4px solid #BFAEF0;border-radius:3px;color:#BFAEF0;font-family:'Courier Prime','Courier New',monospace;font-size:11.5px;font-weight:700;letter-spacing:.6px;transform:rotate(-2.2deg)}"
-    },
-    {
-      "name": "Ringed Notebook",
-      "kind": "custom",
-      "refersTo": "notebook-cover",
-      "description": "Card-stock cover on a steel binder ring; the page stack below is drawn 1px per page (12 pages here).",
-      "html": "<div class=\"ds-ground2\"><a class=\"ds-nb\" href=\"#\"><svg class=\"ds-ring\" width=\"30\" height=\"34\" viewBox=\"0 0 30 34\" aria-hidden=\"true\"><circle cx=\"15\" cy=\"26\" r=\"4.6\" fill=\"#DCE7E4\"/><path d=\"M13.1 25.8 A11 11 0 1 1 16.9 25.8\" fill=\"none\" stroke=\"#7C878A\" stroke-width=\"3.4\"/></svg><span class=\"ds-nb-cover\"><span class=\"ds-nb-title\">Travel</span><span class=\"ds-nb-count\">12 PAGES</span></span><span class=\"ds-nb-stack\"></span></a></div>",
-      "css": ".ds-ground2{background:#DCE7E4;padding:20px} .ds-nb{position:relative;display:block;width:132px;padding-top:14px;text-decoration:none} .ds-ring{position:absolute;left:8px;top:0;z-index:1} .ds-nb-cover{display:flex;flex-direction:column;justify-content:space-between;height:156px;padding:30px 12px 12px 14px;border-radius:4px;background:#7FB6E8;color:#1E1B18;transition:filter .15s} .ds-nb:hover .ds-nb-cover{filter:brightness(.97)} .ds-nb:focus-visible{outline:2px solid #5A3E9B;outline-offset:3px} .ds-nb-title{font-family:'Literata',Georgia,serif;font-size:18px;font-weight:500;line-height:1.25} .ds-nb-count{font-family:'Courier Prime','Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:.6px} .ds-nb-stack{display:block;height:12px;margin:0 1.5px;border-radius:0 0 3px 3px;background:repeating-linear-gradient(#FBFBF8 0 .5px,#B9D3EC .5px 1px);border-bottom:1.5px solid #0B2A272E}"
-    },
-    {
-      "name": "Tag Tabs",
-      "kind": "chip",
-      "refersTo": "tag-tab",
-      "description": "Guide-card tabs carrying tag names; six guide colors, each tag at a fixed cut position.",
-      "html": "<div class=\"ds-tabrow\"><span class=\"ds-t ds-t-pink\">family</span><span class=\"ds-t ds-t-peach\">gifts</span><span class=\"ds-t ds-t-green\">trips</span></div>",
-      "css": ".ds-tabrow{display:flex;gap:3px;padding:12px 12px 0;background:#DCE7E4;border-bottom:4px solid #FBFBF8} .ds-t{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:5px 5px 0 0;font-family:'Courier Prime','Courier New',monospace;font-size:11px;font-weight:700;letter-spacing:.2px} .ds-t-pink{background:#F4C2CF;color:#7A3A4B} .ds-t-peach{background:#F6CDA9;color:#7A4A22} .ds-t-green{background:#C6E5C3;color:#2F5E2C}"
-    },
-    {
-      "name": "Date Stamp",
-      "kind": "custom",
-      "refersTo": "date-stamp",
-      "description": "Violet rubber stamp for edit dates, tilted as if pressed by hand.",
-      "html": "<span class=\"ds-ds\">2 OCT</span>",
-      "css": ".ds-ds{display:inline-block;margin:12px;padding:2px 6px 3px;border:1.4px solid #5A3E9B;border-radius:3px;color:#5A3E9B;font-family:'Courier Prime','Courier New',monospace;font-size:11.5px;font-weight:700;letter-spacing:.6px;transform:rotate(-2.2deg)}"
-    },
-    {
-      "name": "Section Heading",
-      "kind": "custom",
-      "refersTo": "section-heading",
-      "description": "Literata headline set on the ground with a typed count on its baseline.",
-      "html": "<h2 class=\"ds-h\">Loose pages<span class=\"ds-h-n\">5</span></h2>",
-      "css": ".ds-h{margin:0;padding:28px 20px 10px;background:#DCE7E4;color:#1E1B18;font-family:'Literata',Georgia,serif;font-size:28px;font-weight:620;line-height:1.1} .ds-h-n{margin-left:10px;color:#4F5653;font-family:'Courier Prime','Courier New',monospace;font-size:14px;font-weight:400;letter-spacing:.6px}"
+      "description": "Transparent bar over the room: seal and Quire, brass lamp, Index, overflow, stitched thread beneath.",
+      "html": "<nav class=\"ds-appbar\"><span class=\"ds-appbar-brand\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 28 28\" aria-hidden=\"true\"><path d=\"M14 1.5C17.5 1.2 19.6 3.4 22 4.6C25 6.2 26.6 9 26.4 12.6C26.9 15.8 26.2 19 24 21.6C21.8 24.6 18.6 26.6 14.6 26.5C10.8 26.9 7.4 25.6 5 23C2.4 20.6 1.3 17.2 1.6 13.6C1.4 9.8 2.8 6.6 5.6 4.4C7.9 2.6 10.6 1.6 14 1.5Z\" fill=\"#8A1F24\"/><text x=\"14\" y=\"18.2\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-weight=\"700\" font-size=\"12\" fill=\"#F0D9B8\">Q</text></svg>Quire</span><button class=\"ds-appbar-icon ds-lamp\" aria-label=\"Switch to Lamplight\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M5 15a7 7 0 0 1 14 0z\"/><path d=\"M12 5v3\"/><path d=\"M10 18h4\"/></svg></button><button class=\"ds-appbar-icon\" aria-label=\"Index\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"10\" cy=\"10\" r=\"6\"/><path d=\"M15 15l5 5\"/></svg></button></nav><div class=\"ds-appbar-thread\"></div>",
+      "css": ".ds-appbar { display: flex; align-items: center; gap: 4px; width: 360px; padding: 8px 4px 8px 20px; background: transparent; color: #2B211A; } .ds-appbar-brand { display: flex; align-items: center; gap: 10px; flex: 1; font: 600 24px/1.1 'Libre Caslon Text', Georgia, serif; } .ds-appbar-icon { width: 48px; height: 48px; border: none; border-radius: 50%; background: transparent; color: #2B211A; cursor: pointer; } .ds-lamp { color: #8E6E2F; } .ds-appbar-icon:hover { background: rgba(43,33,26,0.06); } .ds-appbar-icon:focus-visible { outline: 2px solid #2B211A; } .ds-appbar-thread { width: 320px; margin: 0 20px; border-top: 1.3px dashed #8C7558; }"
     }
   ],
   "narrative": {
-    "northStar": "The Card Box",
-    "overview": "Quire is a deep teal card box full of index cards. Every loose page is a bright ruled card with a red head rule; a notebook is a stack of cards threaded on a steel binder ring, its cover cut from one of eight flat colored card stocks. Features are office-supply objects with one fixed form each: guide-card tabs for tags, a violet rubber date stamp, a steel paperclip for pins, an oxblood wax seal pressed with a serif Q for sealed items.\n\nThe world runs in two light modes from one palette structure. Daylight sets white cards on a pale teal-grey ground under a teal app bar. Lamplight opens the box: the teal box itself becomes the ground, the app bar merges into it, and cards turn to dark teal stock lifted off it. Hierarchy comes from the type scale, not from containers: section heads sit straight on the ground with a typed count beside them, and the cards are the only boxes on screen.\n\nColor is flat. There is no grain, no gradient, no glow, no paper texture. Depth is the small, soft shadow of a real card resting on a surface, and nothing more.",
+    "northStar": "A Private Archive, Bound by Hand",
+    "overview": "Quire is a study you can hold. Notebooks stand as cloth-bound spines on solid shelf boards, and loose pages lie as a casual, slightly turned stack on the desk below. There are two lights. Daylight is oatmeal paper. Lamplight is a walnut room lit by an amber glow from above, with darker edges. Bookcloth carries the color. Everything else is ink and paper, plus two strictly rationed materials: brass for hardware and wax red for seals.\n\nDensity is relaxed, and on a phone the physical feel never gets in the way. Every spine is a full touch target, and every object has a TalkBack label that speaks its plain facts (title, page count, sealed, pinned, tags). Spines and tabs grow with the phone's text size. Hand-made marks follow the living-ink principle: stitches, thread dashes, spine weave and the desk stack's turn and shift are seeded per object. They differ from one another but stay stable from frame to frame.\n\nThe world is the owner's pinned original design (Direction C \"Archive\" with lined paper, plus the Design DNA). The index-card world \"Study Cards on a Ring\" was tried and rejected because it drifted off the diary theme. Nothing from it carries forward.",
     "keyCharacteristics": [
-      "Deep teal card-box shell; the same teal in both modes.",
-      "Bright ruled index cards: red head rule, pale blue ruling at a 22px pitch.",
-      "Eight flat card stocks for notebook covers, each with a day and a night value.",
-      "Literata for everything read; Courier Prime only for typed card details (dates, counts, tag names).",
-      "Book objects drawn as vector shapes in palette colors, never as images or emoji.",
-      "Notebook thickness is drawn from the page count, one 1px edge per page."
+      "Upright cloth spines whose width is the page count, with titles and Roman counts stamped in gold foil down the spine.",
+      "Ruled loose pages with a faded-rose ledger margin, set on 30px lines.",
+      "Binding thread, stitched in uneven dashes, is the only divider.",
+      "Seal red only on wax seals. Brass only on hardware.",
+      "One family: Libre Caslon Text.",
+      "Lamplight is a lit room, not inverted colors."
     ],
     "rules": [
-      {
-        "name": "The Wax Is Sacred Rule",
-        "body": "Oxblood wax marks sealed items and the logo. It is never used as an accent, a button, a badge or an alert.",
-        "section": "colors"
-      },
-      {
-        "name": "The Same Box Rule",
-        "body": "Card-Box Teal is identical in Daylight and Lamplight. Mode changes swap the ground and the card stock, never the box.",
-        "section": "colors"
-      },
-      {
-        "name": "The Paired Value Rule",
-        "body": "Every stock, guide and ink color exists as a day/night pair, and a widget picks its value from the active palette. Never hard-code one mode's value into a widget.",
-        "section": "colors"
-      },
-      {
-        "name": "The Typewriter Rule",
-        "body": "Courier Prime is for typed card details only: dates, counts, tag names. Titles, headings, body text and buttons are always Literata.",
-        "section": "typography"
-      },
-      {
-        "name": "The Scale Not Boxes Rule",
-        "body": "Sections are separated by the 28px headline and space, never by a container, divider or tinted band.",
-        "section": "typography"
-      },
-      {
-        "name": "The Resting Card Rule",
-        "body": "Shadows describe a card lying on a surface: short, soft, downward. No glows, no colored shadows, no hard offset blocks.",
-        "section": "elevation"
-      }
+      { "name": "The Wax Only Rule", "body": "Seal red appears on wax seals and nowhere else. That includes error states, which render in ink. Burgundy cloth and the rose and clay tabs are cloth and paper, not seal red, and they stay muted or dark.", "section": "colors" },
+      { "name": "The Hardware Brass Rule", "body": "Brass is for things made of metal: the paperclip, the lamp and the ribbon. Spine lettering and frames are gold foil, a separate token. Never use brass for text color or for decoration.", "section": "colors" },
+      { "name": "The Control Contrast Rule", "body": "Daylight brass is #8E6E2F, not the pinned #A5823F. On paper, #A5823F reaches only 2.71:1, which fails 3:1 for a control. #8E6E2F reaches 3.6:1.", "section": "colors" },
+      { "name": "The One Family Rule", "body": "Libre Caslon Text, and nothing else. Never let a system face stand in for display text.", "section": "typography" },
+      { "name": "The Real Heading Rule", "body": "Section heads are real headlines (28px, 600) with an italic count, never small, widely tracked capital labels.", "section": "typography" },
+      { "name": "The Down-the-Spine Rule", "body": "Spine text is rotated a quarter turn clockwise so it reads top to bottom. The title ellipsizes on one line, and a long press shows the full name.", "section": "typography" },
+      { "name": "The Resting Object Rule", "body": "Shadows belong to objects resting on surfaces. They are soft, short and offset downward. They never sit under text or plain paper, and they never use a hard offset.", "section": "elevation" }
     ],
     "dos": [
-      "Do pull every color from the active palette (QuirePalette, CardStock, GuideColor) so both modes stay paired.",
-      "Do draw every feature as its book object: wax seal for sealed, paperclip for pinned, guide-card tab for tags, rubber stamp for dates, binder ring for notebooks.",
-      "Do separate sections with the 28px headline and space, and keep the cards as the only boxes.",
-      "Do draw a notebook's page stack from its real page count at 1px per page, with the break mark past 48.",
-      "Do size tabs and covers from the phone's text size; shrink a cover title before breaking a word, and drop a whole tab before clipping a name.",
-      "Do give every card and notebook one TalkBack label that says what the objects show."
+      "Do give each notebook one of the eight cloths, and stamp its title and Roman count in foil, reading top to bottom.",
+      "Do make spine width follow the page count (48 to 72px), and hold sealed spines at 56px.",
+      "Do use the stitched thread for every divider, seeded so each one differs.",
+      "Do set sheet text on the 30px ruling, with the faded-rose margin at 18px.",
+      "Do give resting objects soft, short, downward shadows, using the shadow token for the current light.",
+      "Do render Lamplight as a lit room: walnut ground, amber glow from the top, darker edges.",
+      "Do keep every spine at least 48px wide and let spines, tabs and the ribbon respond to text size."
     ],
     "donts": [
-      "Don't use grain, paper texture, gradients or glows; every surface is flat color.",
-      "Don't use oxblood wax for anything but seals and the logo.",
-      "Don't set titles, headings, body text or buttons in Courier Prime.",
-      "Don't wrap sections in tinted panels, bordered groups or dividers.",
-      "Don't give the app bar elevation or a scroll-under tint.",
-      "Don't use hard or offset shadows; a card rests, it doesn't float or stamp.",
-      "Don't bring back the superseded \"Archive\" look (oatmeal paper, brass, a literal bookshelf)."
+      "Don't use seal red anywhere except wax seals, including errors.",
+      "Don't use brass for anything but hardware (paperclip, lamp, ribbon). Foil is for lettering.",
+      "Don't lay notebooks out as a list or grid of rounded note cards. They stand as spines on boards.",
+      "Don't use small, widely tracked capital labels for section heads.",
+      "Don't add a second typeface or fall back to a system display face.",
+      "Don't draw a perfectly circular seal or perfectly regular stitches.",
+      "Don't bring back anything from the rejected \"Study Cards on a Ring\" world (index cards, binder rings, teal box)."
     ]
   }
 }

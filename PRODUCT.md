@@ -38,7 +38,18 @@ The diary is in the look and feel, not the behavior: there are no forced daily e
 - **Feel:** a minimal notebook, cozy and intimate, with a physical book feel that never feels forced on a phone.
 - **Book objects:** features appear as book objects (wax seal, page tabs, paperclip, ink strike on checked items, notebooks as books) and stay consistent everywhere.
 - **Voice:** plain, short and warm. Archive or pseudo-literary wording was rejected as too cheesy.
-- **The previous visual direction** ("Archive": oatmeal paper, brass, lined paper, a literal bookshelf) is being **replaced** in a redesign. Treat it as evidence, not authority.
+- **Pinned visual direction (owner's decision, binding):** the original design in `docs/design/05–09`. That is Direction C "Archive" with lined paper plus the Design DNA:
+  - a real shelf of upright cloth spines on shelf boards, with loose pages on a desk
+  - binding thread as the signature line
+  - a ledger margin with a faded-rose line
+  - strict color discipline: red only on seals, brass only for hardware
+  - Roman-numeral page counts and the ❦ end mark
+  - living ink
+  - Lamplight as a lit room
+  - the ribbon as the new-page control
+  - Libre Caslon Text
+- **Impeccable is the craft guideline, not a new direction.** Execute the pinned world at full material range so it never reads as generic AI design.
+- The "Study Cards on a Ring" index-card world was tried and **rejected** (it drifted off the diary theme).
 
 ## Evidence on Hand
 No real user content, testimonials or metrics exist. Sample content in designs is illustrative only.

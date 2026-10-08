@@ -1,0 +1,486 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+import '../theme/quire_palette.dart';
+import '../theme/quire_theme.dart';
+import 'book_objects.dart';
+
+/// A shelf board: a plank with a darker front edge and a shadow cast onto
+/// the wall below. Things stand on it.
+class ShelfBoard extends StatelessWidget {
+  const ShelfBoard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    return ExcludeSemantics(
+      child: Container(
+        height: 9,
+        decoration: BoxDecoration(
+          color: p.shelf,
+          border: Border(bottom: BorderSide(color: p.shelfEdge, width: 3)),
+          boxShadow: [
+            BoxShadow(
+              color: p.shadow,
+              offset: const Offset(0, 4),
+              blurRadius: 6,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A loose page on the desk: raised paper, tag tabs on its top edge, title,
+/// italic date, and a seal or paperclip.
+class DeskSheet extends StatelessWidget {
+  const DeskSheet({
+    super.key,
+    required this.title,
+    required this.date,
+    this.tags = const [],
+    this.sealed = false,
+    this.pinned = false,
+    this.tuck = 0,
+    this.onTap,
+  });
+
+  final String title;
+  final String date;
+  final List<TagTabData> tags;
+  final bool sealed;
+  final bool pinned;
+
+  /// Blank ruled paper below the text, for the next sheet in a stack to
+  /// lie over.
+  final double tuck;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: [
+        title,
+        'loose page',
+        if (sealed) 'sealed',
+        if (pinned) 'pinned',
+        'edited $date',
+        if (tags.isNotEmpty) 'tagged ${tags.map((t) => t.name).join(', ')}',
+      ].join(', '),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (tags.isNotEmpty) TagTabs(tags: tags),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: p.shadow,
+                      offset: const Offset(0, 1),
+                      blurRadius: 1.5,
+                    ),
+                    BoxShadow(
+                      color: p.shadow.withValues(alpha: p.shadow.a * 0.45),
+                      offset: const Offset(1, 5),
+                      blurRadius: 12,
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: p.paperRaised,
+                  borderRadius: BorderRadius.circular(2),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onTap,
+                    child: CustomPaint(
+                      painter: _SheetRules(p.rule, p.marginLine),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(30, 5, 16, 3 + tuck),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium!
+                                        .copyWith(height: 30 / 18),
+                                  ),
+                                  Text(
+                                    date,
+                                    style: theme.textTheme.labelSmall!.copyWith(
+                                      color: p.inkSoft,
+                                      height: 30 / 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (sealed) ...[
+                              const SizedBox(width: 12),
+                              const WaxSeal(size: 30, semanticLabel: null),
+                            ],
+                            if (pinned) const SizedBox(width: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (pinned)
+                const Positioned(
+                  right: 14,
+                  top: -10,
+                  child: Paperclip(height: 30),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Faint ruling and the faded-rose margin line on a desk sheet.
+class _SheetRules extends CustomPainter {
+  _SheetRules(this.rule, this.margin);
+
+  final Color rule;
+  final Color margin;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = rule
+      ..strokeWidth = 1;
+    for (var y = 30.0; y < size.height; y += 30) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    }
+    canvas.drawLine(
+      const Offset(18, 0),
+      Offset(18, size.height),
+      Paint()
+        ..color = margin
+        ..strokeWidth = 1.2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SheetRules old) =>
+      old.rule != rule || old.margin != margin;
+}
+
+/// The desk below the shelves: its own surface with a front lip, where loose
+/// pages lie as a casual, overlapping stack: newest first, each a little
+/// turned and shifted.
+class Desk extends StatelessWidget {
+  const Desk({super.key, required this.sheets, this.footer});
+
+  /// Builders for sheets from newest to oldest; each gets its tuck.
+  final List<DeskSheet Function(double tuck)> sheets;
+  final Widget? footer;
+
+  /// How far each sheet lies over the blank foot of the one before it.
+  static const overlap = 22.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    final children = <Widget>[];
+    // Each sheet lies over the blank foot of the one above it, so its tabs
+    // peek over that edge and no title is ever covered.
+    for (var i = 0; i < sheets.length; i++) {
+      final rnd = math.Random(i * 7919 + 17);
+      final shift = rnd.nextDouble() * 24;
+      final turn =
+          (rnd.nextDouble() * 1.0 + 0.4) *
+          (rnd.nextBool() ? 1 : -1) *
+          math.pi /
+          180;
+      children.add(
+        _StackSlot(
+          index: i,
+          child: Padding(
+            padding: EdgeInsets.only(left: shift, right: 24 - shift),
+            child: Transform.rotate(
+              angle: turn,
+              child: sheets[i](i == sheets.length - 1 ? 0 : overlap),
+            ),
+          ),
+        ),
+      );
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.desk,
+        border: Border(top: BorderSide(color: p.deskLip, width: 5)),
+        boxShadow: [
+          BoxShadow(
+            color: p.shadow,
+            offset: const Offset(0, -2),
+            blurRadius: 6,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 26, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _OverlapColumn(overlap: overlap, children: children),
+            ?footer,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StackSlot extends ParentDataWidget<_OverlapParentData> {
+  const _StackSlot({required this.index, required super.child});
+
+  final int index;
+
+  @override
+  void applyParentData(RenderObject renderObject) {
+    final data = renderObject.parentData! as _OverlapParentData;
+    if (data.index != index) {
+      data.index = index;
+      final parent = renderObject.parent;
+      if (parent is RenderObject) parent.markNeedsLayout();
+    }
+  }
+
+  @override
+  Type get debugTypicalAncestorWidgetClass => _OverlapColumn;
+}
+
+class _OverlapParentData extends ContainerBoxParentData<RenderBox> {
+  int index = 0;
+}
+
+/// Lays children top to bottom by [_StackSlot.index], each overlapping the
+/// one above by [overlap], while painting and hit-testing in child order,
+/// so the newest sheet lies on top.
+class _OverlapColumn extends MultiChildRenderObjectWidget {
+  const _OverlapColumn({required this.overlap, super.children});
+
+  final double overlap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderOverlapColumn(overlap);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderOverlapColumn renderObject,
+  ) => renderObject.overlap = overlap;
+}
+
+class _RenderOverlapColumn extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _OverlapParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _OverlapParentData> {
+  _RenderOverlapColumn(this._overlap);
+
+  double _overlap;
+  set overlap(double v) {
+    if (v == _overlap) return;
+    _overlap = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _OverlapParentData) {
+      child.parentData = _OverlapParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final kids = <RenderBox>[];
+    var child = firstChild;
+    while (child != null) {
+      kids.add(child);
+      child = childAfter(child);
+    }
+    int indexOf(RenderBox b) => (b.parentData! as _OverlapParentData).index;
+    kids.sort((a, b) => indexOf(a).compareTo(indexOf(b)));
+    var y = 0.0;
+    for (var i = 0; i < kids.length; i++) {
+      final kid = kids[i];
+      kid.layout(
+        BoxConstraints.tightFor(width: constraints.maxWidth),
+        parentUsesSize: true,
+      );
+      (kid.parentData! as _OverlapParentData).offset = Offset(0, y);
+      y += kid.size.height - (i == kids.length - 1 ? 0 : _overlap);
+    }
+    size = constraints.constrain(Size(constraints.maxWidth, y));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+}
+
+/// The new-page control: a grosgrain ribbon hanging from the bottom edge of
+/// the screen, as if marking the next blank page. Tap it or pull it up. It
+/// takes the FAB's place and role.
+class RibbonButton extends StatelessWidget {
+  const RibbonButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  static const width = 54.0;
+  static const visible = 96.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    final inset = MediaQuery.paddingOf(context).bottom;
+    return Semantics(
+      button: true,
+      label: 'New page or notebook',
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Tooltip(
+        message: 'New page or notebook',
+        child: GestureDetector(
+          onVerticalDragEnd: (d) {
+            if ((d.primaryVelocity ?? 0) < -200) onPressed();
+          },
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onPressed,
+              customBorder: const _RibbonShape(),
+              child: Ink(
+                width: width,
+                // Runs all the way to the physical bottom edge.
+                height: visible + inset,
+                decoration: ShapeDecoration(
+                  color: p.brass,
+                  shape: const _RibbonShape(),
+                  shadows: [
+                    BoxShadow(
+                      color: p.shadow,
+                      offset: const Offset(-1, 2),
+                      blurRadius: 7,
+                    ),
+                  ],
+                ),
+                child: CustomPaint(
+                  painter: _Grosgrain(),
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 22, bottom: inset),
+                    child: Column(
+                      children: [
+                        Icon(Icons.add, color: p.onBrass, size: 28),
+                        // At large text the word would crowd the ribbon;
+                        // the "+" and the spoken label carry it alone.
+                        if (MediaQuery.textScalerOf(context).scale(19) <= 22)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              'New',
+                              style: QuireTheme.caslon(
+                                19,
+                                weight: 700,
+                                height: 1.1,
+                              ).copyWith(color: p.onBrass),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Grosgrain: fine horizontal ribs and a soft satin sheen down the ribbon.
+class _Grosgrain extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.save();
+    canvas.clipPath(const _RibbonShape().getOuterPath(rect));
+    final rib = Paint()
+      ..color = Colors.black.withValues(alpha: 0.07)
+      ..strokeWidth = 0.8;
+    for (var y = 0.0; y < size.height; y += 2.2) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), rib);
+    }
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [
+            Colors.black.withValues(alpha: 0.16),
+            Colors.white.withValues(alpha: 0.12),
+            Colors.white.withValues(alpha: 0),
+            Colors.black.withValues(alpha: 0.14),
+          ],
+          stops: const [0, 0.38, 0.62, 1],
+        ).createShader(rect),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Grosgrain old) => false;
+}
+
+/// A ribbon end with a swallowtail notch cut into its top.
+class _RibbonShape extends ShapeBorder {
+  const _RibbonShape();
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => Path()
+    ..moveTo(rect.left, rect.top)
+    ..lineTo(rect.center.dx, rect.top + 14)
+    ..lineTo(rect.right, rect.top)
+    ..lineTo(rect.right, rect.bottom)
+    ..lineTo(rect.left, rect.bottom)
+    ..close();
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+}

@@ -1,100 +1,99 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'quire_palette.dart';
 
-/// Type and Material theme for both light modes.
+/// Type and Material theme for both light modes. One family: Libre Caslon
+/// Text (docs/design/07-design-system.md Â§7.2).
 abstract final class QuireTheme {
-  static const textFamily = 'Literata';
-  static const typedFamily = 'CourierPrime';
+  static const family = 'LibreCaslonText';
 
   static ThemeData daylight() =>
       _build(QuirePalette.daylight, Brightness.light);
   static ThemeData lamplight() =>
       _build(QuirePalette.lamplight, Brightness.dark);
 
-  static TextStyle _literata(double size, double weight, double height) =>
-      TextStyle(
-        fontFamily: textFamily,
-        fontSize: size,
-        height: height,
-        fontWeight: FontWeight.values[(weight ~/ 100) - 1],
-        fontVariations: [FontVariation('wght', weight)],
-      );
-
-  /// Typed card details: dates, counts, labels. Courier Prime, as a typed
-  /// catalog card would carry them.
-  static TextStyle typed(Color color, {double size = 12}) => TextStyle(
-    fontFamily: typedFamily,
+  static TextStyle caslon(
+    double size, {
+    double weight = 400,
+    double height = 1.3,
+    bool italic = false,
+    double tracking = 0,
+  }) => TextStyle(
+    fontFamily: family,
     fontSize: size,
-    height: 1.2,
-    letterSpacing: 0.6,
-    color: color,
+    height: height,
+    letterSpacing: tracking,
+    fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+    fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+    fontVariations: [FontVariation('wght', weight)],
   );
 
   static ThemeData _build(QuirePalette p, Brightness brightness) {
     final scheme = ColorScheme(
       brightness: brightness,
-      primary: p.box,
-      onPrimary: p.onBox,
-      primaryContainer: p.box,
-      onPrimaryContainer: p.onBox,
-      secondary: p.stamp,
-      onSecondary: p.card,
-      surface: p.ground,
-      onSurface: p.onGround,
+      primary: p.ink,
+      onPrimary: p.paper,
+      secondary: p.brass,
+      onSecondary: p.paper,
+      surface: p.paper,
+      onSurface: p.ink,
       onSurfaceVariant: p.inkSoft,
-      surfaceContainerLowest: p.card,
-      surfaceContainerLow: p.card,
-      surfaceContainer: p.card,
-      surfaceContainerHigh: p.card,
-      surfaceContainerHighest: p.card,
-      outline: p.inkSoft,
-      outlineVariant: p.ruling,
-      error: p.headRule,
-      onError: p.card,
+      surfaceContainerLowest: p.paperRaised,
+      surfaceContainerLow: p.paperRaised,
+      surfaceContainer: p.paperRaised,
+      surfaceContainerHigh: p.paperRaised,
+      surfaceContainerHighest: p.paperRaised,
+      outline: p.thread,
+      outlineVariant: p.rule,
+      error: p.ink,
+      onError: p.paper,
     );
 
     final text = TextTheme(
-      // Section heads on the ground: the big step in the scale.
-      headlineMedium: _literata(28, 620, 1.1),
-      headlineSmall: _literata(26, 640, 1.15),
-      titleMedium: _literata(18, 500, 1.25),
-      titleSmall: _literata(15, 560, 1.25),
-      bodyLarge: _literata(17, 400, 1.65),
-      bodyMedium: _literata(15, 400, 1.5),
-      labelLarge: _literata(15, 600, 1.2),
-    ).apply(bodyColor: p.ink, displayColor: p.onGround);
+      // Display: page titles. Headline: section heads on the shelf.
+      displaySmall: caslon(30, weight: 500, height: 1.2),
+      headlineSmall: caslon(28, weight: 600, height: 1.1),
+      titleLarge: caslon(22, weight: 500, height: 1.25),
+      titleMedium: caslon(18, weight: 500, height: 1.3),
+      bodyLarge: caslon(18, height: 30 / 18),
+      bodyMedium: caslon(15, height: 1.45),
+      labelLarge: caslon(15, weight: 600, height: 1.2),
+      labelSmall: caslon(14, italic: true, height: 1.4),
+    ).apply(bodyColor: p.ink, displayColor: p.ink);
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: p.ground,
-      fontFamily: textFamily,
+      scaffoldBackgroundColor: p.paper,
+      fontFamily: family,
       textTheme: text,
       extensions: [p],
+      splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
-        backgroundColor: p.box,
-        foregroundColor: p.onBox,
+        backgroundColor: p.paper,
+        foregroundColor: p.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: text.headlineSmall!.copyWith(color: p.onBox),
+        titleTextStyle: caslon(
+          24,
+          weight: 600,
+          height: 1.1,
+        ).copyWith(color: p.ink),
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: p.fab,
-        foregroundColor: p.onFab,
-        extendedTextStyle: text.labelLarge,
-        elevation: 3,
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.paperRaised,
+        textStyle: text.bodyMedium,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.ink,
-        contentTextStyle: text.bodyMedium!.copyWith(color: p.card),
+        contentTextStyle: text.bodyMedium!.copyWith(color: p.paper),
         behavior: SnackBarBehavior.floating,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: p.stamp,
-        selectionColor: p.stamp.withValues(alpha: 0.28),
-        selectionHandleColor: p.stamp,
+        cursorColor: p.ink,
+        selectionColor: p.brass.withValues(alpha: 0.3),
+        selectionHandleColor: p.brass,
       ),
     );
   }

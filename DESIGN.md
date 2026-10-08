@@ -1,351 +1,359 @@
 ---
 name: Quire
-description: A private box of index cards; ringing cards together makes a notebook.
+description: A private diary shelf where notebooks stand as cloth-bound spines and loose pages lie on the desk below.
 colors:
-  box: "#1E5B57"
-  on-box-day: "#F2F7F5"
-  on-box-night: "#EEF3F1"
-  ground-day: "#DCE7E4"
-  on-ground-soft-day: "#4F5653"
-  on-ground-night: "#F0F4F2"
-  on-ground-soft-night: "#C9D6D2"
-  card-day: "#FBFBF8"
-  card-night: "#123A37"
-  ink-day: "#1E1B18"
-  ink-soft-day: "#5A5650"
-  ink-night: "#E9EDE9"
-  ink-soft-night: "#AFC0BB"
-  head-rule-day: "#D8343F"
-  head-rule-night: "#DB7378"
-  ruling-day: "#B9D3EC"
-  ruling-night: "#2B5A60"
-  stamp-day: "#5A3E9B"
-  stamp-night: "#BFAEF0"
-  seal-day: "#7E1F2A"
-  seal-night: "#9A2B37"
-  seal-letter: "#F3D9D3"
-  steel-day: "#7C878A"
-  steel-night: "#9AA7AA"
-  shadow-day: "#0B2A272E"
-  shadow-night: "#00000059"
-  fab-night: "#E9E4D6"
-  stock-ink-night: "#F2EFE8"
-  stock-canary-day: "#F2D23C"
-  stock-canary-night: "#6E5E16"
-  stock-tangerine-day: "#F2A541"
-  stock-tangerine-night: "#7A4C17"
-  stock-salmon-day: "#F08A6C"
-  stock-salmon-night: "#7E3B2C"
-  stock-rose-day: "#EE9BB5"
-  stock-rose-night: "#7A3A50"
-  stock-lilac-day: "#B9A3E3"
-  stock-lilac-night: "#4E3F7A"
-  stock-sky-day: "#7FB6E8"
-  stock-sky-night: "#2C5378"
-  stock-mint-day: "#7FCFA8"
-  stock-mint-night: "#255E48"
-  stock-kraft-day: "#C9A06A"
-  stock-kraft-night: "#634A2A"
-  guide-manila-fill-day: "#E9D29A"
-  guide-manila-text-day: "#6E5A24"
-  guide-manila-fill-night: "#5E4E22"
-  guide-manila-text-night: "#F3E7C2"
-  guide-pink-fill-day: "#F4C2CF"
-  guide-pink-text-day: "#7A3A4B"
-  guide-pink-fill-night: "#6B3444"
-  guide-pink-text-night: "#F7D9E1"
-  guide-blue-fill-day: "#BFD8F2"
-  guide-blue-text-day: "#2E5378"
-  guide-blue-fill-night: "#2B4A6B"
-  guide-blue-text-night: "#D6E6F7"
-  guide-green-fill-day: "#C6E5C3"
-  guide-green-text-day: "#2F5E2C"
-  guide-green-fill-night: "#2E5530"
-  guide-green-text-night: "#D7EED5"
-  guide-lilac-fill-day: "#DCCFF1"
-  guide-lilac-text-day: "#4F3C7A"
-  guide-lilac-fill-night: "#46386E"
-  guide-lilac-text-night: "#E6DDF7"
-  guide-peach-fill-day: "#F6CDA9"
-  guide-peach-text-day: "#7A4A22"
-  guide-peach-fill-night: "#6B4426"
-  guide-peach-text-night: "#F8DEC8"
+  paper: "#EADFCB"
+  paper-raised: "#F1E8D6"
+  ink: "#2B211A"
+  ink-soft: "#6A5A4A"
+  rule: "rgba(120, 90, 55, 0.22)"
+  margin-line: "rgba(176, 96, 96, 0.40)"
+  thread: "#8C7558"
+  brass: "#8E6E2F"
+  on-brass: "#F7F0E2"
+  seal: "#8A1F24"
+  seal-ink: "#F0D9B8"
+  shelf: "#B89A6E"
+  shelf-edge: "#8F7550"
+  desk: "#D9C8A8"
+  desk-lip: "#B59C74"
+  shadow: "rgba(40, 26, 12, 0.25)"
+  lamplight-paper: "#1C140F"
+  lamplight-paper-raised: "#2A1F17"
+  lamplight-ink: "#EADBC3"
+  lamplight-ink-soft: "#B8A487"
+  lamplight-rule: "rgba(234, 219, 195, 0.12)"
+  lamplight-margin-line: "rgba(200, 120, 115, 0.30)"
+  lamplight-thread: "#9C8566"
+  lamplight-brass: "#C9A45C"
+  lamplight-brass-lit: "#F0B85A"
+  lamplight-on-brass: "#1C140F"
+  lamplight-seal: "#A0262C"
+  lamplight-shelf: "#4A3524"
+  lamplight-shelf-edge: "#33241A"
+  lamplight-desk: "#261A12"
+  lamplight-desk-lip: "#3A2819"
+  lamplight-shadow: "rgba(0, 0, 0, 0.50)"
+  lamplight-glow: "rgba(236, 164, 80, 0.22)"
+  lamplight-vignette: "rgba(0, 0, 0, 0.35)"
+  foil: "#D6B26A"
+  foil-night: "#DDBB76"
+  cloth-bottle-green: "#2F4A3A"
+  cloth-burgundy: "#5E2330"
+  cloth-tobacco: "#5E4128"
+  cloth-slate: "#3B444D"
+  cloth-navy: "#26324A"
+  cloth-moss: "#3A4728"
+  cloth-plum: "#4A2742"
+  cloth-charcoal: "#2E2C2A"
+  cloth-bottle-green-night: "#263D30"
+  cloth-burgundy-night: "#4E1D28"
+  cloth-tobacco-night: "#4F3622"
+  cloth-slate-night: "#313941"
+  cloth-navy-night: "#1F2A3E"
+  cloth-moss-night: "#303B21"
+  cloth-plum-night: "#3E2037"
+  cloth-charcoal-night: "#262422"
+  tab-ochre: "#DDBF8A"
+  tab-sage: "#B9C7A8"
+  tab-rose: "#DDB1A4"
+  tab-slate-blue: "#B6C0CF"
+  tab-lavender: "#CBBFDB"
+  tab-clay: "#D2A98E"
+  tab-ochre-night: "#6E5532"
+  tab-sage-night: "#4A5A40"
+  tab-rose-night: "#6E4036"
+  tab-slate-blue-night: "#43506A"
+  tab-lavender-night: "#54476E"
+  tab-clay-night: "#6A4530"
+  tab-text-night: "#F1E4CC"
 typography:
+  display:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "30px"
+    fontWeight: 500
+    lineHeight: 1.2
   headline:
-    fontFamily: "Literata"
+    fontFamily: "Libre Caslon Text, Georgia, serif"
     fontSize: "28px"
-    fontWeight: 620
+    fontWeight: 600
     lineHeight: 1.1
-    fontVariation: "'wght' 620"
-  wordmark:
-    fontFamily: "Literata"
-    fontSize: "26px"
-    fontWeight: 640
-    lineHeight: 1.15
-    fontVariation: "'wght' 640"
+  app-title:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "24px"
+    fontWeight: 600
+    lineHeight: 1.1
   title:
-    fontFamily: "Literata"
-    fontSize: "18px"
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "22px"
     fontWeight: 500
     lineHeight: 1.25
-    fontVariation: "'wght' 500"
+  title-sheet:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "18px"
+    fontWeight: 500
+    lineHeight: 1.6667
   body:
-    fontFamily: "Literata"
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.6667
+  body-small:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
     fontSize: "15px"
     fontWeight: 400
-    lineHeight: 1.5
-    fontVariation: "'wght' 400"
+    lineHeight: 1.45
   label:
-    fontFamily: "Literata"
+    fontFamily: "Libre Caslon Text, Georgia, serif"
     fontSize: "15px"
     fontWeight: 600
     lineHeight: 1.2
-    fontVariation: "'wght' 600"
-  typed:
-    fontFamily: "Courier Prime"
-    fontSize: "12px"
-    fontWeight: 400
-    lineHeight: 1.2
-    letterSpacing: "0.6px"
-  typed-stamp:
-    fontFamily: "Courier Prime"
-    fontSize: "11.5px"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.6px"
-  typed-tab:
-    fontFamily: "Courier Prime"
-    fontSize: "11px"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.2px"
-  typed-count:
-    fontFamily: "Courier Prime"
+  meta:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
     fontSize: "14px"
     fontWeight: 400
-    lineHeight: 1.2
-    letterSpacing: "0.6px"
+    lineHeight: 1.4
+  spine-title:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.5px"
+  spine-count:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.4px"
+  tab:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1
+  ribbon:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "19px"
+    fontWeight: 700
+    lineHeight: 1.1
 rounded:
-  stamp: "3px"
-  card: "4px"
-  tab: "5px"
+  sheet: "2px"
+  cover: "3px"
 spacing:
   tab-gap: "3px"
-  heading-gap: "10px"
-  card-gap: "14px"
-  row-gap: "16px"
+  spine-gap: "6px"
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
   gutter: "20px"
-  ruling-pitch: "22px"
-  section: "28px"
+  section: "26px"
+  rule-line: "30px"
 components:
-  app-bar:
-    backgroundColor: "{colors.box}"
-    textColor: "{colors.on-box-day}"
-    typography: "{typography.wordmark}"
-  app-bar-lamplight:
-    backgroundColor: "{colors.box}"
-    textColor: "{colors.on-box-night}"
-    typography: "{typography.wordmark}"
-  fab-new-page:
-    backgroundColor: "{colors.box}"
-    textColor: "{colors.on-box-day}"
-    typography: "{typography.label}"
-  fab-new-page-lamplight:
-    backgroundColor: "{colors.fab-night}"
-    textColor: "{colors.card-night}"
-    typography: "{typography.label}"
-  index-card:
-    backgroundColor: "{colors.card-day}"
-    textColor: "{colors.ink-day}"
-    typography: "{typography.title}"
-    rounded: "{rounded.card}"
-    padding: "14px 16px 0 18px"
-  index-card-lamplight:
-    backgroundColor: "{colors.card-night}"
-    textColor: "{colors.ink-night}"
-    typography: "{typography.title}"
-    rounded: "{rounded.card}"
-    padding: "14px 16px 0 18px"
-  notebook-cover:
-    backgroundColor: "{colors.stock-sky-day}"
-    textColor: "{colors.ink-day}"
-    typography: "{typography.title}"
-    rounded: "{rounded.card}"
-    padding: "30px 12px 12px 14px"
-    width: "132px"
-    height: "156px"
-  notebook-cover-lamplight:
-    backgroundColor: "{colors.stock-sky-night}"
-    textColor: "{colors.stock-ink-night}"
-    typography: "{typography.title}"
-    rounded: "{rounded.card}"
-    padding: "30px 12px 12px 14px"
-    width: "132px"
-    height: "156px"
-  date-stamp:
-    textColor: "{colors.stamp-day}"
-    typography: "{typography.typed-stamp}"
-    rounded: "{rounded.stamp}"
-    padding: "2px 6px 3px 6px"
-  date-stamp-lamplight:
-    textColor: "{colors.stamp-night}"
-    typography: "{typography.typed-stamp}"
-    rounded: "{rounded.stamp}"
-    padding: "2px 6px 3px 6px"
+  spine:
+    backgroundColor: "{colors.cloth-bottle-green}"
+    textColor: "{colors.foil}"
+    typography: "{typography.spine-title}"
+    rounded: "{rounded.cover}"
+    width: "48px to 72px by page count; sealed 56px"
+    height: "188px at 1.0x text, scaled to 1.6x, +/-8px per book"
+  desk-sheet:
+    backgroundColor: "{colors.paper-raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title-sheet}"
+    rounded: "{rounded.sheet}"
+    padding: "5px 16px 3px 30px"
+  ribbon-button:
+    backgroundColor: "{colors.brass}"
+    textColor: "{colors.on-brass}"
+    typography: "{typography.ribbon}"
+    width: "54px"
+    height: "96px plus the bottom system inset"
+    padding: "22px 0 0 0"
+  ribbon-button-lamplight:
+    backgroundColor: "{colors.lamplight-brass}"
+    textColor: "{colors.lamplight-on-brass}"
   tag-tab:
-    backgroundColor: "{colors.guide-manila-fill-day}"
-    textColor: "{colors.guide-manila-text-day}"
-    typography: "{typography.typed-tab}"
-    rounded: "{rounded.tab}"
+    backgroundColor: "{colors.tab-ochre}"
+    textColor: "{colors.ink}"
+    typography: "{typography.tab}"
+    rounded: "{rounded.cover}"
     padding: "0 8px"
-  tag-tab-lamplight:
-    backgroundColor: "{colors.guide-manila-fill-night}"
-    textColor: "{colors.guide-manila-text-night}"
-    typography: "{typography.typed-tab}"
-    rounded: "{rounded.tab}"
-    padding: "0 8px"
-  section-heading:
-    textColor: "{colors.ink-day}"
-    typography: "{typography.headline}"
-    padding: "28px 20px 10px 20px"
+  tag-tab-vertical:
+    padding: "6px 3px 4px 3px"
+  shelf-board:
+    backgroundColor: "{colors.shelf}"
+    height: "9px"
+  desk:
+    backgroundColor: "{colors.desk}"
+    padding: "26px 16px 0 16px"
+  app-bar:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.app-title}"
+  snackbar:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.body-small}"
 ---
 
 # Design System: Quire
 
 ## Overview
 
-**Creative North Star: "The Card Box"**
+**Creative North Star: "A Private Archive, Bound by Hand"**
 
-Quire is a deep teal card box full of index cards. Every loose page is a bright ruled card with a red head rule; a notebook is a stack of cards threaded on a steel binder ring, its cover cut from one of eight flat colored card stocks. Features are office-supply objects with one fixed form each: guide-card tabs for tags, a violet rubber date stamp, a steel paperclip for pins, an oxblood wax seal pressed with a serif Q for sealed items.
+Quire is a study you can hold. Notebooks stand as cloth-bound spines on solid shelf boards, and loose pages lie as a casual, slightly turned stack on the desk below. There are two lights. Daylight is oatmeal paper. Lamplight is a walnut room lit by an amber glow from above, with darker edges. Bookcloth carries the color. Everything else is ink and paper, plus two strictly rationed materials: brass for hardware and wax red for seals.
 
-The world runs in two light modes from one palette structure. Daylight sets white cards on a pale teal-grey ground under a teal app bar. Lamplight opens the box: the teal box itself becomes the ground, the app bar merges into it, and cards turn to dark teal stock lifted off it. Hierarchy comes from the type scale, not from containers: section heads sit straight on the ground with a typed count beside them, and the cards are the only boxes on screen.
+Density is relaxed, and on a phone the physical feel never gets in the way. Every spine is a full touch target, and every object has a TalkBack label that speaks its plain facts (title, page count, sealed, pinned, tags). Spines and tabs grow with the phone's text size. Hand-made marks follow the living-ink principle: stitches, thread dashes, spine weave and the desk stack's turn and shift are seeded per object. They differ from one another but stay stable from frame to frame.
 
-Color is flat. There is no grain, no gradient, no glow, no paper texture. Depth is the small, soft shadow of a real card resting on a surface, and nothing more.
+The world is the owner's pinned original design (Direction C "Archive" with lined paper, plus the Design DNA). The index-card world "Study Cards on a Ring" was tried and rejected because it drifted off the diary theme. Nothing from it carries forward.
 
 **Key Characteristics:**
-- Deep teal card-box shell; the same teal in both modes.
-- Bright ruled index cards: red head rule, pale blue ruling at a 22px pitch.
-- Eight flat card stocks for notebook covers, each with a day and a night value.
-- Literata for everything read; Courier Prime only for typed card details (dates, counts, tag names).
-- Book objects drawn as vector shapes in palette colors, never as images or emoji.
-- Notebook thickness is drawn from the page count, one 1px edge per page.
+- Upright cloth spines whose width is the page count, with titles and Roman counts stamped in gold foil down the spine.
+- Ruled loose pages with a faded-rose ledger margin, set on 30px lines.
+- Binding thread, stitched in uneven dashes, is the only divider.
+- Seal red only on wax seals. Brass only on hardware.
+- One family: Libre Caslon Text.
+- Lamplight is a lit room, not inverted colors.
 
 ## Colors
 
-A cool teal shell holding warm-white cards, with a small set of stationery inks (red rule, blue ruling, violet stamp, oxblood wax, steel) and two curated sets of colored stock.
+The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry the color, and two rationed materials (brass and wax) mark hardware and privacy.
 
 ### Primary
-- **Card-Box Teal** (box): the app bar in both modes, the Daylight FAB, and the whole ground in Lamplight. The one constant across modes; it is the identity of the world.
+- **Bookcloth (eight cloths)** (`cloth-*`, each with a darker `-night` value): the notebook's identity, worn only on spines. They are bottle green, burgundy, tobacco, slate, navy, moss, plum and charcoal. Saturated cloth is where the Shelf's color lives.
+- **Gold Foil** (`foil` by day, `foil-night`): spine titles, Roman counts, the inner frame (55% alpha) and the head and tail stitches (60% alpha). The foil passes 4.5:1 on every cloth in both lights (lowest is 4.61:1 on tobacco by day).
 
 ### Secondary
-- **Rubber-Stamp Violet** (stamp-day / stamp-night): date stamps, the text cursor, selection handles and text selection (at 28% alpha). Mapped to Material `secondary`.
+- **Hardware Brass** (`brass`; `lamplight-brass`; `lamplight-brass-lit` for the lamp when it's on): paperclip, lamp icon and the ribbon. By day the lamp and the brass are the same value, because the lit state only exists at night. Text on brass uses `on-brass` (4.19:1 by day, at 19px bold).
+- **Wax Seal Red** (`seal`; `lamplight-seal`), with `seal-ink` for the pressed Q: wax seals and nothing else.
 
 ### Tertiary
-- **Oxblood Wax** (seal-day / seal-night, with seal-letter for the pressed Q): the wax seal and nothing else. It appears as the logo in the app bar and on every sealed item.
+- **Tag Tabs** (`tab-*`, six fills each with a `-night` value): ochre, sage, rose, slate blue, lavender and clay. By day they are muted fills with ink text. By night they are deep fills with `tab-text-night`. A tab always shows its name, so color is never the only signal.
 
 ### Neutral
-- **Teal-Grey Ground** (ground-day): the inside of the box behind the cards in Daylight. Text set directly on it uses ink-day and on-ground-soft-day.
-- **Card Stock White / Night Stock** (card-day / card-night): index card faces and the page-edge stack under notebook covers. Mapped to every Material surface-container step.
-- **Card Ink** (ink-day / ink-night, ink-soft-day / ink-soft-night): titles and body on cards; the soft ink is Material `outline` and `onSurfaceVariant`.
-- **Head-Rule Red** (head-rule-day / head-rule-night): the 1.6px line under every card title.
-- **Ruling Blue** (ruling-day / ruling-night): 1px ruled lines on cards, page-edge lines on notebook stacks, and Material `outlineVariant`.
-- **Binder Steel** (steel-day / steel-night): binder rings and paperclips.
-- **Lamplight FAB Cream** (fab-night): the primary action in Lamplight, carrying card-night as its ink so it holds 3:1 against both ground and cards.
-
-### Card stocks and guide colors
-- **Eight card stocks** (Canary, Tangerine, Salmon, Rose, Lilac, Sky, Mint, Kraft): notebook covers only. Day stocks carry ink-day; night stocks are the same hues at low value and carry stock-ink-night. Both pass 4.5:1. This is the full set users can pick from.
-- **Six guide colors** (Manila, Pink, Blue, Green, Lilac, Peach): tag tabs only, each with a day fill/text pair and a night fill/text pair.
+- **Oatmeal Paper** (`paper`) / **Walnut Room** (`lamplight-paper`): the room's ground, shared by the body and the transparent app bar.
+- **Raised Sheet** (`paper-raised`): loose pages, popup menus and every Material surface container.
+- **Iron-Brown Ink** (`ink`) and **Soft Ink** (`ink-soft`): text, with soft ink for dates and counts. The theme maps `error` to ink, so no red ever appears outside seals.
+- **Rule** and **Faded-Rose Margin** (`rule`, `margin-line`): the 30px ruling and the ledger margin on sheets. The margin is pale and pink-leaning so it never reads as seal red.
+- **Binding Thread** (`thread`): stitched dividers.
+- **Shelf** / **Shelf Edge**, **Desk** / **Desk Lip**: the furniture planes. Boards get a darker front edge, and the desk gets a 5px top lip.
+- **Glow** and **Vignette** (Lamplight only; transparent by day): a radial amber glow centered above the screen top and darker room edges from 62% radius outward.
 
 ### Named Rules
-**The Wax Is Sacred Rule.** Oxblood wax marks sealed items and the logo. It is never used as an accent, a button, a badge or an alert.
+**The Wax Only Rule.** Seal red appears on wax seals and nowhere else. That includes error states, which render in ink. Burgundy cloth and the rose and clay tabs are cloth and paper, not seal red, and they stay muted or dark.
 
-**The Same Box Rule.** Card-Box Teal is identical in Daylight and Lamplight. Mode changes swap the ground and the card stock, never the box.
+**The Hardware Brass Rule.** Brass is for things made of metal: the paperclip, the lamp and the ribbon. Spine lettering and frames are gold foil, a separate token. Never use brass for text color or for decoration.
 
-**The Paired Value Rule.** Every stock, guide and ink color exists as a day/night pair, and a widget picks its value from the active palette. Never hard-code one mode's value into a widget.
+**The Control Contrast Rule.** Daylight brass is #8E6E2F, not the pinned #A5823F. On paper, #A5823F reaches only 2.71:1, which fails 3:1 for a control. #8E6E2F reaches 3.6:1.
 
 ## Typography
 
-**Text Font:** Literata (variable, bundled, with its italic; weights set on the `wght` axis)
-**Typed Font:** Courier Prime (Regular and Bold, bundled)
+**Display Font:** Libre Caslon Text, variable, roman and italic, bundled under the OFL (Georgia, serif as fallback).
+**Body Font:** Libre Caslon Text.
 
-**Character:** Literata is a warm reading serif that carries titles, headings and the wordmark with the weight of print. Courier Prime is the catalog-card typewriter: it appears only where a card would be typed or stamped.
+**Character:** A sturdy letterpress book serif used alone. Weight is set through the variable `wght` axis (400 to 700), and the italic is reserved for dates and counts.
 
 ### Hierarchy
-- **Headline** (620, 28px, 1.1): section heads set directly on the ground ("Pinned", "Notebooks", "Loose pages"), with a typed count (14px, on-ground-soft) on the same baseline 10px after.
-- **Wordmark** (640, 26px, 1.15): the "Quire" app-bar title, after a 30px wax seal.
-- **Title** (500, 18px, 1.25): index card titles (max 2 lines) and notebook cover titles (max 3 lines; a word is never broken, the title shrinks instead).
-- **Body** (400, 15px, 1.5): snackbars and short UI text.
-- **Label** (600, 15px, 1.2): the extended FAB label.
-- **Typed** (Courier Prime, 11 to 14px, 0.6px tracking): date stamps (11.5px bold, uppercase), cover page counts (12px bold, uppercase), tag names (11px bold, 0.2px tracking, as typed), section counts (14px regular).
+- **Display** (500, 30px, 1.2): page titles.
+- **Headline** (600, 28px, 1.1): Shelf section heads ("Pinned", "Notebooks", "Loose pages"), followed by an italic soft-ink count and a stitched thread.
+- **App title** (600, 24px, 1.1): "Quire" beside the 30px wax seal in the app bar.
+- **Title** (500, 22px, 1.25): screen headers.
+- **Sheet title** (500, 18px, 30px line): loose-page titles, at most 2 lines, set on the ruling.
+- **Body** (400, 18px, 30px line): writing. The 30px line is the lined-paper rhythm.
+- **Body small** (400, 15px, 1.45): menus and snackbars.
+- **Label** (600, 15px, 1.2): buttons.
+- **Meta** (400 italic, 14px, 1.4; 30px line on sheets): dates and counts, in soft ink.
+- **Spine title / count** (600, 15px / 12px, tracked 0.5 / 0.4, line 1): foil stamped, reading top to bottom.
+- **Tab** (600, 12px, line 1): tag names.
 
 ### Named Rules
-**The Typewriter Rule.** Courier Prime is for typed card details only: dates, counts, tag names. Titles, headings, body text and buttons are always Literata.
+**The One Family Rule.** Libre Caslon Text, and nothing else. Never let a system face stand in for display text.
 
-**The Scale Not Boxes Rule.** Sections are separated by the 28px headline and space, never by a container, divider or tinted band.
+**The Real Heading Rule.** Section heads are real headlines (28px, 600) with an italic count, never small, widely tracked capital labels.
+
+**The Down-the-Spine Rule.** Spine text is rotated a quarter turn clockwise so it reads top to bottom. The title ellipsizes on one line, and a long press shows the full name.
 
 ## Layout
 
-Phone, portrait, single column. Content sits on a 20px side gutter. Each section opens with 28px above its heading and 10px below it. Loose pages stack vertically with 14px between cards; notebooks run in a horizontal scrolling row with 16px between stacks, top-aligned so deeper stacks hang lower. The row height grows with the deepest stack and with tab headroom at large text sizes. The list ends with 112px plus the system inset of bottom space so the extended FAB never covers the last card at rest.
+The Shelf is a single scrolling column. It has a 20px gutter. Each section opens with a heading (26px above, 12px below), followed by items standing on a board. Spines fill each board left to right with a 6px gap and wrap to a new board when the next spine won't fit. Their order is fixed (oldest first), and items sit 24px in from the screen edge. Boards run 6px wider than the gutter on each side, and each board group has 18px below it. The desk is a full-bleed plane with 26px top and 16px side padding. Its sheets overlap by 22px, and each sheet's blank foot ("tuck") lies under the next sheet, so tabs peek over the edge and no title is ever covered. The desk shows up to 8 sheets, and after that an "All loose pages (n)" text button. The list ends with 120px plus the system inset of clear space so the ribbon never covers the last item.
 
-Card interiors follow the ruling: a 22px pitch, two ruled lines under the head rule, and the date stamp sitting on the first ruled line at the right edge. Ruled lines run to the card's edges, past its padding.
+The room background is screen-anchored, and the transparent app bar draws its own top slice of it, so there is no seam under the bar. A stitched thread sits 20px in from each side under the app bar. Sheets are ruled every 30px, with the margin line at x=18 and text starting at x=30.
 
-Tag tabs follow the phone's text size (tab height = scaled 11px + 8px), and every layout that stacks tabs above a card makes room for that height.
+The layout responds to text size. Spine height scales with the text scale (clamped 1.0 to 1.6), tab height is the scaled 12px plus 8, and the ribbon drops "New" and keeps only "+" when 19px text would render above 22px.
 
 ## Elevation & Depth
 
-Depth is physical and small: cards rest on the ground with a soft two-layer shadow, never a hard or offset one. The app bar has no elevation and no scroll-under tint. The extended FAB uses Material elevation 3. Notebooks show depth as an actual stack of page edges under the cover, closed by a 1.5px shadow line.
+Depth here is physical. Things that stand or lie on something cast a soft, short shadow, and paper, text and thread stay flat. Spines take their roundness from a painted gradient, not from a shadow, and they stand on the board's shadow. Shadows are warm brown by day (`shadow`) and deep black by night (`lamplight-shadow`).
 
 ### Shadow Vocabulary
-- **Card rest** (`0 1px 2px shadow` + `0 4px 10px shadow at half alpha`): every index card. shadow-day is a teal-tinted dark at 18%; shadow-night is black at 35%.
-- **Stack foot** (1.5px line in shadow color under the last page edge): the base of a notebook's page stack.
+- **Board cast** (`0 4px 6px shadow`): under shelf boards, falling onto the wall.
+- **Sheet resting** (`0 1px 1.5px shadow`, plus `1px 5px 12px` at 45% of the shadow alpha): loose pages on the desk.
+- **Desk lip** (`0 -2px 6px shadow`): the desk plane meeting the room above.
+- **Ribbon** (`-1px 2px 7px shadow`): the hanging ribbon.
+- **Wax** (black at elevation 1.6): seals stand slightly proud of the surface they're poured on.
 
 ### Named Rules
-**The Resting Card Rule.** Shadows describe a card lying on a surface: short, soft, downward. No glows, no colored shadows, no hard offset blocks.
+**The Resting Object Rule.** Shadows belong to objects resting on surfaces. They are soft, short and offset downward. They never sit under text or plain paper, and they never use a hard offset.
 
 ## Shapes
 
-Gently squared corners: cards and covers 4px, date stamps 3px, tag tabs 5px on the top corners only (a guide-card tab is flat where it meets the card). The page-edge stack under a cover has 3px bottom corners. Book objects are drawn vectors: the wax seal is an uneven pour, never a perfect circle, with a thin inner ring and a Literata Q; the binder ring is a 3.4px steel arc diving into a punched hole the color of the ground; the paperclip is a 1.7px steel stroke clipped over the card's top edge. The date stamp is tilted -2.2 degrees, as if pressed by hand.
+Edges are nearly square. Sheets have 2px corners. Spines and tag tabs have 3px top corners only, so they meet the board or sheet square. Wax seals are an irregular poured blob with a pressed ring, never a perfect circle. The ribbon is a straight strip with a 14px swallowtail notch cut into its top. Desk sheets each lie turned 0.4 to 1.4 degrees, left or right, and are shifted 0 to 24px sideways, seeded by their position in the stack.
 
 ## Components
 
-### Buttons
-- **Primary (extended FAB "New page"):** Material extended FAB with an add icon. Daylight: Card-Box Teal with on-box text. Lamplight: Lamplight FAB Cream with card-night text. Label typography, elevation 3.
-- **App-bar actions:** Material icon buttons in on-box: lamp toggle (outline bulb in Daylight, filled bulb in Lamplight), Index (search), overflow menu (Basket, Settings). Every action carries a tooltip.
+### Spine (signature)
+A notebook standing on the shelf.
+- **Size:** width 48 to 72px, growing linearly up to 60 pages. A sealed spine is always 56px wide so its size never leaks. Base height is 188px.
+- **Surface:** the cloth fill is overlaid with an uneven weave (white horizontal and black vertical threads at random strength, about 2.6 to 3.4px apart), a rounded-spine gradient (shade, off-center highlight, shade), a foil frame inset 5px, and hand-sewn stitches 12px from the head and tail.
+- **Text:** the title, then the Roman page count 10px after it. There is no count when the spine is empty or sealed.
+- **Sealed:** the seal (width + 10px) is poured across the spine at 18% height and overlaps both edges. The title area ends clear of the seal at every text scale.
+- **Tag:** a vertical tag tab rises 46px above the spine at x=6. The whole row reserves this room only when some spine on it has a tag.
+- **Pinned:** a 28px paperclip on the right shoulder.
+- **States:** an ink ripple on tap and a long-press tooltip with the full title.
 
-### Cards / Containers
-- **Index card (loose page):** card stock, 4px corners, Card rest shadow, padding 14px top, 16px right, 18px left. Title row (with a 26px wax seal at the end when sealed), 10px space, the 1.6px red head rule, then two ruled lines with the date stamp. Ink ripple on tap. One TalkBack label carries title, type, sealed, pinned, edit date and tags.
-- **Pinned:** the same index card with a 28px paperclip overhanging the top edge 18px from the right; long titles keep 24px clear of it.
+### Desk Sheet
+A loose page: raised paper with 30px ruling and the faded-rose margin. It holds the title, the italic date, and, on the right, a 30px wax seal when sealed. When pinned, a 30px paperclip clips its top edge 14px from the right. Tag tabs stand on its top edge.
 
-### Signature Component: Ringed Notebook
-A 132 x 156px cover in its card stock, 4px corners, padding 30px top, 12px right and bottom, 14px left. A binder ring sits at the top left through a punched hole; a pin's paperclip sits at the top right. The title is at the top, and the page count (typed, uppercase) or, when sealed, a 30px wax seal is at the bottom. Below the cover, the page stack is drawn one 1px edge per page in ruling color on card stock, up to 48 pages; past 48 a break mark (two short slashes) shows that the stack continues. Up to two tag tabs sit side by side on the cover's top edge to the right of the ring; tabs that don't fit drop out whole, and the label still lists every tag.
+### Tag Tabs
+Index tabs along the top edge of a sheet. Each tag owns one of 5 cut positions, so a tag starts in the same column on every sheet. Tabs are sized to their name and never truncated. A tab that would collide steps right, keeping a 3px gap. The vertical variant reads top to bottom on a spine.
 
-### Signature Component: Tag Tabs
-Guide-card tabs standing on a card's top edge, filled in their guide color with the tag name typed in its paired text color, hugging the name with 8px side padding. Each tag owns a fixed cut position (one of five slots across the card), so the same tag lines up down a stack of cards; a tab that would collide steps right with a 3px gap. Names never clip.
+### Ribbon Button (primary action)
+A grosgrain ribbon hanging from the screen's bottom edge, 20px from the right, in the FAB's place. It is 54px wide and shows 96px above the system inset, running down to the physical bottom edge. It has fine horizontal ribs every 2.2px and a satin sheen. It shows "+" (28px) and "New" in `on-brass`. A tap opens it, and so does an upward fling (velocity above 200). Its spoken label is "New page or notebook".
 
-### Signature Component: Date Stamp
-A violet rubber stamp: 1.4px stamp-colored border, 3px corners, the date typed uppercase in bold Courier Prime, tilted -2.2 degrees.
+### Shelf Board and Desk
+The board is a 9px plank with a 3px darker front edge and the board cast shadow. The desk is its own plane with a 5px lip and an overlapping stack of sheets, newest first.
 
-### Signature Component: Wax Seal
-The logo and the seal mark. Oxblood wax with a seal-letter Q in Literata 640. Labelled "Sealed" for TalkBack (excluded where it serves as the logo).
+### Section Heading
+A headline, an optional italic count 8px after it, then a stitched thread filling the rest of the row 14px after that. It is marked as a header for TalkBack.
+
+### Stitched Thread
+The only divider: 1.3px rounded dashes, each 7 to 10px long with 4 to 5.5px gaps, and a small random lift on each end. Each thread is seeded, so it looks different from other threads but stays stable.
+
+### Wax Seal
+The logo and the mark of every sealed item: an irregular wax blob with a darker die ring, a light catch on its lower edge, and a 700-weight Q in `seal-ink`.
 
 ### Navigation
-A Material top app bar in Card-Box Teal with no elevation: wax seal plus "Quire" wordmark at the left (16px title spacing), actions at the right. In Lamplight the bar is the same color as the ground, so the box reads as one continuous surface.
+The app bar is transparent over the room, so there is no fill and no elevation. It holds the 30px seal and "Quire", followed by the lamp (brass, or lit brass when Lamplight is on), Index (search), and an overflow menu with Basket and Settings. A stitched thread runs beneath it. Icons are ink, except the lamp.
+
+### Snackbar
+A floating snackbar with an ink fill and paper text.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** pull every color from the active palette (QuirePalette, CardStock, GuideColor) so both modes stay paired.
-- **Do** draw every feature as its book object: wax seal for sealed, paperclip for pinned, guide-card tab for tags, rubber stamp for dates, binder ring for notebooks.
-- **Do** separate sections with the 28px headline and space, and keep the cards as the only boxes.
-- **Do** draw a notebook's page stack from its real page count at 1px per page, with the break mark past 48. **Except sealed notebooks:** they all show the same plain 10px closed stack with no edge lines, so the drawing never reveals how many pages the seal is hiding.
-- **Do** size tabs and covers from the phone's text size; shrink a cover title before breaking a word, and drop a whole tab before clipping a name.
-- **Do** give every card and notebook one TalkBack label that says what the objects show.
+- **Do** give each notebook one of the eight cloths, and stamp its title and Roman count in foil, reading top to bottom.
+- **Do** make spine width follow the page count (48 to 72px), and hold sealed spines at 56px.
+- **Do** use the stitched thread for every divider, seeded so each one differs.
+- **Do** set sheet text on the 30px ruling, with the faded-rose margin at 18px.
+- **Do** give resting objects soft, short, downward shadows, using the shadow token for the current light.
+- **Do** render Lamplight as a lit room: walnut ground, amber glow from the top, darker edges.
+- **Do** keep every spine at least 48px wide and let spines, tabs and the ribbon respond to text size.
 
 ### Don't:
-- **Don't** use grain, paper texture, gradients or glows; every surface is flat color.
-- **Don't** use oxblood wax for anything but seals and the logo.
-- **Don't** set titles, headings, body text or buttons in Courier Prime.
-- **Don't** wrap sections in tinted panels, bordered groups or dividers.
-- **Don't** give the app bar elevation or a scroll-under tint.
-- **Don't** use hard or offset shadows; a card rests, it doesn't float or stamp.
-- **Don't** bring back the superseded "Archive" look (oatmeal paper, brass, a literal bookshelf).
+- **Don't** use seal red anywhere except wax seals, including errors.
+- **Don't** use brass for anything but hardware (paperclip, lamp, ribbon). Foil is for lettering.
+- **Don't** lay notebooks out as a list or grid of rounded note cards. They stand as spines on boards.
+- **Don't** use small, widely tracked capital labels for section heads.
+- **Don't** add a second typeface or fall back to a system display face.
+- **Don't** draw a perfectly circular seal or perfectly regular stitches.
+- **Don't** bring back anything from the rejected "Study Cards on a Ring" world (index cards, binder rings, teal box).
