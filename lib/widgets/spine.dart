@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -18,8 +18,16 @@ class Spine extends StatelessWidget {
     this.sealed = false,
     this.pinned = false,
     this.reserveTabRoom = true,
+    this.lean = false,
     this.onTap,
   });
+
+  /// How far a book leans when it rests against its neighbour.
+  static const leanAngle = 0.09;
+
+  /// Extra room a leaning book needs beside its neighbour.
+  static double leanRoom(BuildContext context, String title) =>
+      heightOf(context, title) * math.sin(leanAngle) + 2;
 
   /// Base height at normal text size; books vary a little around it.
   static const baseHeight = 188.0;
@@ -44,9 +52,11 @@ class Spine extends StatelessWidget {
   /// Spines grow with the phone's text size so titles keep fitting.
   static double heightOf(BuildContext context, String title) {
     final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
-    // A stable per-book variation of a few dp, like a real shelf.
-    final vary = (title.hashCode % 9) - 4.0;
-    return baseHeight * scale.clamp(1.0, 1.6) + vary * 2;
+    // Notebooks come in a few formats, like a real shelf: pocket, octavo,
+    // quarto, tall. Stable per title.
+    const formats = [0.86, 0.94, 1.0, 1.08];
+    final format = formats[title.codeUnits.fold(0, (a, c) => a + c) % 4];
+    return baseHeight * scale.clamp(1.0, 1.6) * format;
   }
 
   final String title;
@@ -59,6 +69,9 @@ class Spine extends StatelessWidget {
   /// Whether to leave room above for a tag tab; a shelf row with no tags
   /// doesn't need it.
   final bool reserveTabRoom;
+
+  /// The last book on a part-filled shelf leans on the one beside it.
+  final bool lean;
   final VoidCallback? onTap;
 
   @override
@@ -86,90 +99,131 @@ class Spine extends StatelessWidget {
       child: Tooltip(
         message: title,
         triggerMode: TooltipTriggerMode.longPress,
-        child: SizedBox(
-          width: width,
-          height: (reserveTabRoom ? tabRise : 0) + height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              if (tag != null)
+        child: _Lean(
+          lean: lean,
+          room: lean ? leanRoom(context, title) : 0,
+          child: SizedBox(
+            width: width,
+            height: (reserveTabRoom ? tabRise : 0) + height,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                if (tag != null)
+                  Positioned(
+                    left: 6,
+                    bottom: height - 2,
+                    child: TagTab(tag!, vertical: true),
+                  ),
                 Positioned(
-                  left: 6,
-                  bottom: height - 2,
-                  child: TagTab(tag!, vertical: true),
-                ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: height,
-                child: _Cloth(
-                  cloth: cloth.of(p),
-                  foil: foil,
-                  seed: title.hashCode,
-                  onTap: onTap,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      0,
-                      18,
-                      0,
-                      sealed ? height * 0.18 + sealSize + 8 : 18,
-                    ),
-                    child: RotatedBox(
-                      quarterTurns: 1,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              softWrap: false,
-                              style: QuireTheme.caslon(
-                                15,
-                                weight: 600,
-                                tracking: 0.5,
-                                height: 1,
-                              ).copyWith(color: foil),
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: height,
+                  child: _Cloth(
+                    cloth: cloth.of(p),
+                    foil: foil,
+                    thread: p.thread,
+                    glow: p.glow,
+                    shadow: p.shadow,
+                    seed: title.hashCode,
+                    onTap: onTap,
+                    child: Padding(
+                      // Title panel between the raised bands.
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        height * _bandAt + 10,
+                        0,
+                        sealed
+                            ? height * 0.18 + sealSize + 8
+                            : height * _bandAt + 10,
+                      ),
+                      child: RotatedBox(
+                        quarterTurns: 1,
+                        child: Center(
+                          // The whole name always shows: it shrinks to the panel rather
+                          // than being cut off.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  title,
+                                  maxLines: 1,
+
+                                  softWrap: false,
+                                  style: QuireTheme.caslon(
+                                    17,
+                                    weight: 600,
+                                    tracking: 0.6,
+                                    height: 1,
+                                  ).copyWith(color: foil),
+                                ),
+                                if (!sealed && pages > 0) ...[
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    roman(pages),
+                                    style: QuireTheme.caslon(
+                                      12,
+                                      weight: 600,
+                                      tracking: 0.4,
+                                      height: 1,
+                                    ).copyWith(color: foil),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          if (!sealed && pages > 0) ...[
-                            const SizedBox(width: 10),
-                            Text(
-                              roman(pages),
-                              style: QuireTheme.caslon(
-                                12,
-                                weight: 600,
-                                tracking: 0.4,
-                                height: 1,
-                              ).copyWith(color: foil),
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              // The seal is poured across the spine, overlapping both edges.
-              if (sealed)
-                Positioned(
-                  left: (width - sealSize) / 2,
-                  bottom: height * 0.18,
-                  child: IgnorePointer(
-                    child: WaxSeal(size: sealSize, semanticLabel: null),
+                // The seal is poured across the spine, overlapping both edges.
+                if (sealed)
+                  Positioned(
+                    left: (width - sealSize) / 2,
+                    bottom: height * 0.18,
+                    child: IgnorePointer(
+                      child: WaxSeal(size: sealSize, semanticLabel: null),
+                    ),
                   ),
-                ),
-              if (pinned)
-                Positioned(
-                  right: -4,
-                  bottom: height - 18,
-                  child: const Paperclip(height: 28),
-                ),
-            ],
+                if (pinned)
+                  Positioned(
+                    right: -4,
+                    bottom: height - 18,
+                    child: const Paperclip(height: 28),
+                  ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Where the raised bands sit, as a fraction of the height from each end.
+  static const _bandAt = 0.13;
+}
+
+/// Tilts a book so its top rests on its left-hand neighbour, its foot
+/// sliding out on the board.
+class _Lean extends StatelessWidget {
+  const _Lean({required this.lean, required this.room, required this.child});
+
+  final bool lean;
+  final double room;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!lean) return child;
+    return Padding(
+      padding: EdgeInsets.only(left: room),
+      child: Transform.rotate(
+        angle: -Spine.leanAngle,
+        alignment: Alignment.bottomRight,
+        child: child,
       ),
     );
   }
@@ -179,6 +233,9 @@ class _Cloth extends StatelessWidget {
   const _Cloth({
     required this.cloth,
     required this.foil,
+    required this.thread,
+    required this.glow,
+    required this.shadow,
     required this.seed,
     required this.child,
     this.onTap,
@@ -186,33 +243,57 @@ class _Cloth extends StatelessWidget {
 
   final Color cloth;
   final Color foil;
+  final Color thread;
+  final Color glow;
+  final Color shadow;
   final int seed;
   final Widget child;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: cloth,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: CustomPaint(
-          painter: _SpinePainter(foil: foil, seed: seed),
-          child: child,
+    // The book stands proud of the case's back and casts onto it.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+        boxShadow: [
+          BoxShadow(color: shadow, offset: const Offset(3, 1), blurRadius: 6),
+        ],
+      ),
+      child: Material(
+        color: cloth,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: CustomPaint(
+            painter: _SpinePainter(
+              foil: foil,
+              thread: thread,
+              glow: glow,
+              seed: seed,
+            ),
+            child: child,
+          ),
         ),
       ),
     );
   }
 }
 
-/// Cloth weave, the rounded spine's light, the foil frame, and hand-sewn
-/// head and tail stitches.
+/// Cloth weave, the rounded spine's light, the raised bands in gold, and a
+/// sewn headband in binding thread.
 class _SpinePainter extends CustomPainter {
-  _SpinePainter({required this.foil, required this.seed});
+  _SpinePainter({
+    required this.foil,
+    required this.thread,
+    required this.glow,
+    required this.seed,
+  });
 
   final Color foil;
+  final Color thread;
+  final Color glow;
   final int seed;
 
   @override
@@ -224,61 +305,103 @@ class _SpinePainter extends CustomPainter {
     final weave = Paint()..strokeWidth = 1;
     for (var y = 0.0; y < size.height; y += 2.6 + rnd.nextDouble() * 0.8) {
       weave.color = Colors.white.withValues(
-        alpha: 0.02 + rnd.nextDouble() * 0.035,
+        alpha: 0.015 + rnd.nextDouble() * 0.03,
       );
       canvas.drawLine(Offset(0, y), Offset(size.width, y), weave);
     }
     for (var x = 0.0; x < size.width; x += 2.6 + rnd.nextDouble() * 0.8) {
       weave.color = Colors.black.withValues(
-        alpha: 0.03 + rnd.nextDouble() * 0.05,
+        alpha: 0.025 + rnd.nextDouble() * 0.04,
       );
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), weave);
     }
 
-    // A rounded spine: shade, a soft highlight off-center, shade again.
+    // A rounded spine: deep shade, a highlight off-centre, shade again.
     canvas.drawRect(
       rect,
       Paint()
         ..shader = LinearGradient(
           colors: [
+            Colors.black.withValues(alpha: 0.38),
+            Colors.white.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.03),
             Colors.black.withValues(alpha: 0.30),
-            Colors.white.withValues(alpha: 0.07),
-            Colors.white.withValues(alpha: 0.02),
-            Colors.black.withValues(alpha: 0.22),
           ],
-          stops: const [0, 0.32, 0.6, 1],
+          stops: const [0, 0.34, 0.58, 1],
         ).createShader(rect),
     );
 
-    // Foil frame.
-    canvas.drawRect(
-      Rect.fromLTWH(5, 5, size.width - 10, size.height - 10),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = foil.withValues(alpha: 0.55),
-    );
+    // Lamplight falls on the tops of the books.
+    if (glow.a > 0) {
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [glow, glow.withValues(alpha: 0)],
+            stops: const [0, 0.45],
+          ).createShader(rect),
+      );
+    }
 
-    // Head and tail stitches, sewn by hand.
-    final stitch = Paint()
-      ..color = foil.withValues(alpha: 0.6)
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-    for (final y in [12.0, size.height - 12]) {
-      var x = 10.0;
-      while (x + 3 <= size.width - 9) {
-        final len = 3 + rnd.nextDouble() * 2;
-        final lift = (rnd.nextDouble() - 0.5) * 0.8;
+    // Raised bands: a ridge across the spine, ruled in gold either side.
+    for (final y in [
+      size.height * Spine._bandAt,
+      size.height * (1 - Spine._bandAt),
+    ]) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, y - 2.5, size.width, 5),
+        Paint()..color = Colors.black.withValues(alpha: 0.22),
+      );
+      canvas.drawLine(
+        Offset(0, y - 2.5),
+        Offset(size.width, y - 2.5),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.16)
+          ..strokeWidth = 1,
+      );
+      final rule = Paint()
+        ..color = foil
+        ..strokeWidth = 0.9;
+      for (final dy in [-5.0, 5.0]) {
         canvas.drawLine(
-          Offset(x, y + lift),
-          Offset(math.min(x + len, size.width - 9), y - lift),
-          stitch,
+          Offset(4, y + dy),
+          Offset(size.width - 4, y + dy),
+          rule,
         );
-        x += len + 2.5 + rnd.nextDouble() * 1.5;
       }
+    }
+
+    // Foil fillets at head and tail.
+    final fillet = Paint()
+      ..color = foil.withValues(alpha: 0.7)
+      ..strokeWidth = 0.8;
+    for (final y in [9.0, size.height - 9]) {
+      canvas.drawLine(Offset(4, y), Offset(size.width - 4, y), fillet);
+    }
+
+    // Headband: a sewn bead of thread along the head, by hand.
+    final bead = Paint()
+      ..color = thread
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    var x = 3.0;
+    while (x + 2 <= size.width - 3) {
+      final len = 2 + rnd.nextDouble() * 1.5;
+      canvas.drawLine(
+        Offset(x, 3 + (rnd.nextDouble() - 0.5) * 0.6),
+        Offset(math.min(x + len, size.width - 3), 3),
+        bead,
+      );
+      x += len + 1.6 + rnd.nextDouble();
     }
   }
 
   @override
-  bool shouldRepaint(_SpinePainter old) => old.foil != foil || old.seed != seed;
+  bool shouldRepaint(_SpinePainter old) =>
+      old.foil != foil ||
+      old.seed != seed ||
+      old.glow != glow ||
+      old.thread != thread;
 }

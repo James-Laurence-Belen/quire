@@ -179,7 +179,7 @@ components:
     typography: "{typography.spine-title}"
     rounded: "{rounded.cover}"
     width: "48px to 72px by page count; sealed 56px"
-    height: "188px at 1.0x text, scaled to 1.6x, +/-8px per book"
+    height: "188px x format (0.86, 0.94, 1.0, 1.08) per book, scaled with text to 1.6x"
   desk-sheet:
     backgroundColor: "{colors.paper-raised}"
     textColor: "{colors.ink}"
@@ -371,13 +371,19 @@ Edges are nearly square. Sheets have 2px corners (a page sheet rounds its top co
 
 ### Spine (signature)
 A notebook standing on the shelf.
-- **Size:** width 48 to 72px, growing linearly up to 60 pages. A sealed spine is always 56px wide so its size never leaks. Base height is 188px.
-- **Surface:** the cloth fill is overlaid with an uneven weave (white horizontal and black vertical threads at random strength, about 2.6 to 3.4px apart), a rounded-spine gradient (shade, off-center highlight, shade), a foil frame inset 5px, and hand-sewn stitches 12px from the head and tail.
-- **Text:** the title, then the Roman page count 10px after it. There is no count when the spine is empty or sealed.
+- **Size:** width 48 to 72px, growing linearly up to 60 pages. A sealed spine is always 56px wide so its size never leaks. Height is 188px × a format stable per title (0.86 pocket, 0.94 octavo, 1.0 quarto, 1.08 tall), scaled with text size up to 1.6×.
+- **Surface:** the cloth fill is overlaid with an uneven weave (threads at random strength, about 2.6 to 3.4px apart), a deep rounded-spine gradient (shade 38%, off-centre highlight 10%, shade 30%), and in Lamplight the lamp's glow falling on the top 45% of the book.
+- **Binding:** two raised bands at 13% from head and tail (a 5px dark ridge with a light top edge, ruled in gold foil 5px either side), foil fillets 9px from each end, and a sewn headband of binding thread along the head, seeded per book.
+- **Shadow:** each book casts onto the case back (3px right, 1px down, 6px blur, `shadow`).
+- **Text:** the title (17, 600) between the bands, then the Roman page count (12) 10px after it, running down the spine. The whole label shrinks to fit the panel; a name is never cut off. There is no count when the spine is empty or sealed.
+- **Leaning:** the last book on a part-filled board leans on its neighbour (−0.09 rad about its foot), with room added so its top rests on the book beside it.
 - **Sealed:** the seal (width + 10px) is poured across the spine at 18% height and overlaps both edges. The title area ends clear of the seal at every text scale.
 - **Tag:** a vertical tag tab rises 46px above the spine at x=6. The whole row reserves this room only when some spine on it has a tag.
 - **Pinned:** a 28px paperclip on the right shoulder.
 - **States:** an ink ripple on tap and a long-press tooltip with the full title.
+
+### Bookcase
+The notebooks stand in a case made of the shelf's own wood: 9px uprights (`shelf` on the left, `shelfEdge` on the right, `shelf` across the top), a back that is a step deeper than the room (`shadow` over `shelfEdge` 42% at the top, fading to `shelfEdge` 24%), and the case casting a soft shadow below. Boards span upright to upright, and the bottom board is the case floor. Books start 10px inside the uprights. The Pinned top shelf stays outside the case.
 
 ### Desk Sheet
 A loose page: raised paper with 30px ruling and the faded-rose margin. It holds the title, the italic date, and, on the right, a 30px wax seal when sealed. When pinned, a 30px paperclip clips its top edge 14px from the right. Tag tabs stand on its top edge.

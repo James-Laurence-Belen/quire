@@ -175,37 +175,44 @@ class ShelfScreen extends ConsumerWidget {
                 ],
                 _Heading('Notebooks', count: library.notebooks.length, seed: 3),
                 SliverToBoxAdapter(
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      final rows = _shelfRows(
-                        library.notebooks,
-                        box.maxWidth - 2 * (_gutter + 4),
-                      );
-                      return Column(
-                        children: [
-                          for (final row in rows)
-                            _Shelf(
-                              children: [
-                                for (final nb in row)
-                                  Spine(
-                                    title: nb.title,
-                                    cloth: nb.cloth,
-                                    pages: nb.pages,
-                                    tag: nb.tag,
-                                    sealed: nb.sealed,
-                                    reserveTabRoom: row.any(
-                                      (n) => n.tag != null,
+                  child: _Bookcase(
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final inner = box.maxWidth - 2 * _Bookcase.inset;
+                        final rows = _shelfRows(library.notebooks, inner);
+                        return Column(
+                          children: [
+                            for (final (i, row) in rows.indexed)
+                              _Shelf(
+                                inCase: true,
+                                last: i == rows.length - 1,
+                                children: [
+                                  for (final (j, nb) in row.indexed)
+                                    Spine(
+                                      title: nb.title,
+                                      cloth: nb.cloth,
+                                      pages: nb.pages,
+                                      tag: nb.tag,
+                                      sealed: nb.sealed,
+                                      reserveTabRoom: row.any(
+                                        (n) => n.tag != null,
+                                      ),
+                                      lean:
+                                          j == row.length - 1 &&
+                                          row.length > 1 &&
+                                          _rowFree(row, inner) >
+                                              Spine.leanRoom(context, nb.title),
+                                      onTap: () => _say(
+                                        context,
+                                        'Opening notebooks is coming soon.',
+                                      ),
                                     ),
-                                    onTap: () => _say(
-                                      context,
-                                      'Opening notebooks is coming soon.',
-                                    ),
-                                  ),
-                              ],
-                            ),
-                        ],
-                      );
-                    },
+                                ],
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
                 _Heading('Loose pages', count: loose.length, seed: 4),
@@ -262,6 +269,15 @@ class ShelfScreen extends ConsumerWidget {
     );
   }
 
+  /// Board space left after a row's books stand on it.
+  static double _rowFree(List<Notebook> row, double width) {
+    var used = 0.0;
+    for (final nb in row) {
+      used += Spine.widthFor(nb.pages, sealed: nb.sealed);
+    }
+    return width - used - _spineGap * (row.length - 1);
+  }
+
   /// Fills each board left to right in fixed shelf order, starting a new
   /// board when the next spine would not fit.
   static List<List<Notebook>> _shelfRows(
@@ -285,20 +301,33 @@ class ShelfScreen extends ConsumerWidget {
 
 /// Items standing on one shelf board.
 class _Shelf extends StatelessWidget {
-  const _Shelf({required this.children});
+  const _Shelf({
+    required this.children,
+    this.inCase = false,
+    this.last = false,
+  });
 
   final List<Widget> children;
+
+  /// Inside the bookcase: books start at the case's inner edge and the
+  /// board spans between its uprights.
+  final bool inCase;
+
+  /// The case's bottom shelf sits on the case floor, with no gap below.
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: EdgeInsets.only(bottom: inCase ? (last ? 0 : 14) : 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ShelfScreen._gutter + 4,
+            padding: EdgeInsets.symmetric(
+              horizontal: inCase
+                  ? _Bookcase.inset - _Bookcase.side
+                  : ShelfScreen._gutter + 4,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -310,11 +339,61 @@ class _Shelf extends StatelessWidget {
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: ShelfScreen._gutter - 6),
-            child: ShelfBoard(),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: inCase ? 0 : ShelfScreen._gutter - 6,
+            ),
+            child: const ShelfBoard(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The bookcase the notebooks stand in: uprights of the shelf's own wood
+/// either side, and a shadowed back so the books stand forward of it.
+class _Bookcase extends StatelessWidget {
+  const _Bookcase({required this.child});
+
+  final Widget child;
+
+  /// Width of each upright.
+  static const side = 9.0;
+
+  /// From the case's outer edge to where the books start.
+  static const inset = side + 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ShelfScreen._gutter - 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          // The case's back, a step deeper than the room.
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(p.shadow, p.shelfEdge.withValues(alpha: 0.42)),
+              p.shelfEdge.withValues(alpha: 0.24),
+            ],
+          ),
+          border: Border(
+            left: BorderSide(color: p.shelf, width: side),
+            right: BorderSide(color: p.shelfEdge, width: side),
+            top: BorderSide(color: p.shelf, width: side),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: p.shadow,
+              offset: const Offset(0, 6),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Padding(padding: const EdgeInsets.only(top: 10), child: child),
       ),
     );
   }
