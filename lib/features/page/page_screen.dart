@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -30,6 +31,10 @@ class _PageScreenState extends ConsumerState<PageScreen>
   /// phone's text size so words always sit on the ruling.
   double _rhythm = 30;
   static const _margin = 56.0;
+
+  /// The widest a sheet grows, so a line of writing stays about 60
+  /// characters on large phones and unfolded foldables.
+  static const _sheetMax = 600.0;
 
   late final Library _library;
   late final QuillController _quill;
@@ -201,6 +206,10 @@ class _PageScreenState extends ConsumerState<PageScreen>
     if (page == null) return const SizedBox.shrink();
     final scaler = MediaQuery.textScalerOf(context);
     _rhythm = scaler.scale(18) / 18 * 30;
+    final side = math.max(
+      10.0,
+      (MediaQuery.sizeOf(context).width - _sheetMax) / 2,
+    );
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
@@ -241,7 +250,7 @@ class _PageScreenState extends ConsumerState<PageScreen>
               Expanded(
                 child: SingleChildScrollView(
                   controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(10, 14, 10, 0),
+                  padding: EdgeInsets.fromLTRB(side, 14, side, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

@@ -7,10 +7,11 @@ import 'quire_palette.dart';
 abstract final class QuireTheme {
   static const family = 'LibreCaslonText';
 
-  static ThemeData daylight() =>
-      _build(QuirePalette.daylight, Brightness.light);
-  static ThemeData lamplight() =>
-      _build(QuirePalette.lamplight, Brightness.dark);
+  /// [still] follows the phone's "Remove animations" setting.
+  static ThemeData daylight({bool still = false}) =>
+      _build(QuirePalette.daylight, Brightness.light, still);
+  static ThemeData lamplight({bool still = false}) =>
+      _build(QuirePalette.lamplight, Brightness.dark, still);
 
   static TextStyle caslon(
     double size, {
@@ -28,7 +29,7 @@ abstract final class QuireTheme {
     fontVariations: [FontVariation('wght', weight)],
   );
 
-  static ThemeData _build(QuirePalette p, Brightness brightness) {
+  static ThemeData _build(QuirePalette p, Brightness brightness, bool still) {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: p.ink,
@@ -70,6 +71,15 @@ abstract final class QuireTheme {
       textTheme: text,
       extensions: [p],
       splashFactory: InkSparkle.splashFactory,
+      // Back can be peeked at with the system gesture; with animations
+      // removed, pages simply fade in and out.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: still
+              ? const _FadeTransitions()
+              : const PredictiveBackPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: p.paper,
         foregroundColor: p.ink,
@@ -97,4 +107,17 @@ abstract final class QuireTheme {
       ),
     );
   }
+}
+
+class _FadeTransitions extends PageTransitionsBuilder {
+  const _FadeTransitions();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => FadeTransition(opacity: animation, child: child);
 }

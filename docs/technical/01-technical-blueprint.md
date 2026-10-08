@@ -1,5 +1,25 @@
 # Quire: Technical Blueprint
 
+> **Revision, 9 October 2026: online sync.** The owner reversed the offline,
+> no-account decisions. Where this blueprint says otherwise, this note wins.
+>
+> - **Accounts:** Google sign-in (Firebase Auth, the phone's own account picker).
+> - **Storage:** Cloud Firestore (`asia-southeast1`, project `quire-6e7eb`) with its
+>   offline cache, replacing on-device SQLite. Layout: `users/{uid}` holds the key
+>   record; `users/{uid}/items/{id}` holds `{v, kind, updatedAt, blob}`.
+> - **End-to-end encryption:** a random 256-bit data key encrypts every item
+>   (AES-256-GCM) on the phone. The key is wrapped by a key derived from the
+>   person's passphrase (PBKDF2-HMAC-SHA256, 310,000 rounds) and stored only
+>   wrapped. The unwrapped key is cached in Android Keystore-backed secure storage
+>   until sign-out. Minimum passphrase: 8 characters. No recovery.
+> - **Server rules** (`firestore.rules`): each person reads and writes only their own
+>   folder, and items must have the sealed shape.
+> - **INTERNET permission:** required. **Android Auto Backup:** off (U2 superseded).
+> - **Release:** the release signing key's SHA-1 must be added to the Firebase app
+>   before friends can sign in.
+> - **Code:** `lib/data/vault.dart` (crypto), `store.dart` (NoteStore, Firestore and
+>   in-memory), `session.dart` (auth and vault state), `features/account/`.
+
 Status: **All decisions resolved, awaiting approval.** No code until approved.
 Sources: `idea-brief.md`, `design/01–15` (Stage 15 handoff is the requirement baseline).
 Format of decisions: **Requirement → Technical need → Decision.**

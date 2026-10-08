@@ -344,7 +344,11 @@ The Shelf is a single scrolling column. It has a 20px gutter. Each section opens
 
 The room background is screen-anchored, and the transparent app bar draws its own top slice of it, so there is no seam under the bar. A stitched thread sits 20px in from each side under the app bar. Sheets are ruled every 30px, with the margin line at x=18 and text starting at x=30.
 
-A page is one sheet inset 10px from the screen sides and 14px below the app bar's thread, at least 0.8 of the screen tall, with tag tabs standing on its top edge 42px in. Its left 56px is the margin column, with the faded-rose margin rule at 48px; writing starts at 56px and stops 20px short of the right edge. The head (0.8 of the rhythm of paper, then the day and month in the margin beside the title) is unruled, like a ledger. Below an 18px gap the body is ruled on the rhythm, and the rules run across the margin column to the sheet's edges. After the last line, about 0.75 of a screen of ruled blank paper (rounded to whole rules) holds the end mark two rules tall; tapping it puts the caret after the last word. While writing, the ink strip sits between the sheet and the keyboard.
+A page is one sheet, at most 600px wide and centred, inset at least 10px from the screen sides and 14px below the app bar's thread, at least 0.8 of the screen tall, with tag tabs standing on its top edge 42px in. Its left 56px is the margin column, with the faded-rose margin rule at 48px; writing starts at 56px and stops 20px short of the right edge. The head (0.8 of the rhythm of paper, then the day and month in the margin beside the title) is unruled, like a ledger. Below an 18px gap the body is ruled on the rhythm, and the rules run across the margin column to the sheet's edges. After the last line, about 0.75 of a screen of ruled blank paper (rounded to whole rules) holds the end mark two rules tall; tapping it puts the caret after the last word. While writing, the ink strip sits between the sheet and the keyboard.
+
+Until the first pages arrive from the store, the Shelf shows its furniture without counts or empty-state lines, so a slow start never reads as lost notes.
+
+Motion follows the phone's "Remove animations" setting: pages fade instead of sliding, the theme switch is instant, and sheets appear without rising. Otherwise pages use Android's predictive back, so a back swipe previews the Shelf behind the page.
 
 The layout responds to text size. Spine height scales with the text scale (clamped 1.0 to 1.6), tab height is the scaled 12px plus 8, and the ribbon drops "New" and keeps only "+" when 19px text would render above 22px.
 
@@ -431,8 +435,11 @@ Tapping the drop swaps the strip's tools for the five inks as 24px drops, each a
 ### New Sheet
 The ribbon's sheet: raised paper rising from the bottom with 3px top corners and a stitched thread where a drag handle would be (20px in, 14px above, 10px below). Its rows are an ink outline icon (a ruled sheet, a book) and a Sheet-title label: "New page", "New notebook".
 
+### Account Screens
+Sign-in, passphrase and offline share one cover: the room background, an 84px wax seal, "Quire" in Caslon 44, and a stitched thread, with the form below on a narrow column. The primary action is an ink-filled button (3px corners, 52px tall, paper text); secondary actions are soft-ink text buttons. Fields are underlined only, with italic soft-ink labels. The passphrase screen states plainly, in italic ink, that a forgotten passphrase cannot be recovered. A wrong passphrase reads "That isn't it." in ink, never red.
+
 ### Navigation
-The app bar is transparent over the room, so there is no fill and no elevation. It holds the 30px seal and "Quire", followed by the lamp (brass, or lit brass when Lamplight is on), Index (search), and an overflow menu with Basket and Settings. A stitched thread runs beneath it. Icons are ink, except the lamp.
+The app bar is transparent over the room, so there is no fill and no elevation. It holds the 30px seal and "Quire", followed by the lamp (brass, or lit brass when Lamplight is on), Index (search), and an overflow menu with Basket, Settings and Sign out. A stitched thread runs beneath it. Icons are ink, except the lamp.
 
 ### Snackbar
 A floating snackbar with an ink fill and paper text.

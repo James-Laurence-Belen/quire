@@ -1,12 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Pages sync (encrypted) to Firebase. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- allowBackup: Android Auto Backup is on (blueprint decision U2). -->
+    <!-- Auto Backup is off: pages already live online, and a restored
+         keystore-encrypted key cache can never be read on a new phone. -->
     <application
         android:label="Quire"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="true">
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"

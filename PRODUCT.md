@@ -17,7 +17,7 @@ The diary is in the look and feel, not the behavior: there are no forced daily e
 
 ## Operating Context
 - Phone only, portrait only, Android-tested (Flutter; iOS possible but untested).
-- Fully offline: no accounts, no sync, no export, no internet permission. Android Auto Backup is on.
+- Saved online, encrypted end to end: sign in with Google, choose a Quire passphrase, and every page, title and tag is encrypted on the phone (AES-256-GCM) before it reaches Firebase. Neither Google nor the project owner can read notes. A forgotten passphrase cannot be recovered. Works offline and syncs when back online. Android Auto Backup is off (sync replaces it).
 - Distributed to friends as a sideloaded APK, not through app stores.
 - Daylight and Lamplight modes: automatic (Lamplight 6 PM–6 AM) or manual, with a temporary toggle on the Shelf.
 
@@ -28,7 +28,7 @@ The diary is in the look and feel, not the behavior: there are no forced daily e
 - **Basket:** 30-day automatic removal. Restoring a sealed item needs its password; deleting forever does not.
 - **Index:** searches titles and contents, plus tags.
 - **Personalization:** one theme for everyone. Users can change notebook colors (curated palette of 8) and ink colors (curated set of 5). **No font choice.**
-- **Out of scope:** images, sync, export, reminders, sharing, notifications, landscape, gamification.
+- **Out of scope:** images, export, reminders, sharing, notifications, landscape, gamification.
 - **Vocabulary (user-facing):** Shelf, Page, loose page, Notebook, Seal / Unseal, Pin, Tag, Basket, Index, Daylight / Lamplight.
 - **Full specifications:** `docs/design/15-developer-handoff.md` (behavior rules) and `docs/technical/01-technical-blueprint.md`.
 

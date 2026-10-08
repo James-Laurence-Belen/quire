@@ -227,4 +227,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the sheet stops widening on a large screen', (tester) async {
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = await pumpApp(tester, MemoryNoteStore(sampleItems()));
+    final page = container.read(libraryProvider).pages.first;
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(
+      nav.push(
+        MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: page.id)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(TextField).first).width, lessThan(600));
+  });
+
+  test('removing animations swaps the slide for a fade', () {
+    PageTransitionsBuilder? android(ThemeData t) =>
+        t.pageTransitionsTheme.builders[TargetPlatform.android];
+    expect(
+      android(QuireTheme.daylight()),
+      isA<PredictiveBackPageTransitionsBuilder>(),
+    );
+    expect(
+      android(QuireTheme.daylight(still: true)),
+      isNot(isA<PredictiveBackPageTransitionsBuilder>()),
+    );
+  });
 }

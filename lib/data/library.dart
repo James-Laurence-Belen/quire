@@ -76,10 +76,7 @@ class NotePage {
     ],
     created: DateTime.fromMillisecondsSinceEpoch(d['created'] as int? ?? 0),
     edited: DateTime.fromMillisecondsSinceEpoch(d['edited'] as int? ?? 0),
-    tags: [
-      for (final t in d['tags'] as List? ?? const [])
-        ?_tagFromJson(t),
-    ],
+    tags: [for (final t in d['tags'] as List? ?? const []) ?_tagFromJson(t)],
     sealed: d['sealed'] as bool? ?? false,
     pinned: d['pinned'] as bool? ?? false,
     notebookId: d['notebook'] as String?,

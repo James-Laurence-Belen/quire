@@ -65,7 +65,14 @@ class VaultController extends Notifier<VaultState> {
   }
 
   Future<void> _load(String uid) async {
-    final cached = await _storage.read(key: _cacheKey(uid));
+    String? cached;
+    try {
+      cached = await _storage.read(key: _cacheKey(uid));
+    } on Exception {
+      // An unreadable cache (say, keystore reset) just means asking for
+      // the passphrase again.
+      await _storage.delete(key: _cacheKey(uid));
+    }
     if (cached != null) {
       _set(
         VaultState(

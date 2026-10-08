@@ -63,6 +63,9 @@ class ShelfScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       backgroundColor: p.paperRaised,
       // Paper, not a Material pill: nearly square corners, and a stitched
       // thread where the drag handle would be.
@@ -185,7 +188,13 @@ class ShelfScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-                _Heading('Notebooks', count: library.notebooks.length, seed: 3),
+                // Until the first pages arrive, say nothing rather than "0" or
+                // "empty": an empty desk on launch reads as lost notes.
+                _Heading(
+                  'Notebooks',
+                  count: library.ready ? library.notebooks.length : null,
+                  seed: 3,
+                ),
                 SliverToBoxAdapter(
                   child: _Bookcase(
                     child: LayoutBuilder(
@@ -193,12 +202,16 @@ class ShelfScreen extends ConsumerWidget {
                         final inner = box.maxWidth - 2 * _Bookcase.inset;
                         final rows = _shelfRows(library.notebooks, inner);
                         if (library.notebooks.isEmpty) {
-                          return const _Shelf(
+                          return _Shelf(
                             inCase: true,
                             last: true,
                             children: [
                               Expanded(
-                                child: _EmptyNote('An empty shelf, for now.'),
+                                child: _EmptyNote(
+                                  library.ready
+                                      ? 'An empty shelf, for now.'
+                                      : '',
+                                ),
                               ),
                             ],
                           );
@@ -239,7 +252,11 @@ class ShelfScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                _Heading('Loose pages', count: loose.length, seed: 4),
+                _Heading(
+                  'Loose pages',
+                  count: library.ready ? loose.length : null,
+                  seed: 4,
+                ),
                 SliverToBoxAdapter(
                   child: Desk(
                     sheets: [
@@ -258,7 +275,9 @@ class ShelfScreen extends ConsumerWidget {
                     footer: Padding(
                       padding: EdgeInsets.fromLTRB(0, 18, 0, 120 + bottomInset),
                       child: onDesk.isEmpty
-                          ? const _EmptyNote('Nothing on the desk.')
+                          ? _EmptyNote(
+                              library.ready ? 'Nothing on the desk.' : '',
+                            )
                           : loose.length > _deskCap
                           ? Align(
                               alignment: Alignment.centerLeft,
