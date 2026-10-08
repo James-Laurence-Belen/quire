@@ -1,316 +1,417 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/settings.dart';
 import '../../data/library.dart';
 import '../../data/session.dart';
 import '../../theme/quire_palette.dart';
 import '../../widgets/book_objects.dart';
+import '../../widgets/paper_ui.dart';
 import '../../widgets/room.dart';
 import '../../widgets/shelf_parts.dart';
 import '../../widgets/spine.dart';
-import '../page/page_screen.dart';
+import '../basket/basket_screen.dart';
+import '../index/index_screen.dart';
+import '../organize/actions.dart';
+import '../settings/settings_screen.dart';
+import 'all_loose_screen.dart';
 
 /// Home: a real shelf of notebooks above a desk of loose pages
-/// (docs/design/09 W1, docs/design/06 §2).
-class ShelfScreen extends ConsumerWidget {
-  const ShelfScreen({
-    super.key,
-    required this.lamplight,
-    required this.onToggleLamp,
-  });
+/// (docs/design/09 W1–W4).
+class ShelfScreen extends ConsumerStatefulWidget {
+  const ShelfScreen({super.key});
 
-  final bool lamplight;
-  final VoidCallback onToggleLamp;
-
-  static const _gutter = 20.0;
-  static const _spineGap = 6.0;
-  static const _deskCap = 8;
-
-  static void _say(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  /// False while another route is opening over the Shelf, so a quick
-  /// double tap never opens a page twice.
-  static bool _idle(BuildContext context) =>
-      ModalRoute.of(context)?.isCurrent ?? true;
-
-  static void _open(BuildContext context, NotePage page) {
-    if (!_idle(context)) return;
-    if (page.sealed) {
-      _say(context, 'Opening sealed pages is coming soon.');
-      return;
-    }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: page.id)),
-    );
-  }
-
-  static void _newPage(BuildContext context, WidgetRef ref) {
-    if (!_idle(context)) return;
-    final id = ref.read(libraryProvider.notifier).createPage();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: id)));
-  }
-
-  /// The "New" sheet (docs/design/09 W5).
-  static void _showNew(BuildContext context, WidgetRef ref) {
-    if (!_idle(context)) return;
-    final p = QuirePalette.of(context);
-    final theme = Theme.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
-          ? AnimationStyle.noAnimation
-          : null,
-      backgroundColor: p.paperRaised,
-      // Paper, not a Material pill: nearly square corners, and a stitched
-      // thread where the drag handle would be.
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
-      ),
-      builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 14, 20, 10),
-                child: StitchedThread(seed: 31),
-              ),
-              ListTile(
-                leading: Icon(Icons.article_outlined, color: p.ink),
-                title: Text('New page', style: theme.textTheme.titleMedium),
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  _newPage(context, ref);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.menu_book_outlined, color: p.ink),
-                title: Text('New notebook', style: theme.textTheme.titleMedium),
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  _say(context, 'New notebooks are coming soon.');
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  static const gutter = 20.0;
+  static const spineGap = 6.0;
+  static const deskCap = 8;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShelfScreen> createState() => _ShelfScreenState();
+}
+
+class _ShelfScreenState extends ConsumerState<ShelfScreen> {
+  /// Pages chosen in Select mode; null when not selecting.
+  Set<String>? _selected;
+
+  /// A page is held over another page: "Release to make a notebook".
+  var _overPage = false;
+
+  bool get _selecting => _selected != null;
+
+  void _toggle(String id) => setState(() {
+    final s = _selected!;
+    if (!s.remove(id)) s.add(id);
+    if (s.isEmpty) _selected = null;
+  });
+
+  List<NotePage> _chosen() {
+    final lib = ref.read(libraryProvider);
+    return [for (final id in _selected ?? const <String>{}) ?lib.page(id)];
+  }
+
+  Future<void> _showNew() async {
+    final choice = await showPaperSheet<String>(
+      context,
+      padded: false,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetAction(
+            label: 'New page',
+            icon: Icons.article_outlined,
+            onTap: () => Navigator.of(sheet).pop('page'),
+          ),
+          SheetAction(
+            label: 'New notebook',
+            icon: Icons.menu_book_outlined,
+            onTap: () => Navigator.of(sheet).pop('notebook'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'page') Organize.newPage(context, ref);
+    if (choice == 'notebook') await Organize.newNotebook(context, ref);
+  }
+
+  void _push(Widget screen) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  @override
+  Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     final library = ref.watch(libraryProvider);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final loose = library.loose;
-    final onDesk = loose.take(_deskCap).toList();
+    final onDesk = loose.take(ShelfScreen.deskCap).toList();
+    final lamplight = Theme.of(context).brightness == Brightness.dark;
+    final pinnedBooks = library.pinnedNotebooks;
+    final pinnedPages = library.pinned;
 
-    return Room(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+    return PopScope(
+      canPop: !_selecting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _selected = null);
+      },
+      child: Room(
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          // The same lit room continues behind the bar: no seam.
-          flexibleSpace: const Room(),
-          titleSpacing: _gutter,
-          title: const Row(
-            mainAxisSize: MainAxisSize.min,
+          appBar: _selecting ? _selectBar(p) : _shelfBar(p, lamplight),
+          body: Stack(
             children: [
-              WaxSeal(size: 30, semanticLabel: null),
-              SizedBox(width: 10),
-              Text('Quire'),
-            ],
-          ),
-          actions: [
-            IconButton(
-              tooltip: lamplight ? 'Switch to Daylight' : 'Switch to Lamplight',
-              onPressed: onToggleLamp,
-              icon: Icon(lamplight ? Icons.light : Icons.light_outlined),
-              color: lamplight ? p.brassLit : p.brass,
-            ),
-            IconButton(
-              tooltip: 'Index',
-              onPressed: () => _say(context, 'Search is coming soon.'),
-              icon: const Icon(Icons.search),
-            ),
-            PopupMenuButton<String>(
-              tooltip: 'More',
-              icon: const Icon(Icons.more_vert),
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'basket', child: Text('Basket')),
-                PopupMenuItem(value: 'settings', child: Text('Settings')),
-                PopupMenuItem(value: 'signout', child: Text('Sign out')),
-              ],
-              onSelected: (value) => value == 'signout'
-                  ? ref.read(vaultProvider.notifier).signOut()
-                  : _say(context, 'Coming soon.'),
-            ),
-            const SizedBox(width: 4),
-          ],
-          bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(6),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: _gutter),
-              child: StitchedThread(seed: 1),
-            ),
-          ),
-        ),
-        body: Stack(
-          children: [
-            CustomScrollView(
-              slivers: [
-                if (library.pinned.isNotEmpty) ...[
-                  const _Heading('Pinned', seed: 2),
-                  SliverToBoxAdapter(
-                    child: _Shelf(
-                      children: [
-                        for (final page in library.pinned.take(1))
-                          SizedBox(
-                            width: 220,
-                            child: DeskSheet(
-                              title: page.title.isEmpty
-                                  ? dateTitle(page.created)
-                                  : page.title,
-                              date: dayLabel(page.edited),
-                              pinned: true,
-                              onTap: () => _open(context, page),
+              CustomScrollView(
+                slivers: [
+                  if (pinnedBooks.isNotEmpty || pinnedPages.isNotEmpty) ...[
+                    const _Heading('Pinned', seed: 2),
+                    SliverToBoxAdapter(
+                      child: _Shelf(
+                        scrollable: true,
+                        children: [
+                          for (final nb in pinnedBooks) _spine(nb, true),
+                          for (final page in pinnedPages)
+                            SizedBox(
+                              width: 200,
+                              child: _sheet(page, 0, pinned: true),
                             ),
-                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  // Until the first pages arrive, say nothing rather than
+                  // "0" or "empty": an empty desk on launch reads as lost
+                  // notes.
+                  _Heading(
+                    'Notebooks',
+                    count: library.ready ? library.notebooks.length : null,
+                    seed: 3,
+                  ),
+                  SliverToBoxAdapter(child: _bookcase(library)),
+                  _Heading(
+                    'Loose pages',
+                    count: library.ready ? loose.length : null,
+                    seed: 4,
+                  ),
+                  SliverToBoxAdapter(
+                    child: Desk(
+                      sheets: [
+                        for (final page in onDesk) (tuck) => _sheet(page, tuck),
                       ],
+                      footer: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          0,
+                          18,
+                          0,
+                          120 + bottomInset,
+                        ),
+                        child: onDesk.isEmpty
+                            ? _EmptyNote(
+                                library.ready ? 'Nothing on the desk.' : '',
+                              )
+                            : loose.length > ShelfScreen.deskCap
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton(
+                                  onPressed: () =>
+                                      _push(const AllLooseScreen()),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: p.ink,
+                                    minimumSize: const Size(48, 48),
+                                    textStyle: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  child: Text(
+                                    'All loose pages (${loose.length})',
+                                  ),
+                                ),
+                              )
+                            : null,
+                      ),
                     ),
                   ),
                 ],
-                // Until the first pages arrive, say nothing rather than "0" or
-                // "empty": an empty desk on launch reads as lost notes.
-                _Heading(
-                  'Notebooks',
-                  count: library.ready ? library.notebooks.length : null,
-                  seed: 3,
-                ),
-                SliverToBoxAdapter(
-                  child: _Bookcase(
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final inner = box.maxWidth - 2 * _Bookcase.inset;
-                        final rows = _shelfRows(library.notebooks, inner);
-                        if (library.notebooks.isEmpty) {
-                          return _Shelf(
-                            inCase: true,
-                            last: true,
-                            children: [
-                              Expanded(
-                                child: _EmptyNote(
-                                  library.ready
-                                      ? 'An empty shelf, for now.'
-                                      : '',
-                                ),
-                              ),
-                            ],
-                          );
-                        }
-                        return Column(
-                          children: [
-                            for (final (i, row) in rows.indexed)
-                              _Shelf(
-                                repaintAlone: true,
-                                inCase: true,
-                                last: i == rows.length - 1,
-                                children: [
-                                  for (final (j, nb) in row.indexed)
-                                    Spine(
-                                      title: nb.title,
-                                      cloth: nb.cloth,
-                                      pages: nb.pages,
-                                      tag: nb.tag,
-                                      sealed: nb.sealed,
-                                      reserveTabRoom: row.any(
-                                        (n) => n.tag != null,
-                                      ),
-                                      lean:
-                                          j == row.length - 1 &&
-                                          row.length > 1 &&
-                                          _rowFree(row, inner) >
-                                              Spine.leanRoom(context, nb.title),
-                                      onTap: () => _say(
-                                        context,
-                                        'Opening notebooks is coming soon.',
-                                      ),
-                                    ),
-                                ],
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                _Heading(
-                  'Loose pages',
-                  count: library.ready ? loose.length : null,
-                  seed: 4,
-                ),
-                SliverToBoxAdapter(
-                  child: Desk(
-                    sheets: [
-                      for (final page in onDesk)
-                        (tuck) => DeskSheet(
-                          title: page.title.isEmpty
-                              ? dateTitle(page.created)
-                              : page.title,
-                          date: dayLabel(page.edited),
-                          tags: page.tags,
-                          sealed: page.sealed,
-                          tuck: tuck,
-                          onTap: () => _open(context, page),
+              ),
+              if (_overPage)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 24 + bottomInset,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: p.ink,
+                          borderRadius: BorderRadius.circular(3),
                         ),
-                    ],
-                    footer: Padding(
-                      padding: EdgeInsets.fromLTRB(0, 18, 0, 120 + bottomInset),
-                      child: onDesk.isEmpty
-                          ? _EmptyNote(
-                              library.ready ? 'Nothing on the desk.' : '',
-                            )
-                          : loose.length > _deskCap
-                          ? Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton(
-                                onPressed: () => _say(
-                                  context,
-                                  'The full list is coming soon.',
-                                ),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: p.ink,
-                                  textStyle: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                child: Text(
-                                  'All loose pages (${loose.length})',
-                                ),
-                              ),
-                            )
-                          : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          child: Text(
+                            'Release to make a notebook',
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium!.copyWith(color: p.paper),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ],
-            ),
-            Positioned(
-              right: _gutter,
-              bottom: 0,
-              child: RibbonButton(onPressed: () => _showNew(context, ref)),
-            ),
-          ],
+              if (!_selecting)
+                Positioned(
+                  right: ShelfScreen.gutter,
+                  bottom: 0,
+                  child: RibbonButton(onPressed: _showNew),
+                ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  PreferredSizeWidget _shelfBar(QuirePalette p, bool lamplight) => AppBar(
+    backgroundColor: Colors.transparent,
+    // The same lit room continues behind the bar: no seam.
+    flexibleSpace: const Room(),
+    titleSpacing: ShelfScreen.gutter,
+    title: const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        WaxSeal(size: 30, semanticLabel: null),
+        SizedBox(width: 10),
+        Text('Quire'),
+      ],
+    ),
+    actions: [
+      IconButton(
+        tooltip: lamplight ? 'Switch to Daylight' : 'Switch to Lamplight',
+        onPressed: () => ref.read(settingsProvider.notifier).toggleLamp(),
+        icon: Icon(lamplight ? Icons.light : Icons.light_outlined),
+        color: lamplight ? p.brassLit : p.brass,
+      ),
+      IconButton(
+        tooltip: 'Index',
+        onPressed: () => _push(const IndexScreen()),
+        icon: const Icon(Icons.search),
+      ),
+      PopupMenuButton<String>(
+        tooltip: 'More',
+        icon: const Icon(Icons.more_vert),
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'basket', child: Text('Basket')),
+          PopupMenuItem(value: 'settings', child: Text('Settings')),
+          PopupMenuItem(value: 'signout', child: Text('Sign out')),
+        ],
+        onSelected: (value) => switch (value) {
+          'basket' => _push(const BasketScreen()),
+          'settings' => _push(const SettingsScreen()),
+          _ => ref.read(vaultProvider.notifier).signOut(),
+        },
+      ),
+      const SizedBox(width: 4),
+    ],
+    bottom: const _ThreadUnderBar(),
+  );
+
+  /// W4: "✕  2 selected  [Make notebook]".
+  PreferredSizeWidget _selectBar(QuirePalette p) {
+    final n = _selected!.length;
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      flexibleSpace: const Room(),
+      leading: IconButton(
+        tooltip: 'Done selecting',
+        icon: const Icon(Icons.close),
+        onPressed: () => setState(() => _selected = null),
+      ),
+      title: Text('$n selected'),
+      actions: [
+        IconButton(
+          tooltip: 'Move to…',
+          icon: const Icon(Icons.arrow_forward),
+          onPressed: () async {
+            final pages = _chosen();
+            setState(() => _selected = null);
+            await Organize.movePages(context, ref, pages);
+          },
+        ),
+        IconButton(
+          tooltip: 'Delete',
+          icon: const Icon(Icons.shopping_basket_outlined),
+          onPressed: () async {
+            final pages = _chosen();
+            setState(() => _selected = null);
+            await Organize.deletePages(context, ref, pages);
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: TextButton(
+            onPressed: () async {
+              final pages = _chosen();
+              setState(() => _selected = null);
+              await Organize.makeNotebook(context, ref, pages);
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: p.ink,
+              textStyle: Theme.of(context).textTheme.titleMedium,
+            ),
+            child: const Text('Make notebook'),
+          ),
+        ),
+      ],
+      bottom: const _ThreadUnderBar(),
+    );
+  }
+
+  Widget _bookcase(LibraryState library) => _Bookcase(
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final books = library.shelved;
+        final inner = box.maxWidth - 2 * _Bookcase.inset;
+        if (books.isEmpty) {
+          return _Shelf(
+            inCase: true,
+            last: true,
+            children: [
+              Expanded(
+                child: _EmptyNote(
+                  !library.ready
+                      ? ''
+                      : library.notebooks.isEmpty
+                      ? 'An empty shelf, for now.'
+                      : 'Every notebook is pinned.',
+                ),
+              ),
+            ],
+          );
+        }
+        final rows = _shelfRows(books, inner);
+        return Column(
+          children: [
+            for (final (i, row) in rows.indexed)
+              _Shelf(
+                repaintAlone: true,
+                inCase: true,
+                last: i == rows.length - 1,
+                children: [
+                  for (final (j, nb) in row.indexed)
+                    _spine(
+                      nb,
+                      row.any((n) => n.tag != null),
+                      lean:
+                          j == row.length - 1 &&
+                          row.length > 1 &&
+                          _rowFree(row, inner) >
+                              Spine.leanRoom(context, nb.title),
+                    ),
+                ],
+              ),
+          ],
+        );
+      },
+    ),
+  );
+
+  /// A spine: tap opens, hold for the menu, drop a loose page on it to
+  /// add the page.
+  Widget _spine(Notebook nb, bool tabRoom, {bool lean = false}) =>
+      DragTarget<NotePage>(
+        onWillAcceptWithDetails: (d) => d.data.notebookId != nb.id,
+        onAcceptWithDetails: (d) =>
+            Organize.dropOnSpine(context, ref, d.data, nb),
+        builder: (context, candidates, _) => Spine(
+          title: nb.title,
+          cloth: nb.cloth,
+          pages: nb.pages,
+          tag: nb.tag,
+          sealed: nb.sealed,
+          pinned: nb.pinned,
+          reserveTabRoom: tabRoom,
+          lean: lean,
+          glow: candidates.isNotEmpty,
+          onTap: _selecting
+              ? null
+              : () => Organize.openNotebook(context, ref, nb),
+          onLongPress: _selecting
+              ? null
+              : () => Organize.notebookMenu(context, ref, nb),
+        ),
+      );
+
+  /// A loose page: tap opens (or selects); hold for the menu; hold and
+  /// move to drag it onto another page or a spine.
+  Widget _sheet(NotePage page, double tuck, {bool pinned = false}) {
+    final selected = _selected?.contains(page.id) ?? false;
+    final sheet = DeskSheet(
+      title: page.displayTitle,
+      date: dayLabel(page.edited),
+      tags: page.tags,
+      sealed: page.sealed,
+      pinned: pinned,
+      tuck: tuck,
+      selected: selected,
+      onTap: _selecting
+          ? () => _toggle(page.id)
+          : () => Organize.openPage(context, ref, page),
+    );
+    if (_selecting) return sheet;
+    return _DragSheet(
+      page: page,
+      onHold: () => Organize.pageMenu(
+        context,
+        ref,
+        page,
+        onSelect: pinned ? null : () => setState(() => _selected = {page.id}),
+      ),
+      onOver: (over) => setState(() => _overPage = over),
+      onDropPage: (dragged) =>
+          Organize.makeNotebook(context, ref, [page, dragged]),
+      child: sheet,
     );
   }
 
@@ -320,7 +421,7 @@ class ShelfScreen extends ConsumerWidget {
     for (final nb in row) {
       used += Spine.widthFor(nb.pages, sealed: nb.sealed);
     }
-    return width - used - _spineGap * (row.length - 1);
+    return width - used - ShelfScreen.spineGap * (row.length - 1);
   }
 
   /// Fills each board left to right in fixed shelf order, starting a new
@@ -333,15 +434,144 @@ class ShelfScreen extends ConsumerWidget {
     var used = 0.0;
     for (final nb in notebooks) {
       final w = Spine.widthFor(nb.pages, sealed: nb.sealed);
-      if (rows.last.isNotEmpty && used + _spineGap + w > width) {
+      if (rows.last.isNotEmpty && used + ShelfScreen.spineGap + w > width) {
         rows.add([]);
         used = 0;
       }
-      used += (rows.last.isEmpty ? 0 : _spineGap) + w;
+      used += (rows.last.isEmpty ? 0 : ShelfScreen.spineGap) + w;
       rows.last.add(nb);
     }
     return rows;
   }
+}
+
+/// Hold, then let go without moving: the menu. Hold, then move: drag the
+/// page (docs/design/11 §11.1). Other pages are drop targets with a
+/// dotted thread outline.
+class _DragSheet extends ConsumerStatefulWidget {
+  const _DragSheet({
+    required this.page,
+    required this.onHold,
+    required this.onOver,
+    required this.onDropPage,
+    required this.child,
+  });
+
+  final NotePage page;
+  final VoidCallback onHold;
+  final ValueChanged<bool> onOver;
+  final ValueChanged<NotePage> onDropPage;
+  final Widget child;
+
+  @override
+  ConsumerState<_DragSheet> createState() => _DragSheetState();
+}
+
+class _DragSheetState extends ConsumerState<_DragSheet> {
+  var _moved = 0.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    return LayoutBuilder(
+      builder: (context, box) => DragTarget<NotePage>(
+        onWillAcceptWithDetails: (d) {
+          final ok = d.data.id != widget.page.id;
+          if (ok) widget.onOver(true);
+          return ok;
+        },
+        onLeave: (_) => widget.onOver(false),
+        onAcceptWithDetails: (d) {
+          widget.onOver(false);
+          widget.onDropPage(d.data);
+        },
+        builder: (context, candidates, _) => LongPressDraggable<NotePage>(
+          data: widget.page,
+          hapticFeedbackOnStart: false,
+          onDragStarted: () {
+            _moved = 0;
+            ref.read(hapticsProvider).light();
+          },
+          onDragUpdate: (d) => _moved += d.delta.distance,
+          onDragEnd: (d) {
+            widget.onOver(false);
+            if (!d.wasAccepted && _moved < 12) widget.onHold();
+          },
+          // Lifted: a larger, softer shadow and a slight tilt.
+          feedback: Transform.rotate(
+            angle: -0.04,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Container(
+                width: box.maxWidth,
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: p.shadow,
+                      offset: const Offset(0, 12),
+                      blurRadius: 24,
+                    ),
+                  ],
+                ),
+                child: widget.child,
+              ),
+            ),
+          ),
+          childWhenDragging: Opacity(opacity: 0.3, child: widget.child),
+          child: candidates.isEmpty
+              ? widget.child
+              : CustomPaint(
+                  foregroundPainter: _ThreadOutline(p.thread),
+                  child: widget.child,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The drop target: a stitched outline around the sheet underneath.
+class _ThreadOutline extends CustomPainter {
+  _ThreadOutline(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final r = (Offset.zero & size).inflate(5);
+    void dashes(Offset a, Offset b) {
+      final len = (b - a).distance;
+      final dir = (b - a) / len;
+      for (var t = 0.0; t < len; t += 12) {
+        canvas.drawLine(a + dir * t, a + dir * (t + 7).clamp(0, len), pen);
+      }
+    }
+
+    dashes(r.topLeft, r.topRight);
+    dashes(r.topRight, r.bottomRight);
+    dashes(r.bottomRight, r.bottomLeft);
+    dashes(r.bottomLeft, r.topLeft);
+  }
+
+  @override
+  bool shouldRepaint(_ThreadOutline old) => old.color != color;
+}
+
+class _ThreadUnderBar extends StatelessWidget implements PreferredSizeWidget {
+  const _ThreadUnderBar();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(6);
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(horizontal: ShelfScreen.gutter),
+    child: StitchedThread(seed: 1),
+  );
 }
 
 /// Items standing on one shelf board.
@@ -351,6 +581,7 @@ class _Shelf extends StatelessWidget {
     this.inCase = false,
     this.last = false,
     this.repaintAlone = false,
+    this.scrollable = false,
   });
 
   /// Paint this row in its own layer, so scrolling doesn't repaint books.
@@ -365,6 +596,9 @@ class _Shelf extends StatelessWidget {
   /// The case's bottom shelf sits on the case floor, with no gap below.
   final bool last;
 
+  /// The pinned shelf: more than fits slides sideways.
+  final bool scrollable;
+
   @override
   Widget build(BuildContext context) {
     final shelf = _build(context);
@@ -373,7 +607,28 @@ class _Shelf extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final p = QuirePalette.of(context);
-    final boardInset = inCase ? 0.0 : ShelfScreen._gutter - 6;
+    final boardInset = inCase ? 0.0 : ShelfScreen.gutter - 6;
+    final side = inCase
+        ? _Bookcase.inset - _Bookcase.side
+        : ShelfScreen.gutter + 4;
+    Widget row = Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: scrollable ? MainAxisSize.min : MainAxisSize.max,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          children[i],
+        ],
+      ],
+    );
+    if (scrollable) {
+      row = SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        padding: EdgeInsets.symmetric(horizontal: side),
+        child: Padding(padding: const EdgeInsets.only(top: 14), child: row),
+      );
+    }
     return Padding(
       padding: EdgeInsets.only(bottom: inCase ? (last ? 0 : 14) : 18),
       child: Stack(
@@ -409,23 +664,21 @@ class _Shelf extends StatelessWidget {
             ),
           Padding(
             padding: EdgeInsets.only(
-              left: inCase
-                  ? _Bookcase.inset - _Bookcase.side
-                  : ShelfScreen._gutter + 4,
-              right: inCase
-                  ? _Bookcase.inset - _Bookcase.side
-                  : ShelfScreen._gutter + 4,
+              left: scrollable ? 0 : side,
+              right: scrollable ? 0 : side,
               bottom: ShelfBoard.front + ShelfBoard.depth * 0.4,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) const SizedBox(width: ShelfScreen._spineGap),
-                  children[i],
-                ],
-              ],
-            ),
+            child: scrollable
+                ? row
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (var i = 0; i < children.length; i++) ...[
+                        if (i > 0) const SizedBox(width: ShelfScreen.spineGap),
+                        children[i],
+                      ],
+                    ],
+                  ),
           ),
         ],
       ),
@@ -450,7 +703,7 @@ class _Bookcase extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ShelfScreen._gutter - 8),
+      padding: const EdgeInsets.symmetric(horizontal: ShelfScreen.gutter - 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
           // The case's back, a step deeper than the room.
@@ -516,9 +769,9 @@ class _Heading extends StatelessWidget {
     final theme = Theme.of(context);
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(
-        ShelfScreen._gutter,
+        ShelfScreen.gutter,
         26,
-        ShelfScreen._gutter,
+        ShelfScreen.gutter,
         12,
       ),
       sliver: SliverToBoxAdapter(

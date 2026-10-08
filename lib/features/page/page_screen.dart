@@ -7,11 +7,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/settings.dart';
 import '../../data/library.dart';
 import '../../theme/quire_palette.dart';
 import '../../theme/quire_theme.dart';
 import '../../widgets/book_objects.dart';
 import '../../widgets/room.dart';
+import '../organize/actions.dart';
 import 'ink_strip.dart';
 
 /// One page: a single ruled sheet. Title first, then the body on the 30px
@@ -82,8 +84,21 @@ class _PageScreenState extends ConsumerState<PageScreen>
     if (state != AppLifecycleState.resumed) _save();
   }
 
+  /// Gone (deleted, moved into a sealed notebook) or resealed (screen
+  /// off): back to where it was opened from.
+  var _closing = false;
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).maybePop();
+    });
+  }
+
   @override
   void dispose() {
+    // A sealed page reseals when it is left.
+    _library.lock(widget.pageId);
     WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     _changes?.cancel();
@@ -202,8 +217,12 @@ class _PageScreenState extends ConsumerState<PageScreen>
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     final theme = Theme.of(context);
-    final page = ref.watch(libraryProvider).page(widget.pageId);
-    if (page == null) return const SizedBox.shrink();
+    final library = ref.watch(libraryProvider);
+    final page = library.page(widget.pageId);
+    if (page == null || page.locked) {
+      _close();
+      return const Room();
+    }
     final scaler = MediaQuery.textScalerOf(context);
     _rhythm = scaler.scale(18) / 18 * 30;
     final side = math.max(
@@ -226,13 +245,11 @@ class _PageScreenState extends ConsumerState<PageScreen>
                 tooltip: 'Page menu',
                 icon: const Icon(Icons.more_vert),
                 onPressed: () {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      const SnackBar(
-                        content: Text('Pin, tags and seals are coming soon.'),
-                      ),
-                    );
+                  _save();
+                  final now = ref.read(libraryProvider).page(widget.pageId);
+                  if (now != null) {
+                    Organize.pageMenu(context, ref, now, inside: true);
+                  }
                 },
               ),
               const SizedBox(width: 4),
@@ -276,6 +293,7 @@ class _PageScreenState extends ConsumerState<PageScreen>
                                     child: _DateMargin(
                                       date: page.created,
                                       edited: page.edited,
+                                      folio: page.folio,
                                     ),
                                   ),
                                   Expanded(
@@ -428,7 +446,10 @@ class _PageScreenState extends ConsumerState<PageScreen>
                 rhythm: _rhythm,
                 checked: config.value,
                 label: node.toPlainText().trim(),
-                onChanged: config.onCheckboxTap,
+                onChanged: (checked) {
+                  if (checked) ref.read(hapticsProvider).tick();
+                  config.onCheckboxTap(checked);
+                },
               );
             },
             textSelectionThemeData: Theme.of(context).textSelectionTheme,
@@ -481,16 +502,20 @@ class _PageScreenState extends ConsumerState<PageScreen>
 
 /// Day as a large numeral over its month: the diary's margin.
 class _DateMargin extends StatelessWidget {
-  const _DateMargin({required this.date, required this.edited});
+  const _DateMargin({required this.date, required this.edited, this.folio});
 
   final DateTime date;
   final DateTime edited;
+
+  /// Its number in its notebook.
+  final int? folio;
 
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     return Semantics(
       label:
+          '${folio == null ? '' : 'Folio $folio. '}'
           'Written ${weekdayName(date)}, ${date.day} ${monthName(date)}, '
           '${editedLabel(edited)}',
       excludeSemantics: true,
@@ -498,6 +523,18 @@ class _DateMargin extends StatelessWidget {
         padding: const EdgeInsets.only(top: 3, right: 10),
         child: Column(
           children: [
+            if (folio != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  'f.$folio',
+                  style: QuireTheme.caslon(
+                    13,
+                    italic: true,
+                    height: 1.2,
+                  ).copyWith(color: p.inkSoft),
+                ),
+              ),
             Text(
               '${date.day}',
               style: QuireTheme.caslon(

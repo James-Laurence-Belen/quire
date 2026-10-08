@@ -12,14 +12,7 @@ import '../shelf/shelf_screen.dart';
 /// Decides what the person sees: sign in, set or enter their passphrase,
 /// or their shelf.
 class AppGate extends ConsumerWidget {
-  const AppGate({
-    super.key,
-    required this.lamplight,
-    required this.onToggleLamp,
-  });
-
-  final bool lamplight;
-  final VoidCallback onToggleLamp;
+  const AppGate({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,10 +23,7 @@ class AppGate extends ConsumerWidget {
       VaultStatus.needsSetup => const _Passphrase(setUp: true),
       VaultStatus.needsUnlock => const _Passphrase(setUp: false),
       VaultStatus.offline => const _Offline(),
-      VaultStatus.unlocked => ShelfScreen(
-        lamplight: lamplight,
-        onToggleLamp: onToggleLamp,
-      ),
+      VaultStatus.unlocked => const ShelfScreen(),
     };
   }
 }

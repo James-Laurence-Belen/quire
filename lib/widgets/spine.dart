@@ -20,6 +20,8 @@ class Spine extends StatelessWidget {
     this.reserveTabRoom = true,
     this.lean = false,
     this.onTap,
+    this.onLongPress,
+    this.glow = false,
   });
 
   /// How far a book leans when it rests against its neighbour.
@@ -79,6 +81,13 @@ class Spine extends StatelessWidget {
   final bool lean;
   final VoidCallback? onTap;
 
+  /// Hold: the item menu.
+  final VoidCallback? onLongPress;
+
+  /// A page is held over it: its stitches glow brass ("add to this
+  /// notebook").
+  final bool glow;
+
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
@@ -101,107 +110,125 @@ class Spine extends StatelessWidget {
           if (pinned) 'pinned',
           if (tag != null) 'tagged ${tag!.name}',
         ].join(', '),
-        // Hold a spine to read its full name (docs/design/06 §2).
-        child: Tooltip(
-          message: title,
-          triggerMode: TooltipTriggerMode.longPress,
-          child: _Lean(
-            lean: lean,
-            room: lean ? leanRoom(context, title) : 0,
-            child: SizedBox(
-              width: width,
-              height: (reserveTabRoom ? tabRise : 0) + height + topDepth,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // The cover's side, receding into the gap beside it.
+        // Holding a spine opens its menu, headed by its full name.
+        child: _Lean(
+          lean: lean,
+          room: lean ? leanRoom(context, title) : 0,
+          child: SizedBox(
+            width: width,
+            height: (reserveTabRoom ? tabRise : 0) + height + topDepth,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // The cover's side, receding into the gap beside it.
+                Positioned(
+                  left: width,
+                  bottom: 0,
+                  width: sideDepth,
+                  height: height + topDepth,
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _SideFace(cloth: cloth.of(p), glow: p.glow),
+                    ),
+                  ),
+                ),
+                // The top: front board, page block, back board.
+                Positioned(
+                  left: 0,
+                  bottom: height,
+                  width: width + sideDepth,
+                  height: topDepth,
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _TopFace(
+                        cloth: cloth.of(p),
+                        pages: p.paperRaised,
+                        rule: p.rule,
+                        glow: p.glow,
+                        spine: width,
+                      ),
+                    ),
+                  ),
+                ),
+                // The tag rises out of the page block.
+                if (tag != null)
                   Positioned(
-                    left: width,
-                    bottom: 0,
-                    width: sideDepth,
-                    height: height + topDepth,
+                    left: 6 + sideDepth * 0.5,
+                    bottom: height + topDepth * 0.3,
+                    child: TagTab(tag!, vertical: true),
+                  ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: height,
+                  child: _Cloth(
+                    cloth: cloth.of(p),
+                    foil: foil,
+                    thread: p.thread,
+                    glow: p.glow,
+                    shadow: p.shadow,
+                    seed: title.hashCode,
+                    onTap: onTap,
+                    onLongPress: onLongPress,
+                    child: Padding(
+                      // Title panel between the raised bands.
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        height * _bandAt + 10,
+                        0,
+                        sealed
+                            ? height * 0.07 + sealSize + 6
+                            : height * _bandAt + 10,
+                      ),
+                      child: RotatedBox(
+                        quarterTurns: 1,
+                        child: _SpineLabel(
+                          title: title,
+                          count: !sealed && pages > 0 ? roman(pages) : null,
+                          foil: foil,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // The seal is poured across the spine, overlapping both edges.
+                if (sealed)
+                  Positioned(
+                    left: (width - sealSize) / 2,
+                    bottom: height * 0.07,
                     child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: _SideFace(cloth: cloth.of(p), glow: p.glow),
-                      ),
+                      child: WaxSeal(size: sealSize, semanticLabel: null),
                     ),
                   ),
-                  // The top: front board, page block, back board.
+                if (glow)
                   Positioned(
-                    left: 0,
-                    bottom: height,
-                    width: width + sideDepth,
-                    height: topDepth,
+                    left: -3,
+                    right: -3,
+                    bottom: -3,
+                    height: height + 6,
                     child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: _TopFace(
-                          cloth: cloth.of(p),
-                          pages: p.paperRaised,
-                          rule: p.rule,
-                          glow: p.glow,
-                          spine: width,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(color: p.brass, width: 2.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: p.brass.withValues(alpha: 0.45),
+                              blurRadius: 12,
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  // The tag rises out of the page block.
-                  if (tag != null)
-                    Positioned(
-                      left: 6 + sideDepth * 0.5,
-                      bottom: height + topDepth * 0.3,
-                      child: TagTab(tag!, vertical: true),
-                    ),
+                if (pinned)
                   Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: height,
-                    child: _Cloth(
-                      cloth: cloth.of(p),
-                      foil: foil,
-                      thread: p.thread,
-                      glow: p.glow,
-                      shadow: p.shadow,
-                      seed: title.hashCode,
-                      onTap: onTap,
-                      child: Padding(
-                        // Title panel between the raised bands.
-                        padding: EdgeInsets.fromLTRB(
-                          0,
-                          height * _bandAt + 10,
-                          0,
-                          sealed
-                              ? height * 0.07 + sealSize + 6
-                              : height * _bandAt + 10,
-                        ),
-                        child: RotatedBox(
-                          quarterTurns: 1,
-                          child: _SpineLabel(
-                            title: title,
-                            count: !sealed && pages > 0 ? roman(pages) : null,
-                            foil: foil,
-                          ),
-                        ),
-                      ),
-                    ),
+                    right: -4,
+                    bottom: height - 18,
+                    child: const Paperclip(height: 28),
                   ),
-                  // The seal is poured across the spine, overlapping both edges.
-                  if (sealed)
-                    Positioned(
-                      left: (width - sealSize) / 2,
-                      bottom: height * 0.07,
-                      child: IgnorePointer(
-                        child: WaxSeal(size: sealSize, semanticLabel: null),
-                      ),
-                    ),
-                  if (pinned)
-                    Positioned(
-                      right: -4,
-                      bottom: height - 18,
-                      child: const Paperclip(height: 28),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
@@ -344,6 +371,7 @@ class _Cloth extends StatelessWidget {
     required this.seed,
     required this.child,
     this.onTap,
+    this.onLongPress,
   });
 
   final Color cloth;
@@ -354,6 +382,7 @@ class _Cloth extends StatelessWidget {
   final int seed;
   final Widget child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -369,6 +398,7 @@ class _Cloth extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: CustomPaint(
             painter: _SpinePainter(
               foil: foil,

@@ -161,6 +161,12 @@ class Library extends Notifier<LibraryState> {
   /// Opened seals.
   final _keys = <String, Vault>{};
 
+  /// Seals closing: shown closed at once, their keys kept until queued
+  /// saves are encrypted, so the last words typed are never lost.
+  final _closing = <String>{};
+
+  bool _isOpen(String id) => _keys.containsKey(id) && !_closing.contains(id);
+
   /// Opened boxes: ciphertext to its contents, and the seal that owns it.
   final _plain = <String, Map<String, dynamic>>{};
   final _boxOwner = <String, String>{};
@@ -182,6 +188,7 @@ class Library extends Notifier<LibraryState> {
     _bookOverlay.clear();
     _revs.clear();
     _keys.clear();
+    _closing.clear();
     _plain.clear();
     _boxOwner.clear();
     _gone.clear();
@@ -236,7 +243,7 @@ class Library extends Notifier<LibraryState> {
     for (final p in pages.values.toList()) {
       if (p.locked) continue;
       final book = books[p.notebookId];
-      if (book != null && book.sealed && !_keys.containsKey(book.id)) {
+      if (book != null && book.sealed && !_isOpen(book.id)) {
         pages[p.id] = NotePage(
           id: p.id,
           title: '',
@@ -249,7 +256,7 @@ class Library extends Notifier<LibraryState> {
           from: p.from,
           withNotebook: p.withNotebook,
         );
-      } else if (p.sealed && !_keys.containsKey(p.id)) {
+      } else if (p.sealed && !_isOpen(p.id)) {
         pages[p.id] = p.copyWith(body: const [], locked: true);
       }
     }
@@ -279,6 +286,7 @@ class Library extends Notifier<LibraryState> {
             title: n.title,
             deleted: n.deleted!,
             sealed: n.sealed,
+            keyId: n.sealed ? n.id : null,
             pages: pages.values.where((p) => p.withNotebook == n.id).length,
           ),
       for (final p in pages.values)
@@ -291,6 +299,11 @@ class Library extends Notifier<LibraryState> {
                 : p.displayTitle,
             deleted: p.deleted!,
             sealed: p.sealed || p.locked,
+            keyId: p.sealed
+                ? p.id
+                : p.locked
+                ? p.notebookId
+                : null,
           ),
     ]..sort((a, b) => b.deleted.compareTo(a.deleted));
 
@@ -298,7 +311,10 @@ class Library extends Notifier<LibraryState> {
       notebooks: notebooks,
       pages: live,
       basket: basket,
-      open: _keys.keys.toSet(),
+      open: {
+        for (final id in _keys.keys)
+          if (!_closing.contains(id)) id,
+      },
       ready: _ready,
     );
   }
@@ -562,11 +578,7 @@ class Library extends Notifier<LibraryState> {
     final book = _booksById[id];
     if (book == null) return;
     _writeNotebook(
-      book.copyWith(
-        title: title?.trim(),
-        cloth: cloth,
-        edited: DateTime.now(),
-      ),
+      book.copyWith(title: title?.trim(), cloth: cloth, edited: DateTime.now()),
     );
   }
 
@@ -601,10 +613,7 @@ class Library extends Notifier<LibraryState> {
     if (page == null) return;
     if (_drafts.containsKey(id)) return _remove(id);
     _writePage(
-      page.copyWith(
-        deleted: () => DateTime.now(),
-        from: () => page.notebookId,
-      ),
+      page.copyWith(deleted: () => DateTime.now(), from: () => page.notebookId),
     );
   }
 
@@ -690,6 +699,15 @@ class Library extends Notifier<LibraryState> {
     }
   }
 
+  /// Undo: writes earlier copies back exactly as they were (folios and
+  /// all).
+  void putBack({Notebook? notebook, Iterable<NotePage> pages = const []}) {
+    if (notebook != null) _writeNotebook(notebook);
+    for (final p in pages) {
+      if (!p.locked) _writePage(p);
+    }
+  }
+
   // ----------------------------------------------------------------- seals
 
   /// Seals a loose page or a notebook with [password], then closes it.
@@ -708,12 +726,18 @@ class Library extends Notifier<LibraryState> {
     lock(id);
   }
 
+  /// Whether a password record exists for [id] (a sealed notebook
+  /// deleted forever leaves its pages with none).
+  bool hasSeal(String id) =>
+      _booksById[id]?.seal != null || _pagesById[id]?.seal != null;
+
   /// Opens a seal. False if the password isn't it.
   Future<bool> unlock(String id, String password) async {
     final record = _booksById[id]?.seal ?? _pagesById[id]?.seal;
     if (record == null) return true;
     try {
       _keys[id] = await Vault.unlock(record, password);
+      _closing.remove(id);
     } on WrongPassphrase {
       return false;
     }
@@ -724,13 +748,20 @@ class Library extends Notifier<LibraryState> {
 
   /// Reseals: forgets the password's key and every opened box under it.
   void lock(String id) {
-    if (_keys.remove(id) == null) return;
-    _boxOwner.removeWhere((box, owner) {
-      if (owner != id) return false;
-      _plain.remove(box);
-      return true;
-    });
+    if (!_keys.containsKey(id) || !_closing.add(id)) return;
     state = _compose();
+    unawaited(
+      _flush().then((_) {
+        if (!_closing.remove(id)) return;
+        _keys.remove(id);
+        _boxOwner.removeWhere((box, owner) {
+          if (owner != id) return false;
+          _plain.remove(box);
+          return true;
+        });
+        state = _compose();
+      }),
+    );
   }
 
   /// Reseals everything (screen off, switching apps).
@@ -742,7 +773,7 @@ class Library extends Notifier<LibraryState> {
 
   /// Only while open.
   Future<void> changePassword(String id, String password) async {
-    final vault = _keys[id];
+    final vault = _isOpen(id) ? _keys[id] : null;
     if (vault == null) return;
     final record = await vault.wrapWith(password);
     if (_booksById[id] case final book?) {
@@ -755,7 +786,7 @@ class Library extends Notifier<LibraryState> {
 
   /// Only while open.
   Future<void> removeSeal(String id) async {
-    if (!_keys.containsKey(id)) return;
+    if (!_isOpen(id)) return;
     if (_booksById[id] case final book?) {
       _writeNotebook(book.copyWith(seal: () => null));
       for (final p in _pagesById.values.toList()) {

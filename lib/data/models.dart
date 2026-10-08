@@ -244,6 +244,7 @@ class BasketEntry {
     required this.title,
     required this.deleted,
     this.sealed = false,
+    this.keyId,
     this.pages = 0,
   });
 
@@ -252,6 +253,10 @@ class BasketEntry {
   final String title;
   final DateTime deleted;
   final bool sealed;
+
+  /// Whose password restores it: the item itself, or the sealed notebook
+  /// a page was in.
+  final String? keyId;
 
   /// For a notebook: the pages that went with it.
   final int pages;
@@ -290,9 +295,8 @@ List<TagTabData> _tagsFromJson(Object? json) => [
 KeyRecord? _sealFromJson(Object? json) =>
     json is Map ? KeyRecord.fromJson(Map<String, dynamic>.from(json)) : null;
 
-DateTime _date(Object? ms) => DateTime.fromMillisecondsSinceEpoch(
-  ms is int ? ms : 0,
-);
+DateTime _date(Object? ms) =>
+    DateTime.fromMillisecondsSinceEpoch(ms is int ? ms : 0);
 
 const _months = [
   'January',

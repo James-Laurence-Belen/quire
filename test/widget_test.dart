@@ -27,7 +27,11 @@ void main() {
 
     expect(find.text('Quire'), findsOneWidget);
     expect(find.text('Notebooks'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Loose pages'), 300);
+    await tester.scrollUntilVisible(
+      find.text('Loose pages'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Loose pages'), findsOneWidget);
     expect(find.bySemanticsLabel('New page or notebook'), findsOneWidget);
   });
@@ -140,7 +144,11 @@ void main() {
     final sheet = find.bySemanticsLabel(
       RegExp('^Birthday ideas for Mum, loose page'),
     );
-    await tester.scrollUntilVisible(sheet, 300);
+    await tester.scrollUntilVisible(
+      sheet,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(sheet);
     await tester.pumpAndSettle();
     expect(find.text('Birthday ideas for Mum'), findsOneWidget);

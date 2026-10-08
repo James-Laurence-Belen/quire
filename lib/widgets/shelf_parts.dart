@@ -73,6 +73,7 @@ class DeskSheet extends StatelessWidget {
     this.sealed = false,
     this.pinned = false,
     this.tuck = 0,
+    this.selected = false,
     this.onTap,
   });
 
@@ -85,6 +86,9 @@ class DeskSheet extends StatelessWidget {
   /// Blank ruled paper below the text, for the next sheet in a stack to
   /// lie over.
   final double tuck;
+
+  /// Chosen in Select mode: a brass frame.
+  final bool selected;
   final VoidCallback? onTap;
 
   @override
@@ -100,6 +104,7 @@ class DeskSheet extends StatelessWidget {
     return Semantics(
       button: true,
       excludeSemantics: true,
+      selected: selected,
       label: [
         title,
         'loose page',
@@ -182,6 +187,28 @@ class DeskSheet extends StatelessWidget {
                   ),
                 ),
               ),
+              if (selected)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        border: Border.all(color: p.brass, width: 2.5),
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 3),
+                          child: Icon(
+                            Icons.check_circle,
+                            size: 15,
+                            color: p.brass,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               if (pinned)
                 const Positioned(
                   right: 14,
@@ -233,7 +260,7 @@ class Desk extends StatelessWidget {
   const Desk({super.key, required this.sheets, this.footer});
 
   /// Builders for sheets from newest to oldest; each gets its tuck.
-  final List<DeskSheet Function(double tuck)> sheets;
+  final List<Widget Function(double tuck)> sheets;
   final Widget? footer;
 
   /// How far each sheet lies over the blank foot of the one before it.
@@ -390,9 +417,16 @@ class _RenderOverlapColumn extends RenderBox
 /// the screen, as if marking the next blank page. Tap it or pull it up. It
 /// takes the FAB's place and role.
 class RibbonButton extends StatelessWidget {
-  const RibbonButton({super.key, required this.onPressed});
+  const RibbonButton({
+    super.key,
+    required this.onPressed,
+    this.label = 'New page or notebook',
+  });
 
   final VoidCallback onPressed;
+
+  /// What it makes, for TalkBack and the tooltip.
+  final String label;
 
   static const width = 54.0;
   static const visible = 96.0;
@@ -403,11 +437,11 @@ class RibbonButton extends StatelessWidget {
     final inset = MediaQuery.paddingOf(context).bottom;
     return Semantics(
       button: true,
-      label: 'New page or notebook',
+      label: label,
       excludeSemantics: true,
       onTap: onPressed,
       child: Tooltip(
-        message: 'New page or notebook',
+        message: label,
         child: GestureDetector(
           onVerticalDragEnd: (d) {
             if ((d.primaryVelocity ?? 0) < -200) onPressed();
