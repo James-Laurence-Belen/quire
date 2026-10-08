@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// Each person can read and write only their own folder. Everything inside
+// is encrypted on their phone before upload; these rules make sure no one
+// else can even fetch the ciphertext.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /items/{item} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        // Only the sealed shape is accepted.
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['v', 'kind', 'updatedAt', 'blob'])
+          && request.resource.data.blob is string
+          && request.resource.data.blob.size() < 900000;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

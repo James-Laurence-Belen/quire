@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
-import '../features/shelf/shelf_screen.dart';
+import '../features/account/account_screens.dart';
 import '../theme/quire_theme.dart';
 
 /// Root widget. Light mode is local state until Settings exist (Phase 10).
@@ -33,7 +33,7 @@ class _QuireAppState extends State<QuireApp> {
         FlutterQuillLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en')],
-      home: ShelfScreen(
+      home: AppGate(
         lamplight: _lamplight,
         onToggleLamp: () => setState(() => _lamplight = !_lamplight),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/library.dart';
+import '../../data/session.dart';
 import '../../theme/quire_palette.dart';
 import '../../widgets/book_objects.dart';
 import '../../widgets/room.dart';
@@ -143,8 +144,11 @@ class ShelfScreen extends ConsumerWidget {
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'basket', child: Text('Basket')),
                 PopupMenuItem(value: 'settings', child: Text('Settings')),
+                PopupMenuItem(value: 'signout', child: Text('Sign out')),
               ],
-              onSelected: (_) => _say(context, 'Coming soon.'),
+              onSelected: (value) => value == 'signout'
+                  ? ref.read(vaultProvider.notifier).signOut()
+                  : _say(context, 'Coming soon.'),
             ),
             const SizedBox(width: 4),
           ],

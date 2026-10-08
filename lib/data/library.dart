@@ -1,30 +1,57 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/quire_palette.dart';
 import '../widgets/book_objects.dart';
-
-// In-memory library for this session. The SQLite database (Phase 3,
-// docs/technical/01-technical-blueprint.md §9) replaces it; nothing here is
-// persisted yet. Seed content is SYNTHETIC SAMPLE CONTENT.
+import 'session.dart';
+import 'store.dart';
 
 class Notebook {
   const Notebook({
     required this.id,
     required this.title,
     required this.cloth,
-    required this.pages,
+    required this.created,
+    this.pages = 0,
     this.tag,
     this.sealed = false,
   });
 
+  factory Notebook.fromItem(StoredItem item, int pages) {
+    final d = item.data;
+    return Notebook(
+      id: item.id,
+      title: d['title'] as String? ?? '',
+      cloth: Cloth.values.firstWhere(
+        (c) => c.name == d['cloth'],
+        orElse: () => Cloth.navy,
+      ),
+      created: DateTime.fromMillisecondsSinceEpoch(d['created'] as int? ?? 0),
+      pages: pages,
+      tag: _tagFromJson(d['tag']),
+      sealed: d['sealed'] as bool? ?? false,
+    );
+  }
+
   final String id;
   final String title;
   final Cloth cloth;
+  final DateTime created;
+
+  /// How many pages are bound in it (counted, never stored).
   final int pages;
   final TagTabData? tag;
   final bool sealed;
+
+  Map<String, dynamic> toJson() => {
+    'title': title,
+    'cloth': cloth.name,
+    'created': created.millisecondsSinceEpoch,
+    'tag': ?(tag == null ? null : _tagToJson(tag!)),
+    'sealed': sealed,
+  };
 }
 
 class NotePage {
@@ -37,7 +64,26 @@ class NotePage {
     this.tags = const [],
     this.sealed = false,
     this.pinned = false,
+    this.notebookId,
   });
+
+  factory NotePage.fromJson(String id, Map<String, dynamic> d) => NotePage(
+    id: id,
+    title: d['title'] as String? ?? '',
+    body: [
+      for (final op in d['body'] as List? ?? const [])
+        Map<String, dynamic>.from(op as Map),
+    ],
+    created: DateTime.fromMillisecondsSinceEpoch(d['created'] as int? ?? 0),
+    edited: DateTime.fromMillisecondsSinceEpoch(d['edited'] as int? ?? 0),
+    tags: [
+      for (final t in d['tags'] as List? ?? const [])
+        ?_tagFromJson(t),
+    ],
+    sealed: d['sealed'] as bool? ?? false,
+    pinned: d['pinned'] as bool? ?? false,
+    notebookId: d['notebook'] as String?,
+  );
 
   final String id;
 
@@ -51,6 +97,9 @@ class NotePage {
   final List<TagTabData> tags;
   final bool sealed;
   final bool pinned;
+
+  /// The notebook it is bound in; null for a loose page.
+  final String? notebookId;
 
   bool get isBlank =>
       title.trim().isEmpty &&
@@ -69,21 +118,64 @@ class NotePage {
     tags: tags,
     sealed: sealed,
     pinned: pinned,
+    notebookId: notebookId,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'title': title,
+    'body': body,
+    'created': created.millisecondsSinceEpoch,
+    'edited': edited.millisecondsSinceEpoch,
+    'tags': [for (final t in tags) _tagToJson(t)],
+    'sealed': sealed,
+    'pinned': pinned,
+    'notebook': ?notebookId,
+  };
+
+  StoredItem toItem() =>
+      StoredItem(id: id, kind: 'page', updatedAt: edited, data: toJson());
+}
+
+Map<String, dynamic> _tagToJson(TagTabData t) => {
+  'name': t.name,
+  'color': t.color.name,
+  'cut': t.cut,
+};
+
+TagTabData? _tagFromJson(Object? json) {
+  if (json is! Map) return null;
+  return TagTabData(
+    json['name'] as String? ?? '',
+    TabColor.values.firstWhere(
+      (c) => c.name == json['color'],
+      orElse: () => TabColor.ochre,
+    ),
+    json['cut'] as int? ?? 0,
   );
 }
 
 class LibraryState {
-  const LibraryState({required this.notebooks, required this.pages});
+  const LibraryState({
+    required this.notebooks,
+    required this.pages,
+    this.ready = false,
+  });
+
+  static const empty = LibraryState(notebooks: [], pages: []);
 
   /// Fixed shelf order: oldest first.
   final List<Notebook> notebooks;
   final List<NotePage> pages;
 
-  List<NotePage> get pinned => pages.where((p) => p.pinned).toList();
+  /// False until the store has delivered its first snapshot.
+  final bool ready;
+
+  List<NotePage> get pinned =>
+      pages.where((p) => p.pinned && p.notebookId == null).toList();
 
   /// The desk: loose pages, most recently edited first.
   List<NotePage> get loose =>
-      pages.where((p) => !p.pinned).toList()
+      pages.where((p) => !p.pinned && p.notebookId == null).toList()
         ..sort((a, b) => b.edited.compareTo(a.edited));
 
   NotePage? page(String id) {
@@ -94,17 +186,57 @@ class LibraryState {
   }
 }
 
+/// The person's library, kept in sync with their [NoteStore]. Edits show
+/// at once and are written through; the store echoes every change back
+/// (immediately, even offline), and that echo is the source of truth.
 class Library extends Notifier<LibraryState> {
-  var _next = 0;
+  NoteStore? _store;
+
+  /// Pages started on this phone but not yet written (still blank).
+  final _drafts = <String, NotePage>{};
+  List<StoredItem> _items = const [];
 
   @override
-  LibraryState build() => _seed(DateTime.now());
+  LibraryState build() {
+    _drafts.clear();
+    _items = const [];
+    final store = ref.watch(noteStoreProvider);
+    _store = store;
+    if (store == null) return LibraryState.empty;
+    final sub = store.watch().listen((items) {
+      _items = items;
+      state = _compose(ready: true);
+    });
+    ref.onDispose(sub.cancel);
+    return LibraryState.empty;
+  }
 
-  /// Starts a blank page and returns its id.
+  LibraryState _compose({bool? ready}) {
+    final pages = <NotePage>[
+      for (final i in _items)
+        if (i.kind == 'page') NotePage.fromJson(i.id, i.data),
+    ];
+    for (final draft in _drafts.values) {
+      if (!pages.any((p) => p.id == draft.id)) pages.add(draft);
+    }
+    final notebooks = [
+      for (final i in _items)
+        if (i.kind == 'notebook')
+          Notebook.fromItem(i, pages.where((p) => p.notebookId == i.id).length),
+    ]..sort((a, b) => a.created.compareTo(b.created));
+    return LibraryState(
+      notebooks: notebooks,
+      pages: pages,
+      ready: ready ?? state.ready,
+    );
+  }
+
+  /// Starts a blank page and returns its id. It is only written once it
+  /// has a title or words.
   String createPage() {
     final now = DateTime.now();
     final page = NotePage(
-      id: 'p${_next++}',
+      id: _store?.newId() ?? 'local${now.microsecondsSinceEpoch}',
       title: '',
       body: const [
         {'insert': '\n'},
@@ -112,10 +244,8 @@ class Library extends Notifier<LibraryState> {
       created: now,
       edited: now,
     );
-    state = LibraryState(
-      notebooks: state.notebooks,
-      pages: [...state.pages, page],
-    );
+    _drafts[page.id] = page;
+    state = _compose();
     return page.id;
   }
 
@@ -128,196 +258,62 @@ class Library extends Notifier<LibraryState> {
     final sameBody =
         body == null || jsonEncode(body) == jsonEncode(current.body);
     if (sameTitle && sameBody) return;
-    state = LibraryState(
-      notebooks: state.notebooks,
-      pages: [
-        for (final p in state.pages)
-          p.id == id
-              ? p.copyWith(title: title, body: body, edited: DateTime.now())
-              : p,
-      ],
+    final next = current.copyWith(
+      title: title,
+      body: body,
+      edited: DateTime.now(),
     );
+    if (next.isBlank && _drafts.containsKey(id)) {
+      _drafts[id] = next;
+      state = _compose();
+      return;
+    }
+    _drafts.remove(id);
+    _items = [
+      for (final i in _items)
+        if (i.id != id) i,
+      next.toItem(),
+    ];
+    state = _compose();
+    unawaited(_store?.put(next.toItem()));
   }
 
   /// A page left with no title and no words was never really started.
   void discardIfBlank(String id) {
     final page = state.page(id);
     if (page == null || !page.isBlank) return;
-    state = LibraryState(
-      notebooks: state.notebooks,
-      pages: state.pages.where((p) => p.id != id).toList(),
-    );
-  }
-
-  static LibraryState _seed(DateTime now) {
-    DateTime daysAgo(int d, [int h = 9]) =>
-        DateTime(now.year, now.month, now.day - d, h);
-    List<Map<String, dynamic>> text(String s) => [
-      {'insert': '$s\n'},
+    final wasDraft = _drafts.remove(id) != null;
+    _items = [
+      for (final i in _items)
+        if (i.id != id) i,
     ];
-
-    const errands = TagTabData('errands', TabColor.ochre, 0);
-    const family = TagTabData('family', TabColor.rose, 1);
-    const gifts = TagTabData('gifts', TabColor.clay, 2);
-    const reading = TagTabData('reading', TabColor.slateBlue, 3);
-    const trips = TagTabData('trips', TabColor.sage, 4);
-    const school = TagTabData('school', TabColor.lavender, 2);
-
-    var n = 0;
-    NotePage page(
-      String title,
-      DateTime when,
-      List<Map<String, dynamic>> body, {
-      List<TagTabData> tags = const [],
-      bool sealed = false,
-      bool pinned = false,
-    }) => NotePage(
-      id: 's${n++}',
-      title: title,
-      body: body,
-      created: when,
-      edited: when,
-      tags: tags,
-      sealed: sealed,
-      pinned: pinned,
-    );
-
-    return LibraryState(
-      notebooks: const [
-        Notebook(
-          id: 'n0',
-          title: 'Travel',
-          cloth: Cloth.bottleGreen,
-          pages: 12,
-          tag: trips,
-        ),
-        Notebook(
-          id: 'n1',
-          title: 'University',
-          cloth: Cloth.navy,
-          pages: 23,
-          tag: school,
-        ),
-        Notebook(
-          id: 'n2',
-          title: 'Letters',
-          cloth: Cloth.burgundy,
-          pages: 7,
-          sealed: true,
-        ),
-        Notebook(id: 'n3', title: 'Recipes', cloth: Cloth.tobacco, pages: 4),
-        Notebook(
-          id: 'n4',
-          title: "Lola's stories",
-          cloth: Cloth.plum,
-          pages: 58,
-        ),
-        Notebook(id: 'n5', title: 'Sketch ideas', cloth: Cloth.slate, pages: 0),
-        Notebook(id: 'n6', title: 'Poems', cloth: Cloth.moss, pages: 31),
-        Notebook(id: 'n7', title: 'Work', cloth: Cloth.charcoal, pages: 9),
-      ],
-      pages: [
-        page(
-          'Things to remember',
-          daysAgo(6),
-          text(
-            'Water the plants on Sundays.\nCall Lola every Thursday evening.',
-          ),
-          pinned: true,
-        ),
-        page(
-          'Grocery list',
-          now.subtract(const Duration(hours: 2)),
-          [
-            {
-              'insert': 'Go early',
-              'attributes': {'bold': true},
-            },
-            {'insert': ', the bread stall sells out by nine.\nSourdough loaf'},
-            {
-              'insert': '\n',
-              'attributes': {'list': 'checked'},
-            },
-            {'insert': 'Pears, the speckled ones'},
-            {
-              'insert': '\n',
-              'attributes': {'list': 'checked'},
-            },
-            {'insert': 'Honey from the hill farm'},
-            {
-              'insert': '\n',
-              'attributes': {'list': 'unchecked'},
-            },
-            {'insert': 'Flowers for the kitchen table'},
-            {
-              'insert': '\n',
-              'attributes': {'list': 'unchecked'},
-            },
-            {'insert': 'Ask about the '},
-            {
-              'insert': 'plum jam',
-              'attributes': {'color': '#24324F'},
-            },
-            {'insert': ' they had in summer. '},
-            {
-              'insert': 'Maybe it comes back in spring.',
-              'attributes': {'italic': true},
-            },
-            {'insert': '\n'},
-          ],
-          tags: [errands],
-        ),
-        page(
-          'Birthday ideas for Mum',
-          daysAgo(1, 20),
-          text(
-            'A scarf in the deep green she likes.\nThe cookbook from the market stall.',
-          ),
-          tags: [family, gifts],
-        ),
-        page('Dream from Tuesday', daysAgo(2), text(''), sealed: true),
-        page(
-          'Books to read before the year ends',
-          daysAgo(7),
-          text('The Remains of the Day\nPiranesi\nA Gentleman in Moscow'),
-          tags: [reading],
-        ),
-        page(
-          'Welcome to Quire',
-          daysAgo(10),
-          text(
-            'Quire is a quiet notebook that stays on your phone.\n'
-            'Drag one loose page onto another to start a notebook.\n'
-            'Hold anything for more options.\n'
-            'Seal what is private, but remember the password.\n'
-            'Lamplight comes on in the evening.\n'
-            'You can delete this page whenever you like.',
-          ),
-        ),
-        page(
-          'Ideas for the garden',
-          daysAgo(13),
-          text('Rosemary by the door.'),
-          tags: [family],
-        ),
-        page(
-          'Film night list',
-          daysAgo(17),
-          text('Spirited Away\nPaddington 2'),
-        ),
-        page(
-          'Questions for the dentist',
-          daysAgo(21),
-          text('Ask about the left molar.'),
-          tags: [errands],
-        ),
-        page('Old phone numbers', daysAgo(29), text('Tita Rose, landline')),
-      ],
-    );
+    state = _compose();
+    if (!wasDraft) unawaited(_store?.remove(id));
   }
 }
 
 final libraryProvider = NotifierProvider<Library, LibraryState>(Library.new);
+
+/// The first page every new notebook owner finds on their desk.
+NotePage welcomePage(String id, DateTime now) => NotePage(
+  id: id,
+  title: 'Welcome to Quire',
+  body: const [
+    {
+      'insert':
+          'Quire is a quiet notebook. Your pages are encrypted on this phone '
+          'before they are saved online, so only your passphrase can open '
+          'them.\n'
+          'Drag one loose page onto another to start a notebook.\n'
+          'Hold anything for more options.\n'
+          'Seal what is private, but remember the password.\n'
+          'Lamplight comes on in the evening.\n'
+          'You can delete this page whenever you like.\n',
+    },
+  ],
+  created: now,
+  edited: now,
+);
 
 const _months = [
   'January',

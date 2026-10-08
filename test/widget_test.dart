@@ -4,16 +4,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:quire/data/library.dart';
+import 'package:quire/data/store.dart';
 import 'package:quire/features/page/page_screen.dart';
-import 'package:quire/app/quire_app.dart';
 import 'package:quire/theme/quire_palette.dart';
 import 'package:quire/theme/quire_theme.dart';
 import 'package:quire/widgets/book_objects.dart';
 import 'package:quire/widgets/spine.dart';
 
+import 'support.dart';
+
+/// The app over a store, with access to its provider container.
+Future<ProviderContainer> pumpApp(WidgetTester tester, NoteStore store) async {
+  await tester.pumpWidget(testApp(store: store));
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.text('Notebooks')));
+}
+
 void main() {
   testWidgets('shelf shows the shelf, desk and ribbon', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: QuireApp()));
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('Quire'), findsOneWidget);
     expect(find.text('Notebooks'), findsOneWidget);
@@ -23,7 +33,8 @@ void main() {
   });
 
   testWidgets('lamp switches to Lamplight', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: QuireApp()));
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
     BuildContext ctx() => tester.element(find.text('Notebooks'));
 
     expect(QuirePalette.of(ctx()).paper, QuirePalette.daylight.paper);
@@ -48,30 +59,70 @@ void main() {
   });
 
   group('library', () {
-    test('a page left blank is discarded; a titled one stays', () {
-      final c = ProviderContainer();
+    Future<ProviderContainer> containerOver(NoteStore store) async {
+      final c = ProviderContainer(overrides: testOverrides(store));
+      c.read(libraryProvider);
+      await Future<void>.delayed(Duration.zero);
+      return c;
+    }
+
+    test('notebooks count their bound pages; loose excludes them', () async {
+      final c = await containerOver(MemoryNoteStore(sampleItems()));
+      addTearDown(c.dispose);
+      final s = c.read(libraryProvider);
+      expect(s.ready, isTrue);
+      expect(s.notebooks.map((n) => n.title), ['Travel', 'Recipes']);
+      expect(s.notebooks.first.pages, 1);
+      expect(s.loose.any((p) => p.title == 'Lisbon, day 3'), isFalse);
+    });
+
+    test('blank pages are never written; titled ones are', () async {
+      final store = MemoryNoteStore();
+      final c = await containerOver(store);
       addTearDown(c.dispose);
       final lib = c.read(libraryProvider.notifier);
-      final before = c.read(libraryProvider).pages.length;
 
       final blank = lib.createPage();
       lib.discardIfBlank(blank);
-      expect(c.read(libraryProvider).pages.length, before);
+      expect(c.read(libraryProvider).pages, isEmpty);
 
       final kept = lib.createPage();
       lib.savePage(kept, title: 'Shopping');
       lib.discardIfBlank(kept);
+      await Future<void>.delayed(Duration.zero);
       expect(c.read(libraryProvider).page(kept)!.title, 'Shopping');
-      expect(c.read(libraryProvider).loose.first.id, kept);
+      final stored = await store.watch().first;
+      expect(stored.single.data['title'], 'Shopping');
     });
 
-    test('reading a page does not count as editing it', () {
-      final c = ProviderContainer();
+    test('reading a page does not count as editing it', () async {
+      final c = await containerOver(MemoryNoteStore(sampleItems()));
       addTearDown(c.dispose);
       final lib = c.read(libraryProvider.notifier);
       final page = c.read(libraryProvider).loose.last;
       lib.savePage(page.id, title: page.title, body: page.body);
       expect(c.read(libraryProvider).page(page.id)!.edited, page.edited);
+    });
+
+    test('pages round-trip through their stored form', () {
+      final p = NotePage(
+        id: 'x',
+        title: 'T',
+        body: const [
+          {
+            'insert': 'Hi',
+            'attributes': {'bold': true},
+          },
+          {'insert': '\n'},
+        ],
+        created: DateTime(2026, 1, 2),
+        edited: DateTime(2026, 1, 3),
+        tags: const [TagTabData('a', TabColor.sage, 2)],
+        pinned: true,
+        notebookId: 'n9',
+      );
+      final back = NotePage.fromJson('x', p.toJson());
+      expect(back.toJson(), p.toJson());
     });
 
     test('day labels and untitled titles', () {
@@ -84,31 +135,20 @@ void main() {
   });
 
   testWidgets('tapping a sheet on the desk opens its page', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: QuireApp()));
-    await tester.scrollUntilVisible(
-      find.bySemanticsLabel(RegExp('^Birthday ideas for Mum, loose page')),
-      300,
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    final sheet = find.bySemanticsLabel(
+      RegExp('^Birthday ideas for Mum, loose page'),
     );
-    await tester.tap(
-      find.bySemanticsLabel(RegExp('^Birthday ideas for Mum, loose page')),
-    );
+    await tester.scrollUntilVisible(sheet, 300);
+    await tester.tap(sheet);
     await tester.pumpAndSettle();
     expect(find.text('Birthday ideas for Mum'), findsOneWidget);
     expect(find.text('❦'), findsOneWidget);
   });
 
   testWidgets('opening and closing a page leaves it unedited', (tester) async {
-    late ProviderContainer container;
-    await tester.pumpWidget(
-      ProviderScope(
-        child: Consumer(
-          builder: (context, ref, _) {
-            container = ProviderScope.containerOf(context);
-            return const QuireApp();
-          },
-        ),
-      ),
-    );
+    final container = await pumpApp(tester, MemoryNoteStore(sampleItems()));
     final before = container
         .read(libraryProvider)
         .pages
@@ -130,17 +170,7 @@ void main() {
   testWidgets('pasted formatting outside the allowed set is removed', (
     tester,
   ) async {
-    late ProviderContainer container;
-    await tester.pumpWidget(
-      ProviderScope(
-        child: Consumer(
-          builder: (context, ref, _) {
-            container = ProviderScope.containerOf(context);
-            return const QuireApp();
-          },
-        ),
-      ),
-    );
+    final container = await pumpApp(tester, MemoryNoteStore(sampleItems()));
     final lib = container.read(libraryProvider.notifier);
     final id = lib.createPage();
     lib.savePage(

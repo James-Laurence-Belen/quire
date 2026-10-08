@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- No INTERNET permission in release builds: Quire never goes online. -->
+    <!-- Pages sync (encrypted) to Firebase. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- allowBackup: Android Auto Backup is on (blueprint decision U2). -->
     <application
         android:label="Quire"
