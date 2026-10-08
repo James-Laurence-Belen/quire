@@ -22,8 +22,15 @@ class NotebookScreen extends ConsumerStatefulWidget {
 }
 
 class _NotebookScreenState extends ConsumerState<NotebookScreen> {
-  late final Library _library = ref.read(libraryProvider.notifier);
+  late final Library _library;
   var _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read now: ref can't be used in dispose, where the seal closes.
+    _library = ref.read(libraryProvider.notifier);
+  }
 
   @override
   void dispose() {
@@ -246,21 +253,14 @@ class _ContentsRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Flexible(
-                  child: Text(
-                    page.displayTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: CustomPaint(
-                      size: const Size(16, 6),
-                      painter: _Leader(p.thread),
-                    ),
+                  child: _TitleAndLeader(
+                    title: page.displayTitle,
+                    style: theme.textTheme.titleMedium!,
+                    dots: p.thread,
                   ),
                 ),
+                const SizedBox(width: 6),
                 Text(
                   date,
                   style: theme.textTheme.labelSmall!.copyWith(color: p.inkSoft),
@@ -274,20 +274,69 @@ class _ContentsRow extends StatelessWidget {
   }
 }
 
-/// Dot leaders, as in a printed table of contents.
+/// The title, then dot leaders from the end of its last line to the
+/// date, as in a printed table of contents.
+class _TitleAndLeader extends StatelessWidget {
+  const _TitleAndLeader({
+    required this.title,
+    required this.style,
+    required this.dots,
+  });
+
+  final String title;
+  final TextStyle style;
+  final Color dots;
+
+  static const _minLeader = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final text = TextPainter(
+          text: TextSpan(text: title, style: style),
+          textScaler: scaler,
+          textDirection: direction,
+        )..layout(maxWidth: box.maxWidth - _minLeader);
+        final last = text.computeLineMetrics().last;
+        text.dispose();
+        return CustomPaint(
+          foregroundPainter: _Leader(
+            color: dots,
+            from: last.width + 6,
+            baseline: last.baseline,
+          ),
+          child: SizedBox(
+            width: box.maxWidth,
+            child: Padding(
+              padding: const EdgeInsets.only(right: _minLeader),
+              child: Text(title, style: style),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _Leader extends CustomPainter {
-  _Leader(this.color);
+  _Leader({required this.color, required this.from, required this.baseline});
 
   final Color color;
+  final double from;
+  final double baseline;
 
   @override
   void paint(Canvas canvas, Size size) {
     final dot = Paint()..color = color;
-    for (var x = 2.0; x < size.width - 1; x += 6) {
-      canvas.drawCircle(Offset(x, size.height - 2), 0.9, dot);
+    for (var x = from; x < size.width - 1; x += 6) {
+      canvas.drawCircle(Offset(x, baseline - 1), 0.9, dot);
     }
   }
 
   @override
-  bool shouldRepaint(_Leader old) => old.color != color;
+  bool shouldRepaint(_Leader old) =>
+      old.color != color || old.from != from || old.baseline != baseline;
 }

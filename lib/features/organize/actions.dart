@@ -67,15 +67,18 @@ class Organize {
     NotePage page,
   ) async {
     if (!_idle(context)) return;
+    // Captured now: the tapped item may rebuild while the password
+    // sheet is up.
+    final navigator = Navigator.of(context);
     if (page.sealed && !ref.read(libraryProvider).isOpen(page.id)) {
       final ok = await showUnsealSheet(
         context,
         id: page.id,
         title: page.displayTitle,
       );
-      if (!ok || !context.mounted) return;
+      if (!ok) return;
     }
-    await Navigator.of(context).push(
+    await navigator.push(
       MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: page.id)),
     );
   }
@@ -86,11 +89,14 @@ class Organize {
     Notebook book,
   ) async {
     if (!_idle(context)) return;
+    // Captured now: the tapped item may rebuild while the password
+    // sheet is up.
+    final navigator = Navigator.of(context);
     if (book.sealed && !ref.read(libraryProvider).isOpen(book.id)) {
       final ok = await showUnsealSheet(context, id: book.id, title: book.title);
-      if (!ok || !context.mounted) return;
+      if (!ok) return;
     }
-    await Navigator.of(context).push(
+    await navigator.push(
       MaterialPageRoute<void>(
         builder: (_) => NotebookScreen(notebookId: book.id),
       ),
@@ -203,7 +209,6 @@ class Organize {
         });
       case 'move':
         await movePages(context, ref, [page]);
-        if (inside && context.mounted) _leaveIfGone(context, ref, page.id);
       case 'seal':
         await showSealSheet(
           context,
@@ -229,7 +234,7 @@ class Organize {
       case 'select':
         onSelect?.call();
       case 'delete':
-        await deletePages(context, ref, [page], leave: inside);
+        await deletePages(context, ref, [page]);
     }
   }
 
@@ -319,9 +324,9 @@ class Organize {
         await showSealSheet(
           context,
           title: book.title,
+          // Sealing closes it; the open notebook returns to the Shelf.
           onSeal: (pw) => _lib(ref).seal(book.id, pw),
         );
-        if (inside && context.mounted) Navigator.of(context).pop();
       case 'password':
         await showSealSheet(
           context,
@@ -341,7 +346,7 @@ class Organize {
           await _lib(ref).removeSeal(book.id);
         }
       case 'delete':
-        await deleteNotebook(context, ref, book, leave: inside);
+        await deleteNotebook(context, ref, book);
     }
   }
 
@@ -416,15 +421,13 @@ class Organize {
   static Future<void> deletePages(
     BuildContext context,
     WidgetRef ref,
-    List<NotePage> pages, {
-    bool leave = false,
-  }) async {
+    List<NotePage> pages,
+  ) async {
     final ids = {
       for (final p in pages)
         if (p.sealed) p.id: p.displayTitle,
     };
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
     await _withAccess(
       context,
       ref,
@@ -433,7 +436,6 @@ class Organize {
         for (final p in pages) {
           _lib(ref).deletePage(p.id);
         }
-        if (leave) navigator.pop();
       },
       // Undo needs no password, so sealed pages stay open until the slip
       // goes.
@@ -444,11 +446,9 @@ class Organize {
   static Future<void> deleteNotebook(
     BuildContext context,
     WidgetRef ref,
-    Notebook book, {
-    bool leave = false,
-  }) async {
+    Notebook book,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
     await _withAccess(
       context,
       ref,
@@ -464,7 +464,6 @@ class Organize {
         _lib(
           ref,
         ).deleteNotebook(book.id, withPages: how == NotebookDeletion.withPages);
-        if (leave) navigator.pop();
         await _undoSlip(
           messenger,
           () => _lib(ref).putBack(notebook: now, pages: pages),
@@ -487,12 +486,6 @@ class Organize {
       ),
     );
     await slip.closed;
-  }
-
-  /// After a page moved away from the screen showing it.
-  static void _leaveIfGone(BuildContext context, WidgetRef ref, String id) {
-    final page = ref.read(libraryProvider).page(id);
-    if (page == null || page.locked) Navigator.of(context).pop();
   }
 }
 
