@@ -45,6 +45,11 @@ class Spine extends StatelessWidget {
   /// Room above the spine for a tag tab to rise.
   static const tabRise = 46.0;
 
+  /// The book seen slightly from above and to the left: how much of its
+  /// top shows, and how far its side recedes.
+  static const topDepth = 9.0;
+  static const sideDepth = 5.0;
+
   static double widthFor(int pages, {bool sealed = false}) => sealed
       ? sealedWidth
       : minWidth + (maxWidth - minWidth) * (pages.clamp(0, fullAt) / fullAt);
@@ -105,14 +110,45 @@ class Spine extends StatelessWidget {
             room: lean ? leanRoom(context, title) : 0,
             child: SizedBox(
               width: width,
-              height: (reserveTabRoom ? tabRise : 0) + height,
+              height: (reserveTabRoom ? tabRise : 0) + height + topDepth,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
+                  // The cover's side, receding into the gap beside it.
+                  Positioned(
+                    left: width,
+                    bottom: 0,
+                    width: sideDepth,
+                    height: height + topDepth,
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _SideFace(cloth: cloth.of(p), glow: p.glow),
+                      ),
+                    ),
+                  ),
+                  // The top: front board, page block, back board.
+                  Positioned(
+                    left: 0,
+                    bottom: height,
+                    width: width + sideDepth,
+                    height: topDepth,
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _TopFace(
+                          cloth: cloth.of(p),
+                          pages: p.paperRaised,
+                          rule: p.rule,
+                          glow: p.glow,
+                          spine: width,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // The tag rises out of the page block.
                   if (tag != null)
                     Positioned(
-                      left: 6,
-                      bottom: height - 2,
+                      left: 6 + sideDepth * 0.5,
+                      bottom: height + topDepth * 0.3,
                       child: TagTab(tag!, vertical: true),
                     ),
                   Positioned(
@@ -135,7 +171,7 @@ class Spine extends StatelessWidget {
                           height * _bandAt + 10,
                           0,
                           sealed
-                              ? height * 0.18 + sealSize + 8
+                              ? height * 0.07 + sealSize + 6
                               : height * _bandAt + 10,
                         ),
                         child: RotatedBox(
@@ -153,7 +189,7 @@ class Spine extends StatelessWidget {
                   if (sealed)
                     Positioned(
                       left: (width - sealSize) / 2,
-                      bottom: height * 0.18,
+                      bottom: height * 0.07,
                       child: IgnorePointer(
                         child: WaxSeal(size: sealSize, semanticLabel: null),
                       ),
@@ -177,9 +213,10 @@ class Spine extends StatelessWidget {
   static const _bandAt = 0.13;
 }
 
-/// The gold title and Roman count down a spine. The title shrinks to fit,
-/// but never below a readable 12; past that it takes two lines and ends in
-/// an ellipsis (holding the spine shows the full name).
+/// The gold title and Roman count down a spine. On one line it scales
+/// down exactly to fit (never cut), but not below a readable 12. Past that
+/// it takes two lines at 12, breaking only between words; a single word too
+/// long even for that shrinks just enough to fit whole.
 class _SpineLabel extends StatelessWidget {
   const _SpineLabel({
     required this.title,
@@ -216,34 +253,57 @@ class _SpineLabel extends StatelessWidget {
       maxLines: 1,
     )..layout()).width;
 
+    final countText = count == null ? null : Text(count!, style: countStyle);
+
     return LayoutBuilder(
       builder: (context, box) {
         final countRoom = count == null
             ? 0.0
             : widthOf(count!, countStyle) + 10;
+        final natural = widthOf(title, titleStyle(_full)) + countRoom;
+        // One line, scaled exactly by FittedBox: never cut, never broken.
+        if (natural * _floor / _full <= box.maxWidth) {
+          return Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: titleStyle(_full),
+                  ),
+                  if (countText != null) ...[
+                    const SizedBox(width: 10),
+                    countText,
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+        // Two lines at 12, broken between words only.
         final room = box.maxWidth - countRoom;
-        final natural = widthOf(title, titleStyle(_full));
-        final size = natural <= room
-            ? _full
-            : (_full * room / natural).clamp(_floor, _full);
-        final oneLine = widthOf(title, titleStyle(size)) <= room + 0.5;
+        final longest = title
+            .split(' ')
+            .map((w) => widthOf(w, titleStyle(_floor)))
+            .fold(0.0, (a, b) => a > b ? a : b);
+        final size = longest > room ? _floor * room / longest * 0.97 : _floor;
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Flexible(
               child: Text(
                 title,
-                maxLines: oneLine ? 1 : 2,
-                softWrap: !oneLine,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: titleStyle(size, height: oneLine ? 1 : 1.1),
+                style: titleStyle(size, height: 1.1),
               ),
             ),
-            if (count != null) ...[
-              const SizedBox(width: 10),
-              Text(count!, style: countStyle),
-            ],
+            if (countText != null) ...[const SizedBox(width: 10), countText],
           ],
         );
       },
@@ -300,14 +360,12 @@ class _Cloth extends StatelessWidget {
     // The book stands proud of the case's back and casts onto it.
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
         boxShadow: [
           BoxShadow(color: shadow, offset: const Offset(3, 1), blurRadius: 6),
         ],
       ),
       child: Material(
         color: cloth,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -395,16 +453,31 @@ class _SpinePainter extends CustomPainter {
       size.height * Spine._bandAt,
       size.height * (1 - Spine._bandAt),
     ]) {
+      // The ridge: lit on top, shaded below, with its own shadow beneath.
       canvas.drawRect(
         Rect.fromLTWH(0, y - 2.5, size.width, 5),
-        Paint()..color = Colors.black.withValues(alpha: 0.22),
-      );
-      canvas.drawLine(
-        Offset(0, y - 2.5),
-        Offset(size.width, y - 2.5),
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.16)
-          ..strokeWidth = 1,
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white.withValues(alpha: 0.22),
+              Colors.black.withValues(alpha: 0.10),
+              Colors.black.withValues(alpha: 0.32),
+            ],
+          ).createShader(Rect.fromLTWH(0, y - 2.5, size.width, 5)),
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(0, y + 2.5, size.width, 3),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.black.withValues(alpha: 0.18),
+              Colors.black.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromLTWH(0, y + 2.5, size.width, 3)),
       );
       final rule = Paint()
         ..color = foil
@@ -417,6 +490,26 @@ class _SpinePainter extends CustomPainter {
         );
       }
     }
+
+    // The foot sits in the board's shadow.
+    final foot = Rect.fromLTWH(
+      0,
+      size.height * 0.86,
+      size.width,
+      size.height * 0.14,
+    );
+    canvas.drawRect(
+      foot,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.black.withValues(alpha: 0),
+            Colors.black.withValues(alpha: 0.28),
+          ],
+        ).createShader(foot),
+    );
 
     // Foil fillets at head and tail.
     final fillet = Paint()
@@ -449,4 +542,106 @@ class _SpinePainter extends CustomPainter {
       old.seed != seed ||
       old.glow != glow ||
       old.thread != thread;
+}
+
+/// The side of the front cover, receding up and to the right.
+class _SideFace extends CustomPainter {
+  _SideFace({required this.cloth, required this.glow});
+
+  final Color cloth;
+  final Color glow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final d = Spine.topDepth;
+    final face = Path()
+      ..moveTo(0, d)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height - d)
+      ..lineTo(0, size.height)
+      ..close();
+    final rect = Offset.zero & size;
+    canvas.drawPath(
+      face,
+      Paint()..color = Color.lerp(cloth, Colors.black, 0.45)!,
+    );
+    canvas.drawPath(
+      face,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.alphaBlend(glow, Colors.white.withValues(alpha: 0.10)),
+            Colors.black.withValues(alpha: 0.25),
+          ],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SideFace old) => old.cloth != cloth || old.glow != glow;
+}
+
+/// The book's top in perspective: the front board's edge, the cream page
+/// block with its leaves, and the back board.
+class _TopFace extends CustomPainter {
+  _TopFace({
+    required this.cloth,
+    required this.pages,
+    required this.rule,
+    required this.glow,
+    required this.spine,
+  });
+
+  final Color cloth;
+  final Color pages;
+  final Color rule;
+  final Color glow;
+  final double spine;
+
+  /// The strip of the top face between depths [a] and [b] (0 = front).
+  Path _strip(Size size, double a, double b) {
+    final s = size.width - spine;
+    final h = size.height;
+    return Path()
+      ..moveTo(a * s, h * (1 - a))
+      ..lineTo(spine + a * s, h * (1 - a))
+      ..lineTo(spine + b * s, h * (1 - b))
+      ..lineTo(b * s, h * (1 - b))
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final lit = Color.alphaBlend(glow, Colors.white.withValues(alpha: 0.0));
+    canvas.drawPath(
+      _strip(size, 0, 0.22),
+      Paint()
+        ..color = Color.alphaBlend(lit, Color.lerp(cloth, Colors.white, 0.16)!),
+    );
+    canvas.drawPath(
+      _strip(size, 0.22, 0.84),
+      Paint()..color = Color.alphaBlend(lit, pages),
+    );
+    final leaf = Paint()
+      ..color = rule
+      ..strokeWidth = 0.6;
+    final s = size.width - spine;
+    for (final t in [0.36, 0.5, 0.64, 0.76]) {
+      final y = size.height * (1 - t);
+      canvas.drawLine(Offset(t * s, y), Offset(spine + t * s, y), leaf);
+    }
+    canvas.drawPath(
+      _strip(size, 0.84, 1),
+      Paint()..color = Color.lerp(cloth, Colors.black, 0.2)!,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TopFace old) =>
+      old.cloth != cloth ||
+      old.pages != pages ||
+      old.glow != glow ||
+      old.spine != spine;
 }

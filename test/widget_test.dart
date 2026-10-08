@@ -17,6 +17,7 @@ void main() {
 
     expect(find.text('Quire'), findsOneWidget);
     expect(find.text('Notebooks'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Loose pages'), 300);
     expect(find.text('Loose pages'), findsOneWidget);
     expect(find.bySemanticsLabel('New page or notebook'), findsOneWidget);
   });

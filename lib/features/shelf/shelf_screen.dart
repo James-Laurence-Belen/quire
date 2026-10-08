@@ -349,16 +349,50 @@ class _Shelf extends StatelessWidget {
   }
 
   Widget _build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    final boardInset = inCase ? 0.0 : ShelfScreen._gutter - 6;
     return Padding(
       padding: EdgeInsets.only(bottom: inCase ? (last ? 0 : 14) : 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
+        // Tag tabs rise above the row; never clip them.
+        clipBehavior: Clip.none,
         children: [
+          // The board sits behind the books' feet: they stand on its top
+          // surface, a little back from the front edge.
+          Positioned(
+            left: boardInset,
+            right: boardInset,
+            bottom: 0,
+            child: const ShelfBoard(),
+          ),
+          // Inside the case, the shelf above casts a shadow on the back.
+          if (inCase)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 34,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [p.shadow, p.shadow.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: inCase
+            padding: EdgeInsets.only(
+              left: inCase
                   ? _Bookcase.inset - _Bookcase.side
                   : ShelfScreen._gutter + 4,
+              right: inCase
+                  ? _Bookcase.inset - _Bookcase.side
+                  : ShelfScreen._gutter + 4,
+              bottom: ShelfBoard.front + ShelfBoard.depth * 0.4,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -369,12 +403,6 @@ class _Shelf extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: inCase ? 0 : ShelfScreen._gutter - 6,
-            ),
-            child: const ShelfBoard(),
           ),
         ],
       ),

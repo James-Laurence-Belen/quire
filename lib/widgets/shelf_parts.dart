@@ -7,28 +7,56 @@ import '../theme/quire_palette.dart';
 import '../theme/quire_theme.dart';
 import 'book_objects.dart';
 
-/// A shelf board: a plank with a darker front edge and a shadow cast onto
-/// the wall below. Things stand on it.
+/// A shelf board in depth: its top surface running back into the case,
+/// then its front edge and the shadow it casts below. Things stand on the
+/// top surface.
 class ShelfBoard extends StatelessWidget {
   const ShelfBoard({super.key});
+
+  /// The top surface, seen from slightly above.
+  static const depth = 9.0;
+
+  /// The front edge.
+  static const front = 9.0;
 
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     return ExcludeSemantics(
-      child: Container(
-        height: 9,
-        decoration: BoxDecoration(
-          color: p.shelf,
-          border: Border(bottom: BorderSide(color: p.shelfEdge, width: 3)),
-          boxShadow: [
-            BoxShadow(
-              color: p.shadow,
-              offset: const Offset(0, 4),
-              blurRadius: 6,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Top surface: darker at the back, catching the light at the
+          // front lip.
+          Container(
+            height: depth,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.lerp(p.shelf, p.shelfEdge, 0.55)!,
+                  Color.lerp(p.shelf, Colors.white, 0.12)!,
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+          Container(
+            height: front,
+            decoration: BoxDecoration(
+              color: p.shelf,
+              border: Border(bottom: BorderSide(color: p.shelfEdge, width: 3)),
+              boxShadow: [
+                BoxShadow(
+                  color: p.shadow,
+                  offset: const Offset(0, 5),
+                  blurRadius: 7,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
