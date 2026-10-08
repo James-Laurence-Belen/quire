@@ -85,116 +85,87 @@ class Spine extends StatelessWidget {
         : '$pages ${pages == 1 ? 'page' : 'pages'}';
     final sealSize = width + 10;
 
-    return Semantics(
-      button: true,
-      excludeSemantics: true,
-      label: [
-        title,
-        'notebook',
-        if (sealed) 'sealed' else count,
-        if (pinned) 'pinned',
-        if (tag != null) 'tagged ${tag!.name}',
-      ].join(', '),
-      // Hold a spine to read its full name (docs/design/06 §2).
-      child: Tooltip(
-        message: title,
-        triggerMode: TooltipTriggerMode.longPress,
-        child: _Lean(
-          lean: lean,
-          room: lean ? leanRoom(context, title) : 0,
-          child: SizedBox(
-            width: width,
-            height: (reserveTabRoom ? tabRise : 0) + height,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                if (tag != null)
+    return RepaintBoundary(
+      child: Semantics(
+        button: true,
+        excludeSemantics: true,
+        label: [
+          title,
+          'notebook',
+          if (sealed) 'sealed' else count,
+          if (pinned) 'pinned',
+          if (tag != null) 'tagged ${tag!.name}',
+        ].join(', '),
+        // Hold a spine to read its full name (docs/design/06 §2).
+        child: Tooltip(
+          message: title,
+          triggerMode: TooltipTriggerMode.longPress,
+          child: _Lean(
+            lean: lean,
+            room: lean ? leanRoom(context, title) : 0,
+            child: SizedBox(
+              width: width,
+              height: (reserveTabRoom ? tabRise : 0) + height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (tag != null)
+                    Positioned(
+                      left: 6,
+                      bottom: height - 2,
+                      child: TagTab(tag!, vertical: true),
+                    ),
                   Positioned(
-                    left: 6,
-                    bottom: height - 2,
-                    child: TagTab(tag!, vertical: true),
-                  ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: height,
-                  child: _Cloth(
-                    cloth: cloth.of(p),
-                    foil: foil,
-                    thread: p.thread,
-                    glow: p.glow,
-                    shadow: p.shadow,
-                    seed: title.hashCode,
-                    onTap: onTap,
-                    child: Padding(
-                      // Title panel between the raised bands.
-                      padding: EdgeInsets.fromLTRB(
-                        0,
-                        height * _bandAt + 10,
-                        0,
-                        sealed
-                            ? height * 0.18 + sealSize + 8
-                            : height * _bandAt + 10,
-                      ),
-                      child: RotatedBox(
-                        quarterTurns: 1,
-                        child: Center(
-                          // The whole name always shows: it shrinks to the panel rather
-                          // than being cut off.
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-
-                                  softWrap: false,
-                                  style: QuireTheme.caslon(
-                                    17,
-                                    weight: 600,
-                                    tracking: 0.6,
-                                    height: 1,
-                                  ).copyWith(color: foil),
-                                ),
-                                if (!sealed && pages > 0) ...[
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    roman(pages),
-                                    style: QuireTheme.caslon(
-                                      12,
-                                      weight: 600,
-                                      tracking: 0.4,
-                                      height: 1,
-                                    ).copyWith(color: foil),
-                                  ),
-                                ],
-                              ],
-                            ),
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: height,
+                    child: _Cloth(
+                      cloth: cloth.of(p),
+                      foil: foil,
+                      thread: p.thread,
+                      glow: p.glow,
+                      shadow: p.shadow,
+                      seed: title.hashCode,
+                      onTap: onTap,
+                      child: Padding(
+                        // Title panel between the raised bands.
+                        padding: EdgeInsets.fromLTRB(
+                          0,
+                          height * _bandAt + 10,
+                          0,
+                          sealed
+                              ? height * 0.18 + sealSize + 8
+                              : height * _bandAt + 10,
+                        ),
+                        child: RotatedBox(
+                          quarterTurns: 1,
+                          child: _SpineLabel(
+                            title: title,
+                            count: !sealed && pages > 0 ? roman(pages) : null,
+                            foil: foil,
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                // The seal is poured across the spine, overlapping both edges.
-                if (sealed)
-                  Positioned(
-                    left: (width - sealSize) / 2,
-                    bottom: height * 0.18,
-                    child: IgnorePointer(
-                      child: WaxSeal(size: sealSize, semanticLabel: null),
+                  // The seal is poured across the spine, overlapping both edges.
+                  if (sealed)
+                    Positioned(
+                      left: (width - sealSize) / 2,
+                      bottom: height * 0.18,
+                      child: IgnorePointer(
+                        child: WaxSeal(size: sealSize, semanticLabel: null),
+                      ),
                     ),
-                  ),
-                if (pinned)
-                  Positioned(
-                    right: -4,
-                    bottom: height - 18,
-                    child: const Paperclip(height: 28),
-                  ),
-              ],
+                  if (pinned)
+                    Positioned(
+                      right: -4,
+                      bottom: height - 18,
+                      child: const Paperclip(height: 28),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -204,6 +175,80 @@ class Spine extends StatelessWidget {
 
   /// Where the raised bands sit, as a fraction of the height from each end.
   static const _bandAt = 0.13;
+}
+
+/// The gold title and Roman count down a spine. The title shrinks to fit,
+/// but never below a readable 12; past that it takes two lines and ends in
+/// an ellipsis (holding the spine shows the full name).
+class _SpineLabel extends StatelessWidget {
+  const _SpineLabel({
+    required this.title,
+    required this.count,
+    required this.foil,
+  });
+
+  static const _full = 17.0;
+  static const _floor = 12.0;
+
+  final String title;
+  final String? count;
+  final Color foil;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    TextStyle titleStyle(double size, {double height = 1}) => QuireTheme.caslon(
+      size,
+      weight: 600,
+      tracking: 0.6,
+      height: height,
+    ).copyWith(color: foil);
+    final countStyle = QuireTheme.caslon(
+      12,
+      weight: 600,
+      tracking: 0.4,
+      height: 1,
+    ).copyWith(color: foil);
+    double widthOf(String text, TextStyle style) => (TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout()).width;
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final countRoom = count == null
+            ? 0.0
+            : widthOf(count!, countStyle) + 10;
+        final room = box.maxWidth - countRoom;
+        final natural = widthOf(title, titleStyle(_full));
+        final size = natural <= room
+            ? _full
+            : (_full * room / natural).clamp(_floor, _full);
+        final oneLine = widthOf(title, titleStyle(size)) <= room + 0.5;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                maxLines: oneLine ? 1 : 2,
+                softWrap: !oneLine,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: titleStyle(size, height: oneLine ? 1 : 1.1),
+              ),
+            ),
+            if (count != null) ...[
+              const SizedBox(width: 10),
+              Text(count!, style: countStyle),
+            ],
+          ],
+        );
+      },
+    );
+  }
 }
 
 /// Tilts a book so its top rests on its left-hand neighbour, its foot

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,8 @@ class PageScreen extends ConsumerStatefulWidget {
   ConsumerState<PageScreen> createState() => _PageScreenState();
 }
 
-class _PageScreenState extends ConsumerState<PageScreen> {
+class _PageScreenState extends ConsumerState<PageScreen>
+    with WidgetsBindingObserver {
   /// The writing rhythm: 30px at normal text size, growing with the
   /// phone's text size so words always sit on the ruling.
   double _rhythm = 30;
@@ -48,13 +50,15 @@ class _PageScreenState extends ConsumerState<PageScreen> {
       document: Document.fromJson(page.body),
       selection: const TextSelection.collapsed(offset: 0),
     );
-    // Strike any items already checked before listening for edits.
-    _syncStrikes();
+    // Normalize before listening for edits: only Quire's formatting is
+    // kept, and checked items are struck.
+    _normalize();
     _changes = _quill.document.changes.listen((_) {
       if (_syncingStrikes) return;
-      _syncStrikes();
+      _normalize();
       _scheduleSave();
     });
+    WidgetsBinding.instance.addObserver(this);
     _title.addListener(_scheduleSave);
     _editorFocus.addListener(() => setState(() {}));
     if (page.isBlank) {
@@ -66,8 +70,16 @@ class _PageScreenState extends ConsumerState<PageScreen> {
 
   final _titleFocus = FocusNode();
 
+  /// Leaving the app (home, switch, screen off) saves right away rather
+  /// than waiting for the pause in typing.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _save();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     _changes?.cancel();
     _quill.dispose();
@@ -90,6 +102,42 @@ class _PageScreenState extends ConsumerState<PageScreen> {
       title: _title.text.trim(),
       body: _quill.document.toDelta().toJson().cast<Map<String, dynamic>>(),
     );
+  }
+
+  void _normalize() {
+    _syncingStrikes = true;
+    try {
+      _sanitize();
+    } finally {
+      _syncingStrikes = false;
+    }
+    _syncStrikes();
+  }
+
+  static const _inlineKeys = {'bold', 'italic', 'underline', 'strike'};
+
+  /// Pages hold only Quire's formatting (docs/design/15 §3): bold, italic,
+  /// underline, the five inks, and checklists. Anything else (pasted
+  /// headings, links, sizes, other colours or list kinds) is removed.
+  void _sanitize() {
+    var offset = 0;
+    for (final op in _quill.document.toDelta().toList()) {
+      final len = op.length ?? 0;
+      final attrs = op.attributes;
+      if (attrs != null) {
+        for (final e in attrs.entries.toList()) {
+          final allowed = switch (e.key) {
+            'list' => e.value == 'checked' || e.value == 'unchecked',
+            'color' => PenInk.values.any((i) => i.key == e.value),
+            _ => _inlineKeys.contains(e.key),
+          };
+          if (allowed) continue;
+          final clear = Attribute.fromKeyValue(e.key, null);
+          if (clear != null) _quill.formatText(offset, len, clear);
+        }
+      }
+      offset += len;
+    }
   }
 
   /// A checked item is struck through in ink; unchecking lifts the strike.
@@ -347,51 +395,73 @@ class _PageScreenState extends ConsumerState<PageScreen> {
     const flat = VerticalSpacing(0, 0);
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-      child: QuillEditor(
-        controller: _quill,
-        focusNode: _editorFocus,
-        scrollController: _scroll,
-        config: QuillEditorConfig(
-          scrollable: false,
-          padding: EdgeInsets.zero,
-          placeholder: 'Start writing…',
-          textSelectionThemeData: Theme.of(context).textSelectionTheme,
-          customStyleBuilder: (attribute) {
-            if (attribute.key == Attribute.color.key) {
-              return TextStyle(
-                color: PenInk.fromKey(attribute.value as String?).of(p),
+      child: _ChecklistTaps(
+        rhythm: _rhythm,
+        child: QuillEditor(
+          controller: _quill,
+          focusNode: _editorFocus,
+          scrollController: _scroll,
+          config: QuillEditorConfig(
+            scrollable: false,
+            padding: EdgeInsets.zero,
+            placeholder: 'Start writing…',
+            // Checklist boxes: built here so each one can speak its item.
+            // Experimental in flutter_quill; the package is pinned to the
+            // tested version in pubspec.yaml for that reason.
+            // ignore: experimental_member_use
+            customLeadingBlockBuilder: (node, config) {
+              final kind = config.attribute;
+              if (kind != Attribute.checked && kind != Attribute.unchecked) {
+                return null;
+              }
+              return _InkCheckbox(
+                p: p,
+                rhythm: _rhythm,
+                checked: config.value,
+                label: node.toPlainText().trim(),
+                onChanged: config.onCheckboxTap,
               );
-            }
-            return const TextStyle();
-          },
-          customStyles: DefaultStyles(
-            paragraph: DefaultTextBlockStyle(body, none, flat, flat, null),
-            placeHolder: DefaultTextBlockStyle(
-              body.copyWith(color: p.inkSoft),
-              none,
-              flat,
-              flat,
-              null,
-            ),
-            bold: const TextStyle(fontWeight: FontWeight.w700),
-            italic: const TextStyle(fontStyle: FontStyle.italic),
-            underline: TextStyle(
-              decoration: TextDecoration.underline,
-              decorationColor: p.ink,
-            ),
-            strikeThrough: TextStyle(
-              color: p.inkSoft,
-              decoration: TextDecoration.lineThrough,
-              decorationColor: p.ink,
-              decorationThickness: 1.6,
-            ),
-            lists: DefaultListBlockStyle(
-              body,
-              none,
-              flat,
-              flat,
-              null,
-              _InkCheckbox(p, _rhythm),
+            },
+            textSelectionThemeData: Theme.of(context).textSelectionTheme,
+            customStyleBuilder: (attribute) {
+              if (attribute.key == Attribute.color.key) {
+                return TextStyle(
+                  color: PenInk.fromKey(attribute.value as String?).of(p),
+                );
+              }
+              return const TextStyle();
+            },
+            customStyles: DefaultStyles(
+              paragraph: DefaultTextBlockStyle(body, none, flat, flat, null),
+              placeHolder: DefaultTextBlockStyle(
+                body.copyWith(color: p.inkSoft),
+                none,
+                flat,
+                flat,
+                null,
+              ),
+              bold: const TextStyle(fontWeight: FontWeight.w700),
+              italic: const TextStyle(fontStyle: FontStyle.italic),
+              underline: TextStyle(
+                decoration: TextDecoration.underline,
+                decorationColor: p.ink,
+              ),
+              strikeThrough: TextStyle(
+                color: p.inkSoft,
+                decoration: TextDecoration.lineThrough,
+                decorationColor: p.ink,
+                decorationThickness: 1.6,
+              ),
+              lists: DefaultListBlockStyle(
+                body,
+                none,
+                // A blank ruled line before each list item. (Checked and
+                // unchecked runs are separate blocks, so no bottom spacing.)
+                VerticalSpacing(_rhythm, 0),
+                VerticalSpacing(_rhythm, 0),
+                null,
+                null,
+              ),
             ),
           ),
         ),
@@ -522,36 +592,48 @@ class _Ruling extends CustomPainter {
       old.rule != rule || old.margin != margin || old.rhythm != rhythm;
 }
 
-/// A small square box drawn in ink; checked shows an ink tick.
-class _InkCheckbox implements QuillCheckboxBuilder {
-  const _InkCheckbox(this.p, this.rhythm);
+/// A small square box drawn in ink; checked shows an ink tick. Each
+/// checklist line has a blank ruled line above it, and the target reaches
+/// up into it, so the box is a full ~48dp target that never overlaps the
+/// item above.
+class _InkCheckbox extends StatelessWidget {
+  const _InkCheckbox({
+    required this.p,
+    required this.rhythm,
+    required this.checked,
+    required this.label,
+    required this.onChanged,
+  });
 
   final QuirePalette p;
   final double rhythm;
+  final bool checked;
+  final String label;
+  final ValueChanged<bool> onChanged;
 
   @override
-  Widget build({
-    required BuildContext context,
-    required bool isChecked,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Semantics(
-      checked: isChecked,
-      label: 'Checklist item',
-      child: _GenerousHit(
-        // The box stays in its slot; taps a little around it still count,
-        // so the target is about 48dp.
-        slop: 9,
+  Widget build(BuildContext context) {
+    // The wider target must be the outermost render object: the editor
+    // hit-tests this widget directly, and inner wrappers reject taps
+    // outside their own bounds.
+    return _GenerousHit(
+      slop: EdgeInsets.fromLTRB(9, rhythm * 0.6, 9, 0),
+      onTap: () => onChanged(!checked),
+      child: Semantics(
+        checked: checked,
+        label: label.isEmpty ? 'Checklist item' : label,
+        onTap: () => onChanged(!checked),
+        excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => onChanged(!isChecked),
+          onTap: () => onChanged(!checked),
           child: SizedBox(
             width: rhythm,
             height: rhythm,
             child: Center(
               child: CustomPaint(
                 size: Size.square(rhythm * 0.57),
-                painter: _BoxPainter(p.ink, isChecked),
+                painter: _BoxPainter(p.ink, checked),
               ),
             ),
           ),
@@ -633,30 +715,33 @@ class _Lines extends CustomPainter {
   bool shouldRepaint(_Lines old) => old.rhythm != rhythm || old.color != color;
 }
 
-/// Accepts taps up to [slop] beyond its child's edges, without changing
+/// Accepts taps within [slop] beyond its child's edges, without changing
 /// layout.
 class _GenerousHit extends SingleChildRenderObjectWidget {
-  const _GenerousHit({required this.slop, super.child});
+  const _GenerousHit({required this.slop, required this.onTap, super.child});
 
-  final double slop;
+  final EdgeInsets slop;
+  final VoidCallback onTap;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderGenerousHit(slop);
+      _RenderGenerousHit(slop, onTap);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderGenerousHit r) =>
-      r.slop = slop;
+  void updateRenderObject(BuildContext context, _RenderGenerousHit r) => r
+    ..slop = slop
+    ..onTap = onTap;
 }
 
 class _RenderGenerousHit extends RenderProxyBox {
-  _RenderGenerousHit(this.slop);
+  _RenderGenerousHit(this.slop, this.onTap);
 
-  double slop;
+  EdgeInsets slop;
+  VoidCallback onTap;
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    final area = (Offset.zero & size).inflate(slop);
+    final area = slop.inflateRect(Offset.zero & size);
     if (!area.contains(position)) return false;
     final inside = Offset(
       position.dx.clamp(0, size.width),
@@ -714,4 +799,78 @@ class _EditedMargin extends StatelessWidget {
 
   /// Room between the text and the margin rule, inside the 56dp column.
   double _sideRoom(double clear) => 56 - ruleX + clear;
+}
+
+/// Taps in the checkbox column belong to the nearest box: on its line, just
+/// below it, or in the blank ruled line above it. The editor would
+/// otherwise take taps in that blank line (for a list's first item it is
+/// block padding, outside every line), so this layer finds the box and
+/// toggles it, and the editor never sees the tap.
+class _ChecklistTaps extends SingleChildRenderObjectWidget {
+  const _ChecklistTaps({required this.rhythm, super.child});
+
+  final double rhythm;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderChecklistTaps(rhythm);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderChecklistTaps r) =>
+      r.rhythm = rhythm;
+}
+
+class _RenderChecklistTaps extends RenderProxyBox {
+  _RenderChecklistTaps(this.rhythm);
+
+  double rhythm;
+  _RenderGenerousHit? _target;
+  Offset? _down;
+
+  _RenderGenerousHit? _boxNear(Offset position) {
+    // Nearest first: on the line, a little above the box (the tap was just
+    // below it), then the box under a blank ruled line.
+    for (final dy in [0.0, -9.0, rhythm * 0.6]) {
+      final probe = BoxHitTestResult();
+      child!.hitTest(probe, position: position + Offset(0, dy));
+      for (final entry in probe.path) {
+        if (entry.target is _RenderGenerousHit) {
+          return entry.target as _RenderGenerousHit;
+        }
+      }
+    }
+    return null;
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!size.contains(position)) return false;
+    if (position.dx <= rhythm * 1.2) {
+      final box = _boxNear(position);
+      if (box != null) {
+        _target = box;
+        result.add(BoxHitTestEntry(this, position));
+        return true;
+      }
+    }
+    return super.hitTest(result, position: position);
+  }
+
+  @override
+  void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) {
+    if (event is PointerDownEvent) {
+      _down = event.position;
+    } else if (event is PointerUpEvent) {
+      final down = _down;
+      final target = _target;
+      _down = null;
+      if (down != null &&
+          target != null &&
+          (event.position - down).distance < kTouchSlop) {
+        target.onTap();
+      }
+    } else if (event is PointerCancelEvent) {
+      _down = null;
+    }
+  }
 }

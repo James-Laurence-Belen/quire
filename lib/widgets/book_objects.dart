@@ -269,6 +269,12 @@ class _CutLayout extends MultiChildLayoutDelegate {
         ),
       );
       final x = math.max(12 + cuts[i] * slot, right + TagTabs._gap);
+      // A tab that would run past the sheet's edge is set aside whole;
+      // names are never cut, and every tag is still spoken by the sheet.
+      if (x + child.width > size.width) {
+        positionChild(i, const Offset(-100000, 0));
+        continue;
+      }
       positionChild(i, Offset(x, 0));
       right = x + child.width;
     }

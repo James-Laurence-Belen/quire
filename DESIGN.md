@@ -230,7 +230,7 @@ components:
   ink-checkbox:
     textColor: "{colors.ink}"
     rounded: "{rounded.sheet}"
-    size: "17px in a 30px slot (0.57 of the rhythm)"
+    size: "17px in a 30px slot (0.57 of the rhythm); ~48px target via the blank line above"
   ink-strip:
     backgroundColor: "{colors.paper-raised}"
     height: "52px plus the thread and the bottom inset"
@@ -410,7 +410,9 @@ The logo and the mark of every sealed item: an irregular wax blob with a darker 
 One loose page, enlarged to the screen: raised paper with the page-sheet shadow, the faded-rose margin rule at 48px, and the rhythm ruling under the body. The margin column holds the day numeral over its italic month beside the title, then "edited" and the short time on the first two body rules. TalkBack hears one label for the margin ("Written Thursday, 8 October, edited now"). The title is a borderless field in Display; when empty it shows the date title in soft ink. The body is the rich-text editor with "Start writing…" as its soft-ink placeholder. Writing autosaves half a second after the last change and again on leaving, and a page left blank is discarded. The page menu is an ink overflow icon in the transparent app bar, with the stitched thread beneath.
 
 ### Checklist
-A checklist line opens with an ink box: a 1.5px ink stroke with 2px corners, 0.57 of the rhythm square, centered in a rhythm-square slot. Checked shows a 1.9px ink tick, and the item's words are struck through in a 1.6px ink line while the words themselves soften to `ink-soft`. Unchecking lifts the strike. Taps up to 9px around the box count.
+A checklist line opens with an ink box: a 1.5px ink stroke with 2px corners, 0.57 of the rhythm square, centered in a rhythm-square slot. Checked shows a 1.9px ink tick, and the item's words are struck through in a 1.6px ink line while the words themselves soften to `ink-soft`. Unchecking lifts the strike.
+
+Each checklist item has a blank ruled line above it, so items stay on the ruling and lists breathe. Taps in the checkbox column belong to the nearest box: on its line, up to 9px below it, or in the blank line above it. That gives every box a target of about 48px tall without overlapping its neighbours. The box is announced as the item's own words with its checked state (for example "Sourdough loaf, checked").
 
 ### End Mark
 A fleuron (❦) in `thread`, 22px, centered two rules tall just after the writing. It is decorative and hidden from TalkBack.

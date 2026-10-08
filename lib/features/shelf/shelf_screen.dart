@@ -31,7 +31,13 @@ class ShelfScreen extends ConsumerWidget {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// False while another route is opening over the Shelf, so a quick
+  /// double tap never opens a page twice.
+  static bool _idle(BuildContext context) =>
+      ModalRoute.of(context)?.isCurrent ?? true;
+
   static void _open(BuildContext context, NotePage page) {
+    if (!_idle(context)) return;
     if (page.sealed) {
       _say(context, 'Opening sealed pages is coming soon.');
       return;
@@ -42,6 +48,7 @@ class ShelfScreen extends ConsumerWidget {
   }
 
   static void _newPage(BuildContext context, WidgetRef ref) {
+    if (!_idle(context)) return;
     final id = ref.read(libraryProvider.notifier).createPage();
     Navigator.of(
       context,
@@ -50,6 +57,7 @@ class ShelfScreen extends ConsumerWidget {
 
   /// The "New" sheet (docs/design/09 W5).
   static void _showNew(BuildContext context, WidgetRef ref) {
+    if (!_idle(context)) return;
     final p = QuirePalette.of(context);
     final theme = Theme.of(context);
     showModalBottomSheet<void>(
@@ -180,10 +188,22 @@ class ShelfScreen extends ConsumerWidget {
                       builder: (context, box) {
                         final inner = box.maxWidth - 2 * _Bookcase.inset;
                         final rows = _shelfRows(library.notebooks, inner);
+                        if (library.notebooks.isEmpty) {
+                          return const _Shelf(
+                            inCase: true,
+                            last: true,
+                            children: [
+                              Expanded(
+                                child: _EmptyNote('An empty shelf, for now.'),
+                              ),
+                            ],
+                          );
+                        }
                         return Column(
                           children: [
                             for (final (i, row) in rows.indexed)
                               _Shelf(
+                                repaintAlone: true,
                                 inCase: true,
                                 last: i == rows.length - 1,
                                 children: [
@@ -233,7 +253,9 @@ class ShelfScreen extends ConsumerWidget {
                     ],
                     footer: Padding(
                       padding: EdgeInsets.fromLTRB(0, 18, 0, 120 + bottomInset),
-                      child: loose.length > _deskCap
+                      child: onDesk.isEmpty
+                          ? const _EmptyNote('Nothing on the desk.')
+                          : loose.length > _deskCap
                           ? Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton(
@@ -305,7 +327,11 @@ class _Shelf extends StatelessWidget {
     required this.children,
     this.inCase = false,
     this.last = false,
+    this.repaintAlone = false,
   });
+
+  /// Paint this row in its own layer, so scrolling doesn't repaint books.
+  final bool repaintAlone;
 
   final List<Widget> children;
 
@@ -318,6 +344,11 @@ class _Shelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shelf = _build(context);
+    return repaintAlone ? RepaintBoundary(child: shelf) : shelf;
+  }
+
+  Widget _build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: inCase ? (last ? 0 : 14) : 18),
       child: Column(
@@ -394,6 +425,28 @@ class _Bookcase extends StatelessWidget {
           ],
         ),
         child: Padding(padding: const EdgeInsets.only(top: 10), child: child),
+      ),
+    );
+  }
+}
+
+/// A plain, quiet line for an empty shelf or desk.
+class _EmptyNote extends StatelessWidget {
+  const _EmptyNote(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = QuirePalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall!.copyWith(color: p.inkSoft, fontSize: 16),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:quire/data/library.dart';
 import 'package:quire/features/page/page_screen.dart';
 import 'package:quire/app/quire_app.dart';
 import 'package:quire/theme/quire_palette.dart';
+import 'package:quire/theme/quire_theme.dart';
 import 'package:quire/widgets/book_objects.dart';
 import 'package:quire/widgets/spine.dart';
 
@@ -123,5 +124,76 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
     final after = container.read(libraryProvider).page(before.id)!;
     expect(after.edited, before.edited);
+  });
+
+  testWidgets('pasted formatting outside the allowed set is removed', (
+    tester,
+  ) async {
+    late ProviderContainer container;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: Consumer(
+          builder: (context, ref, _) {
+            container = ProviderScope.containerOf(context);
+            return const QuireApp();
+          },
+        ),
+      ),
+    );
+    final lib = container.read(libraryProvider.notifier);
+    final id = lib.createPage();
+    lib.savePage(
+      id,
+      title: 'Pasted',
+      body: [
+        {
+          'insert': 'Hello',
+          'attributes': {'bold': true, 'link': 'https://x.y', 'size': 'huge'},
+        },
+        {
+          'insert': ' world',
+          'attributes': {'color': '#FF0000'},
+        },
+        {
+          'insert': '\n',
+          'attributes': {'header': 1},
+        },
+      ],
+    );
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(
+      nav.push(MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: id))),
+    );
+    await tester.pumpAndSettle();
+    nav.pop();
+    await tester.pumpAndSettle();
+
+    final body = container.read(libraryProvider).page(id)!.body;
+    final keys = {
+      for (final op in body)
+        ...((op['attributes'] as Map<String, dynamic>?)?.keys ?? <String>[]),
+    };
+    expect(keys, {'bold'});
+  });
+
+  testWidgets('a 40-character notebook name renders without overflow', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: QuireTheme.daylight(),
+        home: const Scaffold(
+          body: Center(
+            child: Spine(
+              title: 'Notes from the long summer at the farmhouse',
+              cloth: Cloth.navy,
+              pages: 38,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }
