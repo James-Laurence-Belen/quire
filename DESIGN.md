@@ -374,11 +374,16 @@ A notebook standing on the shelf.
 - **Size:** width 48 to 72px, growing linearly up to 60 pages. A sealed spine is always 56px wide so its size never leaks. Height is 188px × a format stable per title (0.86 pocket, 0.94 octavo, 1.0 quarto, 1.08 tall), scaled with text size up to 1.6×.
 - **Surface:** the cloth fill is overlaid with an uneven weave (threads at random strength, about 2.6 to 3.4px apart), a deep rounded-spine gradient (shade 38%, off-centre highlight 10%, shade 30%), and in Lamplight the lamp's glow falling on the top 45% of the book.
 - **Binding:** two raised bands at 13% from head and tail (a 5px dark ridge with a light top edge, ruled in gold foil 5px either side), foil fillets 9px from each end, and a sewn headband of binding thread along the head, seeded per book.
+- **Depth:** the book is seen slightly from above and to the left, so it shows three faces.
+  - **Top face** (9px deep, in perspective): the front board's edge (cloth lightened 16%), the cream page block (`paper-raised`) with four leaf lines in `rule`, and the back board (cloth darkened 20%). In Lamplight the glow falls on it.
+  - **Side face** (5px, receding up-right into the gap): cloth darkened 45%, lit at the top and shaded toward the foot.
+  - **Spine:** the front face; its top meets the top face square-on, with no rounded corners.
+- **Relief:** the raised bands are embossed (lit above, shaded below, with a 3px shadow beneath), and the foot darkens 28% over its lowest 14% where it meets the board.
 - **Shadow:** each book casts onto the case back (3px right, 1px down, 6px blur, `shadow`).
-- **Text:** the title (17, 600) between the bands, then the Roman page count (12) 10px after it, running down the spine. The whole label shrinks to fit the panel; a name is never cut off. There is no count when the spine is empty or sealed.
+- **Text:** the title (17, 600) between the bands, then the Roman page count (12) 10px after it, running down the spine. On one line the label scales down exactly to fit, never below 12; past that, the title takes two lines at 12, breaking only between words. A name is never cut mid-word. There is no count when the spine is empty or sealed.
 - **Leaning:** the last book on a part-filled board leans on its neighbour (−0.09 rad about its foot), with room added so its top rests on the book beside it.
-- **Sealed:** the seal (width + 10px) is poured across the spine at 18% height and overlaps both edges. The title area ends clear of the seal at every text scale.
-- **Tag:** a vertical tag tab rises 46px above the spine at x=6. The whole row reserves this room only when some spine on it has a tag.
+- **Sealed:** the seal (width + 10px) is poured across the spine at 7% height and overlaps both edges. The title area ends clear of the seal at every text scale.
+- **Tag:** a vertical tag tab rises out of the page block, in front of the top face, so it is never hidden or clipped. The whole row reserves 46px of room only when some spine on it has a tag.
 - **Pinned:** a 28px paperclip on the right shoulder.
 - **States:** an ink ripple on tap and a long-press tooltip with the full title.
 
@@ -395,7 +400,7 @@ Index tabs along the top edge of a sheet. Each tag owns one of 5 cut positions, 
 A grosgrain ribbon hanging from the screen's bottom edge, 20px from the right, in the FAB's place. It is 54px wide and shows 96px above the system inset, running down to the physical bottom edge. It has fine horizontal ribs every 2.2px and a satin sheen. It shows "+" (28px) and "New" in `on-brass`. A tap opens it, and so does an upward fling (velocity above 200). Its spoken label is "New page or notebook".
 
 ### Shelf Board and Desk
-The board is a 9px plank with a 3px darker front edge and the board cast shadow. The desk is its own plane with a 5px lip and an overlapping stack of sheets, newest first.
+The board has depth. Its 9px top surface runs back into the case: darker at the back (`shelf` toward `shelfEdge`), catching the light at the front lip. Below that is a 9px front edge with a 3px darker bottom and the board cast shadow. Books stand on the top surface, about 4px back from the front lip. Inside the bookcase, the shelf above casts a 34px shadow (`shadow` fading out) down the case back. The desk is its own plane with a 5px lip and an overlapping stack of sheets, newest first.
 
 ### Section Heading
 A headline, an optional italic count 8px after it, then a stitched thread filling the rest of the row 14px after that. It is marked as a header for TalkBack.
