@@ -39,6 +39,9 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Impeccable review captures (regenerated each review)
+.impeccable/review/
+
 # Release signing secrets: never commit (see README)
 key.properties
 *.jks

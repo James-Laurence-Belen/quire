@@ -1,36 +1,32 @@
 import 'package:flutter/material.dart';
 
-/// Root widget.
-///
-/// Phase 0 placeholder: shows a blank paper page. The full Daylight/Lamplight
-/// themes (docs/design/07-design-system.md) arrive in Phase 2.
-class QuireApp extends StatelessWidget {
+import '../features/shelf/shelf_screen.dart';
+import '../theme/quire_theme.dart';
+
+/// Root widget. Light mode is local state until Settings exist (Phase 10).
+class QuireApp extends StatefulWidget {
   const QuireApp({super.key});
 
-  static const _paper = Color(0xFFEADFCB);
-  static const _ink = Color(0xFF2B211A);
+  @override
+  State<QuireApp> createState() => _QuireAppState();
+}
+
+class _QuireAppState extends State<QuireApp> {
+  bool _lamplight = false;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Quire',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        scaffoldBackgroundColor: _paper,
-        fontFamily: 'LibreCaslonText',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _ink,
-          surface: _paper,
-          onSurface: _ink,
-        ),
-      ),
-      home: const Scaffold(
-        body: Center(
-          child: Text(
-            'Quire',
-            style: TextStyle(fontSize: 30, color: _ink),
-          ),
-        ),
+      theme: QuireTheme.daylight(),
+      darkTheme: QuireTheme.lamplight(),
+      themeMode: _lamplight ? ThemeMode.dark : ThemeMode.light,
+      themeAnimationDuration: const Duration(milliseconds: 400),
+      themeAnimationCurve: Curves.easeOutCubic,
+      home: ShelfScreen(
+        lamplight: _lamplight,
+        onToggleLamp: () => setState(() => _lamplight = !_lamplight),
       ),
     );
   }

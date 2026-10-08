@@ -39,11 +39,16 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Bundled, never fetched at runtime (offline + privacy). License: assets/fonts/OFL.txt
-  # Variable fonts: weights are selected with FontVariation('wght', …) in the theme.
+  # Bundled, never fetched at runtime (offline + privacy). Licenses: assets/fonts/*-OFL.txt
+  # Literata is variable: weights are selected with FontVariation('wght', …) in the theme.
   fonts:
-    - family: LibreCaslonText
+    - family: Literata
       fonts:
-        - asset: assets/fonts/LibreCaslonText-Variable.ttf
-        - asset: assets/fonts/LibreCaslonText-Italic-Variable.ttf
+        - asset: assets/fonts/Literata-Variable.ttf
+        - asset: assets/fonts/Literata-Italic-Variable.ttf
           style: italic
+    - family: CourierPrime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+        - asset: assets/fonts/CourierPrime-Bold.ttf
+          weight: 700

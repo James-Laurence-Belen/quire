@@ -1,0 +1,61 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+android
+
+## Users
+The creator and their friends. Each person uses their own copy privately; nothing is shared between people. Situations: quick capture during the day (a thought, a list, a reminder to self), longer quieter writing in the evening, and finding something later by notebook, tag or search.
+
+## Product Purpose
+Quire is a notes app with every essential notes feature, wrapped in the cozy, intimate feel of a personal diary. Success: it feels like *your* private notebook, calm and unhurried, while staying as fast and dependable as an ordinary notes app.
+
+## Positioning
+The diary is in the look and feel, not the behavior: there are no forced daily entries and no date-first structure. Every standard feature has a physical book-object form (a wax seal for a lock, page tabs for tags, a paperclip for pin), and loose pages are gathered into notebooks the way a *quire* of sheets is sewn into a book.
+
+## Operating Context
+- Phone only, portrait only, Android-tested (Flutter; iOS possible but untested).
+- Fully offline: no accounts, no sync, no export, no internet permission. Android Auto Backup is on.
+- Distributed to friends as a sideloaded APK, not through app stores.
+- Daylight and Lamplight modes: automatic (Lamplight 6 PM–6 AM) or manual, with a temporary toggle on the Shelf.
+
+## Capabilities and Constraints
+- **Pages:** required title (falls back to date and time), rich text limited to bold, italic, underline and 5 curated ink colors, and checklists.
+- **Organizing:** a Shelf home with Notebooks and Loose pages. Dragging one page onto another, or Select → Make notebook, creates a notebook. Empty notebooks are allowed and persist when emptied. Tags (on pages and notebooks) and folders together. Pinning.
+- **Seals:** per-item passwords on loose pages and whole notebooks (not on pages inside notebooks). There is no recovery. Anything that changes, moves or reveals a sealed item needs its password. Sealed items reseal when left, when the screen turns off or when switching apps. Search sees only their titles and tags. Encryption is real.
+- **Basket:** 30-day automatic removal. Restoring a sealed item needs its password; deleting forever does not.
+- **Index:** searches titles and contents, plus tags.
+- **Personalization:** one theme for everyone. Users can change notebook colors (curated palette of 8) and ink colors (curated set of 5). **No font choice.**
+- **Out of scope:** images, sync, export, reminders, sharing, notifications, landscape, gamification.
+- **Vocabulary (user-facing):** Shelf, Page, loose page, Notebook, Seal / Unseal, Pin, Tag, Basket, Index, Daylight / Lamplight.
+- **Full specifications:** `docs/design/15-developer-handoff.md` (behavior rules) and `docs/technical/01-technical-blueprint.md`.
+
+## Brand Commitments
+- **Name:** Quire.
+- **Logo:** a wax seal with a serif "Q" pressed into it.
+- **Feel:** a minimal notebook, cozy and intimate, with a physical book feel that never feels forced on a phone.
+- **Book objects:** features appear as book objects (wax seal, page tabs, paperclip, ink strike on checked items, notebooks as books) and stay consistent everywhere.
+- **Voice:** plain, short and warm. Archive or pseudo-literary wording was rejected as too cheesy.
+- **The previous visual direction** ("Archive": oatmeal paper, brass, lined paper, a literal bookshelf) is being **replaced** in a redesign. Treat it as evidence, not authority.
+
+## Evidence on Hand
+No real user content, testimonials or metrics exist. Sample content in designs is illustrative only.
+
+## Product Principles
+1. **Phone first, book second.** A book idea never makes the app slower or harder to use.
+2. **Quiet over clever.** Motion and effects are soft, short and never in the way.
+3. **Every feature is an object,** with one consistent physical form.
+4. **Private by default.** Sealed content never leaks into previews, search or the app switcher.
+5. **Few choices, all good ones.** A curated theme and palettes; users can't make it ugly.
+
+## Accessibility & Inclusion
+- Text meets 4.5:1 contrast in both light modes.
+- 44 px minimum touch targets.
+- Full TalkBack labels.
+- Follows the phone's text size setting.
+- Honors "Remove animations."
+- Never relies on color alone (tags show names, seals have a shape).
+- Every drag action has a menu alternative.
+- Vibration can be turned off.
