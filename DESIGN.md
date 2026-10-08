@@ -67,6 +67,14 @@ colors:
   tab-lavender-night: "#54476E"
   tab-clay-night: "#6A4530"
   tab-text-night: "#F1E4CC"
+  pen-blue-black: "#24324F"
+  pen-sepia: "#6B4A2B"
+  pen-bottle-green: "#2E5A3F"
+  pen-faded-violet: "#5B4A78"
+  pen-blue-black-night: "#A9BCE0"
+  pen-sepia-night: "#D7AF86"
+  pen-bottle-green-night: "#94C9A5"
+  pen-faded-violet-night: "#C2AEE3"
 typography:
   display:
     fontFamily: "Libre Caslon Text, Georgia, serif"
@@ -135,6 +143,21 @@ typography:
     fontSize: "19px"
     fontWeight: 700
     lineHeight: 1.1
+  margin-day:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "28px"
+    fontWeight: 600
+    lineHeight: 1
+  margin-note:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 2.5
+  tool-letter:
+    fontFamily: "Libre Caslon Text, Georgia, serif"
+    fontSize: "22px"
+    fontWeight: 500
+    lineHeight: 1
 rounded:
   sheet: "2px"
   cover: "3px"
@@ -147,6 +170,8 @@ spacing:
   gutter: "20px"
   section: "26px"
   rule-line: "30px"
+  page-margin-rule: "48px"
+  page-margin-column: "56px"
 components:
   spine:
     backgroundColor: "{colors.cloth-bottle-green}"
@@ -193,6 +218,35 @@ components:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
     typography: "{typography.body-small}"
+  page-sheet:
+    backgroundColor: "{colors.paper-raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.sheet}"
+    padding: "24px 20px 0 0"
+  page-title:
+    textColor: "{colors.ink}"
+    typography: "{typography.display}"
+  ink-checkbox:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sheet}"
+    size: "17px in a 30px slot (0.57 of the rhythm)"
+  ink-strip:
+    backgroundColor: "{colors.paper-raised}"
+    height: "52px plus the thread and the bottom inset"
+  ink-strip-tool:
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.tool-letter}"
+    size: "48px"
+  ink-strip-tool-active:
+    textColor: "{colors.ink}"
+  ink-drop:
+    size: "22px in the strip, 24px in the picker, 48px target"
+  new-sheet:
+    backgroundColor: "{colors.paper-raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title-sheet}"
+    rounded: "{rounded.cover}"
 ---
 
 # Design System: Quire
@@ -214,6 +268,7 @@ The world is the owner's pinned original design (Direction C "Archive" with line
 - Seal red only on wax seals. Brass only on hardware.
 - One family: Libre Caslon Text.
 - Lamplight is a lit room, not inverted colors.
+- A page is one enlarged ruled sheet: unruled head, ruled body, writing exactly on the lines at any text size.
 
 ## Colors
 
@@ -229,6 +284,7 @@ The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry t
 
 ### Tertiary
 - **Tag Tabs** (`tab-*`, six fills each with a `-night` value): ochre, sage, rose, slate blue, lavender and clay. By day they are muted fills with ink text. By night they are deep fills with `tab-text-night`. A tab always shows its name, so color is never the only signal.
+- **Pen Inks** (five, each with a `-night` value): what the writer chooses for words on a page. Iron black is the default and is simply `ink` (no stored color); then blue-black, sepia, bottle green and faded violet (`pen-*`). The night values are lifted so each ink stays readable on the walnut sheet. Inks color words only, never chrome.
 
 ### Neutral
 - **Oatmeal Paper** (`paper`) / **Walnut Room** (`lamplight-paper`): the room's ground, shared by the body and the transparent app bar.
@@ -243,6 +299,8 @@ The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry t
 **The Wax Only Rule.** Seal red appears on wax seals and nowhere else. That includes error states, which render in ink. Burgundy cloth and the rose and clay tabs are cloth and paper, not seal red, and they stay muted or dark.
 
 **The Hardware Brass Rule.** Brass is for things made of metal: the paperclip, the lamp and the ribbon. Spine lettering and frames are gold foil, a separate token. Never use brass for text color or for decoration.
+
+**The No Red Ink Rule.** There are five pen inks and none of them is red. Red belongs to seals.
 
 **The Control Contrast Rule.** Daylight brass is #8E6E2F, not the pinned #A5823F. On paper, #A5823F reaches only 2.71:1, which fails 3:1 for a control. #8E6E2F reaches 3.6:1.
 
@@ -265,11 +323,18 @@ The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry t
 - **Meta** (400 italic, 14px, 1.4; 30px line on sheets): dates and counts, in soft ink.
 - **Spine title / count** (600, 15px / 12px, tracked 0.5 / 0.4, line 1): foil stamped, reading top to bottom.
 - **Tab** (600, 12px, line 1): tag names.
+- **Margin day** (600, 28px, line 1): the day numeral in a page's margin, over its month in Meta italic (three letters).
+- **Margin note** (400 italic, 12px scaled, one rule per line): "edited" and the short edited time, set on the margin's first two rules in soft ink and shrunk to fit the column.
+- **Tool letter** (22px, line 1): the ink strip's B (700), I (italic) and U (underlined).
+
+On a page, Display sets the title at line height 1.2, and Body sets writing at 18px with the line height equal to the rhythm. The phone's text size is applied once, to both size and rhythm, and the editor is told not to scale again.
 
 ### Named Rules
 **The One Family Rule.** Libre Caslon Text, and nothing else. Never let a system face stand in for display text.
 
 **The Real Heading Rule.** Section heads are real headlines (28px, 600) with an italic count, never small, widely tracked capital labels.
+
+**The Words-on-the-Line Rule.** On a page, the rhythm is 30px times the phone's text scale (scaled 18px / 18 × 30). Body line height, rules, checkbox slots and margin notes all use that one number, so words sit on the rules at every text size.
 
 **The Down-the-Spine Rule.** Spine text is rotated a quarter turn clockwise so it reads top to bottom. The title ellipsizes on one line, and a long press shows the full name.
 
@@ -278,6 +343,8 @@ The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry t
 The Shelf is a single scrolling column. It has a 20px gutter. Each section opens with a heading (26px above, 12px below), followed by items standing on a board. Spines fill each board left to right with a 6px gap and wrap to a new board when the next spine won't fit. Their order is fixed (oldest first), and items sit 24px in from the screen edge. Boards run 6px wider than the gutter on each side, and each board group has 18px below it. The desk is a full-bleed plane with 26px top and 16px side padding. Its sheets overlap by 22px, and each sheet's blank foot ("tuck") lies under the next sheet, so tabs peek over the edge and no title is ever covered. The desk shows up to 8 sheets, and after that an "All loose pages (n)" text button. The list ends with 120px plus the system inset of clear space so the ribbon never covers the last item.
 
 The room background is screen-anchored, and the transparent app bar draws its own top slice of it, so there is no seam under the bar. A stitched thread sits 20px in from each side under the app bar. Sheets are ruled every 30px, with the margin line at x=18 and text starting at x=30.
+
+A page is one sheet inset 10px from the screen sides and 14px below the app bar's thread, at least 0.8 of the screen tall, with tag tabs standing on its top edge 42px in. Its left 56px is the margin column, with the faded-rose margin rule at 48px; writing starts at 56px and stops 20px short of the right edge. The head (0.8 of the rhythm of paper, then the day and month in the margin beside the title) is unruled, like a ledger. Below an 18px gap the body is ruled on the rhythm, and the rules run across the margin column to the sheet's edges. After the last line, about 0.75 of a screen of ruled blank paper (rounded to whole rules) holds the end mark two rules tall; tapping it puts the caret after the last word. While writing, the ink strip sits between the sheet and the keyboard.
 
 The layout responds to text size. Spine height scales with the text scale (clamped 1.0 to 1.6), tab height is the scaled 12px plus 8, and the ribbon drops "New" and keeps only "+" when 19px text would render above 22px.
 
@@ -290,6 +357,7 @@ Depth here is physical. Things that stand or lie on something cast a soft, short
 - **Sheet resting** (`0 1px 1.5px shadow`, plus `1px 5px 12px` at 45% of the shadow alpha): loose pages on the desk.
 - **Desk lip** (`0 -2px 6px shadow`): the desk plane meeting the room above.
 - **Ribbon** (`-1px 2px 7px shadow`): the hanging ribbon.
+- **Page sheet** (`0 1px 2px shadow`, plus `0 6px 14px` at 40% of the shadow alpha): the single page lying in the room. Deeper than a desk sheet because it lies alone and larger.
 - **Wax** (black at elevation 1.6): seals stand slightly proud of the surface they're poured on.
 
 ### Named Rules
@@ -297,7 +365,7 @@ Depth here is physical. Things that stand or lie on something cast a soft, short
 
 ## Shapes
 
-Edges are nearly square. Sheets have 2px corners. Spines and tag tabs have 3px top corners only, so they meet the board or sheet square. Wax seals are an irregular poured blob with a pressed ring, never a perfect circle. The ribbon is a straight strip with a 14px swallowtail notch cut into its top. Desk sheets each lie turned 0.4 to 1.4 degrees, left or right, and are shifted 0 to 24px sideways, seeded by their position in the stack.
+Edges are nearly square. Sheets have 2px corners (a page sheet rounds its top corners only; it runs off the bottom of the screen). Bottom sheets that rise from the screen edge are paper with 3px top corners, never a rounded Material pill. Spines and tag tabs have 3px top corners only, so they meet the board or sheet square. Wax seals are an irregular poured blob with a pressed ring, never a perfect circle. The ribbon is a straight strip with a 14px swallowtail notch cut into its top. Desk sheets each lie turned 0.4 to 1.4 degrees, left or right, and are shifted 0 to 24px sideways, seeded by their position in the stack.
 
 ## Components
 
@@ -332,6 +400,24 @@ The only divider: 1.3px rounded dashes, each 7 to 10px long with 4 to 5.5px gaps
 ### Wax Seal
 The logo and the mark of every sealed item: an irregular wax blob with a darker die ring, a light catch on its lower edge, and a 700-weight Q in `seal-ink`.
 
+### Page Sheet (signature)
+One loose page, enlarged to the screen: raised paper with the page-sheet shadow, the faded-rose margin rule at 48px, and the rhythm ruling under the body. The margin column holds the day numeral over its italic month beside the title, then "edited" and the short time on the first two body rules. TalkBack hears one label for the margin ("Written Thursday, 8 October, edited now"). The title is a borderless field in Display; when empty it shows the date title in soft ink. The body is the rich-text editor with "Start writing…" as its soft-ink placeholder. Writing autosaves half a second after the last change and again on leaving, and a page left blank is discarded. The page menu is an ink overflow icon in the transparent app bar, with the stitched thread beneath.
+
+### Checklist
+A checklist line opens with an ink box: a 1.5px ink stroke with 2px corners, 0.57 of the rhythm square, centered in a rhythm-square slot. Checked shows a 1.9px ink tick, and the item's words are struck through in a 1.6px ink line while the words themselves soften to `ink-soft`. Unchecking lifts the strike. Taps up to 9px around the box count.
+
+### End Mark
+A fleuron (❦) in `thread`, 22px, centered two rules tall just after the writing. It is decorative and hidden from TalkBack.
+
+### Ink Strip
+A quiet strip that exists only while the body has focus, sitting on top of the keyboard: raised paper with a stitched thread along its top edge, then five 48px tools spaced evenly across 52px. B, I and U are Caslon letters showing their own effect; then the current ink as a 22px drop; then the checklist icon. At rest a tool is soft ink. When on, it turns full ink with a short stitched underline (20px) beneath it, the world's own mark for "chosen". Each tool speaks its name and toggled state.
+
+### Ink Picker
+Tapping the drop swaps the strip's tools for the five inks as 24px drops, each a 48px target speaking the ink's name. The current ink carries a 2.5px ring. Choosing one inks the selection and returns to the tools.
+
+### New Sheet
+The ribbon's sheet: raised paper rising from the bottom with 3px top corners and a stitched thread where a drag handle would be (20px in, 14px above, 10px below). Its rows are an ink outline icon (a ruled sheet, a book) and a Sheet-title label: "New page", "New notebook".
+
 ### Navigation
 The app bar is transparent over the room, so there is no fill and no elevation. It holds the 30px seal and "Quire", followed by the lamp (brass, or lit brass when Lamplight is on), Index (search), and an overflow menu with Basket and Settings. A stitched thread runs beneath it. Icons are ink, except the lamp.
 
@@ -348,6 +434,10 @@ A floating snackbar with an ink fill and paper text.
 - **Do** give resting objects soft, short, downward shadows, using the shadow token for the current light.
 - **Do** render Lamplight as a lit room: walnut ground, amber glow from the top, darker edges.
 - **Do** keep every spine at least 48px wide and let spines, tabs and the ribbon respond to text size.
+- **Do** set page writing on one rhythm (30px × text scale) and apply the text scale once, so words, rules, checkboxes and margin notes stay on the lines.
+- **Do** keep a page's head unruled and rule its body, with the rules running across the margin column.
+- **Do** show formatting only while writing, in the ink strip above the keyboard, and mark a chosen tool with full ink and a stitched underline.
+- **Do** strike checked items in ink and soften their words.
 
 ### Don't:
 - **Don't** use seal red anywhere except wax seals, including errors.
@@ -356,4 +446,6 @@ A floating snackbar with an ink fill and paper text.
 - **Don't** use small, widely tracked capital labels for section heads.
 - **Don't** add a second typeface or fall back to a system display face.
 - **Don't** draw a perfectly circular seal or perfectly regular stitches.
+- **Don't** offer red ink, or let pen inks color anything but words.
+- **Don't** give bottom sheets rounded Material corners or a drag-handle pill. They are paper with a stitched thread.
 - **Don't** bring back anything from the rejected "Study Cards on a Ring" world (index cards, binder rings, teal box).

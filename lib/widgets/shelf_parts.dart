@@ -63,6 +63,12 @@ class DeskSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     final theme = Theme.of(context);
+    // The ruling follows the phone's text size, and each line of text is
+    // sized to exactly one rule, so words always sit on the lines.
+    final scaler = MediaQuery.textScalerOf(context);
+    final rhythm = scaler.scale(18) / 18 * 30;
+    final titleSize = scaler.scale(18);
+    final dateSize = scaler.scale(14);
     return Semantics(
       button: true,
       excludeSemantics: true,
@@ -104,7 +110,7 @@ class DeskSheet extends StatelessWidget {
                   child: InkWell(
                     onTap: onTap,
                     child: CustomPaint(
-                      painter: _SheetRules(p.rule, p.marginLine),
+                      painter: _SheetRules(p.rule, p.marginLine, rhythm),
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(30, 5, 16, 3 + tuck),
                         child: Row(
@@ -117,14 +123,20 @@ class DeskSheet extends StatelessWidget {
                                     title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
+                                    textScaler: TextScaler.noScaling,
                                     style: theme.textTheme.titleMedium!
-                                        .copyWith(height: 30 / 18),
+                                        .copyWith(
+                                          fontSize: titleSize,
+                                          height: rhythm / titleSize,
+                                        ),
                                   ),
                                   Text(
                                     date,
+                                    textScaler: TextScaler.noScaling,
                                     style: theme.textTheme.labelSmall!.copyWith(
                                       color: p.inkSoft,
-                                      height: 30 / 14,
+                                      fontSize: dateSize,
+                                      height: rhythm / dateSize,
                                     ),
                                   ),
                                 ],
@@ -158,17 +170,18 @@ class DeskSheet extends StatelessWidget {
 
 /// Faint ruling and the faded-rose margin line on a desk sheet.
 class _SheetRules extends CustomPainter {
-  _SheetRules(this.rule, this.margin);
+  _SheetRules(this.rule, this.margin, this.rhythm);
 
   final Color rule;
   final Color margin;
+  final double rhythm;
 
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
       ..color = rule
       ..strokeWidth = 1;
-    for (var y = 30.0; y < size.height; y += 30) {
+    for (var y = rhythm; y < size.height; y += rhythm) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
     }
     canvas.drawLine(
@@ -182,7 +195,7 @@ class _SheetRules extends CustomPainter {
 
   @override
   bool shouldRepaint(_SheetRules old) =>
-      old.rule != rule || old.margin != margin;
+      old.rule != rule || old.margin != margin || old.rhythm != rhythm;
 }
 
 /// The desk below the shelves: its own surface with a front lip, where loose

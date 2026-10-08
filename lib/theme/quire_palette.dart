@@ -178,6 +178,33 @@ enum Cloth {
   static Color foilOf(QuirePalette p) => p.night ? foilNight : foil;
 }
 
+/// The five inks a user can write with (docs/design/07 §7.1). No red ink:
+/// red belongs to seals. A page stores an ink by its [key]; each ink has a
+/// night value so it stays readable by Lamplight.
+enum PenInk {
+  ironBlack('Iron black', null, Color(0xFF2B211A), Color(0xFFEADBC3)),
+  blueBlack('Blue-black', '#24324F', Color(0xFF24324F), Color(0xFFA9BCE0)),
+  sepia('Sepia', '#6B4A2B', Color(0xFF6B4A2B), Color(0xFFD7AF86)),
+  bottleGreen('Bottle green', '#2E5A3F', Color(0xFF2E5A3F), Color(0xFF94C9A5)),
+  fadedViolet('Faded violet', '#5B4A78', Color(0xFF5B4A78), Color(0xFFC2AEE3));
+
+  const PenInk(this.label, this.key, this.day, this.nightColor);
+
+  final String label;
+
+  /// Stored value; null is the default ink (no color attribute).
+  final String? key;
+  final Color day;
+  final Color nightColor;
+
+  Color of(QuirePalette p) => p.night ? nightColor : day;
+
+  static PenInk fromKey(String? key) => PenInk.values.firstWhere(
+    (i) => i.key == key,
+    orElse: () => PenInk.ironBlack,
+  );
+}
+
 /// Tag tab colors: muted by day with ink text, deep by night with light text.
 enum TabColor {
   ochre(Color(0xFFDDBF8A), Color(0xFF6E5532)),

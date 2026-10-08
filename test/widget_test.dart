@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:quire/data/library.dart';
+import 'package:quire/features/page/page_screen.dart';
 import 'package:quire/app/quire_app.dart';
 import 'package:quire/theme/quire_palette.dart';
 import 'package:quire/widgets/book_objects.dart';
@@ -7,7 +12,7 @@ import 'package:quire/widgets/spine.dart';
 
 void main() {
   testWidgets('shelf shows the shelf, desk and ribbon', (tester) async {
-    await tester.pumpWidget(const QuireApp());
+    await tester.pumpWidget(const ProviderScope(child: QuireApp()));
 
     expect(find.text('Quire'), findsOneWidget);
     expect(find.text('Notebooks'), findsOneWidget);
@@ -16,7 +21,7 @@ void main() {
   });
 
   testWidgets('lamp switches to Lamplight', (tester) async {
-    await tester.pumpWidget(const QuireApp());
+    await tester.pumpWidget(const ProviderScope(child: QuireApp()));
     BuildContext ctx() => tester.element(find.text('Notebooks'));
 
     expect(QuirePalette.of(ctx()).paper, QuirePalette.daylight.paper);
@@ -38,5 +43,85 @@ void main() {
     expect(Spine.widthFor(Spine.fullAt), Spine.maxWidth);
     expect(Spine.widthFor(12), lessThan(Spine.widthFor(23)));
     expect(Spine.widthFor(3, sealed: true), Spine.widthFor(90, sealed: true));
+  });
+
+  group('library', () {
+    test('a page left blank is discarded; a titled one stays', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final lib = c.read(libraryProvider.notifier);
+      final before = c.read(libraryProvider).pages.length;
+
+      final blank = lib.createPage();
+      lib.discardIfBlank(blank);
+      expect(c.read(libraryProvider).pages.length, before);
+
+      final kept = lib.createPage();
+      lib.savePage(kept, title: 'Shopping');
+      lib.discardIfBlank(kept);
+      expect(c.read(libraryProvider).page(kept)!.title, 'Shopping');
+      expect(c.read(libraryProvider).loose.first.id, kept);
+    });
+
+    test('reading a page does not count as editing it', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final lib = c.read(libraryProvider.notifier);
+      final page = c.read(libraryProvider).loose.last;
+      lib.savePage(page.id, title: page.title, body: page.body);
+      expect(c.read(libraryProvider).page(page.id)!.edited, page.edited);
+    });
+
+    test('day labels and untitled titles', () {
+      final now = DateTime(2026, 10, 8, 15);
+      expect(dayLabel(DateTime(2026, 10, 8, 9), now: now), 'Today');
+      expect(dayLabel(DateTime(2026, 10, 7), now: now), 'Yesterday');
+      expect(dayLabel(DateTime(2026, 10, 6), now: now), '6 October');
+      expect(dateTitle(DateTime(2026, 10, 8, 14, 5)), '8 October, 14:05');
+    });
+  });
+
+  testWidgets('tapping a sheet on the desk opens its page', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: QuireApp()));
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel(RegExp('^Birthday ideas for Mum, loose page')),
+      300,
+    );
+    await tester.tap(
+      find.bySemanticsLabel(RegExp('^Birthday ideas for Mum, loose page')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Birthday ideas for Mum'), findsOneWidget);
+    expect(find.text('❦'), findsOneWidget);
+  });
+
+  testWidgets('opening and closing a page leaves it unedited', (tester) async {
+    late ProviderContainer container;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: Consumer(
+          builder: (context, ref, _) {
+            container = ProviderScope.containerOf(context);
+            return const QuireApp();
+          },
+        ),
+      ),
+    );
+    final before = container
+        .read(libraryProvider)
+        .pages
+        .firstWhere((p) => p.title == 'Welcome to Quire');
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(
+      nav.push(
+        MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: before.id)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('❦'), findsOneWidget);
+    nav.pop();
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    final after = container.read(libraryProvider).page(before.id)!;
+    expect(after.edited, before.edited);
   });
 }

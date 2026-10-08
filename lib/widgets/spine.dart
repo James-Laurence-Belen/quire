@@ -82,7 +82,7 @@ class Spine extends StatelessWidget {
         if (pinned) 'pinned',
         if (tag != null) 'tagged ${tag!.name}',
       ].join(', '),
-      // Hold a spine to read its full name (docs/design/06 Â§2).
+      // Hold a spine to read its full name (docs/design/06 §2).
       child: Tooltip(
         message: title,
         triggerMode: TooltipTriggerMode.longPress,

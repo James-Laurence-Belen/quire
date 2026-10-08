@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 
 import '../features/shelf/shelf_screen.dart';
 import '../theme/quire_theme.dart';
@@ -24,6 +26,13 @@ class _QuireAppState extends State<QuireApp> {
       themeMode: _lamplight ? ThemeMode.dark : ThemeMode.light,
       themeAnimationDuration: const Duration(milliseconds: 400),
       themeAnimationCurve: Curves.easeOutCubic,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        FlutterQuillLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('en')],
       home: ShelfScreen(
         lamplight: _lamplight,
         onToggleLamp: () => setState(() => _lamplight = !_lamplight),

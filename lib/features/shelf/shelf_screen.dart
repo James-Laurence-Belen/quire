@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/library.dart';
 import '../../theme/quire_palette.dart';
 import '../../widgets/book_objects.dart';
+import '../../widgets/room.dart';
 import '../../widgets/shelf_parts.dart';
 import '../../widgets/spine.dart';
-import 'sample_shelf.dart';
+import '../page/page_screen.dart';
 
 /// Home: a real shelf of notebooks above a desk of loose pages
-/// (docs/design/09 W1, docs/design/06 Â§2).
-class ShelfScreen extends StatelessWidget {
+/// (docs/design/09 W1, docs/design/06 §2).
+class ShelfScreen extends ConsumerWidget {
   const ShelfScreen({
     super.key,
     required this.lamplight,
@@ -22,27 +25,89 @@ class ShelfScreen extends StatelessWidget {
   static const _spineGap = 6.0;
   static const _deskCap = 8;
 
-  void _notYet(BuildContext context) {
+  static void _say(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Opening pages arrives with the editor.')),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  static void _open(BuildContext context, NotePage page) {
+    if (page.sealed) {
+      _say(context, 'Opening sealed pages is coming soon.');
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: page.id)),
+    );
+  }
+
+  static void _newPage(BuildContext context, WidgetRef ref) {
+    final id = ref.read(libraryProvider.notifier).createPage();
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: id)));
+  }
+
+  /// The "New" sheet (docs/design/09 W5).
+  static void _showNew(BuildContext context, WidgetRef ref) {
+    final p = QuirePalette.of(context);
+    final theme = Theme.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.paperRaised,
+      // Paper, not a Material pill: nearly square corners, and a stitched
+      // thread where the drag handle would be.
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+      ),
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 14, 20, 10),
+                child: StitchedThread(seed: 31),
+              ),
+              ListTile(
+                leading: Icon(Icons.article_outlined, color: p.ink),
+                title: Text('New page', style: theme.textTheme.titleMedium),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  _newPage(context, ref);
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.menu_book_outlined, color: p.ink),
+                title: Text('New notebook', style: theme.textTheme.titleMedium),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  _say(context, 'New notebooks are coming soon.');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = QuirePalette.of(context);
+    final library = ref.watch(libraryProvider);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final onDesk = sampleLoosePages.take(_deskCap).toList();
+    final loose = library.loose;
+    final onDesk = loose.take(_deskCap).toList();
 
-    return _Room(
+    return Room(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           // The same lit room continues behind the bar: no seam.
-          flexibleSpace: const _Room(),
+          flexibleSpace: const Room(),
           titleSpacing: _gutter,
           title: const Row(
             mainAxisSize: MainAxisSize.min,
@@ -61,7 +126,7 @@ class ShelfScreen extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'Index',
-              onPressed: () => _notYet(context),
+              onPressed: () => _say(context, 'Search is coming soon.'),
               icon: const Icon(Icons.search),
             ),
             PopupMenuButton<String>(
@@ -71,7 +136,7 @@ class ShelfScreen extends StatelessWidget {
                 PopupMenuItem(value: 'basket', child: Text('Basket')),
                 PopupMenuItem(value: 'settings', child: Text('Settings')),
               ],
-              onSelected: (_) => _notYet(context),
+              onSelected: (_) => _say(context, 'Coming soon.'),
             ),
             const SizedBox(width: 4),
           ],
@@ -87,27 +152,35 @@ class ShelfScreen extends StatelessWidget {
           children: [
             CustomScrollView(
               slivers: [
-                const _Heading('Pinned', seed: 2),
-                SliverToBoxAdapter(
-                  child: _Shelf(
-                    children: [
-                      SizedBox(
-                        width: 220,
-                        child: DeskSheet(
-                          title: samplePinned.title,
-                          date: samplePinned.date,
-                          pinned: true,
-                          onTap: () => _notYet(context),
-                        ),
-                      ),
-                    ],
+                if (library.pinned.isNotEmpty) ...[
+                  const _Heading('Pinned', seed: 2),
+                  SliverToBoxAdapter(
+                    child: _Shelf(
+                      children: [
+                        for (final page in library.pinned.take(1))
+                          SizedBox(
+                            width: 220,
+                            child: DeskSheet(
+                              title: page.title.isEmpty
+                                  ? dateTitle(page.created)
+                                  : page.title,
+                              date: dayLabel(page.edited),
+                              pinned: true,
+                              onTap: () => _open(context, page),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                _Heading('Notebooks', count: sampleNotebooks.length, seed: 3),
+                ],
+                _Heading('Notebooks', count: library.notebooks.length, seed: 3),
                 SliverToBoxAdapter(
                   child: LayoutBuilder(
                     builder: (context, box) {
-                      final rows = _shelfRows(box.maxWidth - 2 * (_gutter + 4));
+                      final rows = _shelfRows(
+                        library.notebooks,
+                        box.maxWidth - 2 * (_gutter + 4),
+                      );
                       return Column(
                         children: [
                           for (final row in rows)
@@ -123,7 +196,10 @@ class ShelfScreen extends StatelessWidget {
                                     reserveTabRoom: row.any(
                                       (n) => n.tag != null,
                                     ),
-                                    onTap: () => _notYet(context),
+                                    onTap: () => _say(
+                                      context,
+                                      'Opening notebooks is coming soon.',
+                                    ),
                                   ),
                               ],
                             ),
@@ -132,31 +208,32 @@ class ShelfScreen extends StatelessWidget {
                     },
                   ),
                 ),
-                _Heading(
-                  'Loose pages',
-                  count: sampleLoosePages.length,
-                  seed: 4,
-                ),
+                _Heading('Loose pages', count: loose.length, seed: 4),
                 SliverToBoxAdapter(
                   child: Desk(
                     sheets: [
                       for (final page in onDesk)
                         (tuck) => DeskSheet(
-                          title: page.title,
-                          date: page.date,
+                          title: page.title.isEmpty
+                              ? dateTitle(page.created)
+                              : page.title,
+                          date: dayLabel(page.edited),
                           tags: page.tags,
                           sealed: page.sealed,
                           tuck: tuck,
-                          onTap: () => _notYet(context),
+                          onTap: () => _open(context, page),
                         ),
                     ],
                     footer: Padding(
                       padding: EdgeInsets.fromLTRB(0, 18, 0, 120 + bottomInset),
-                      child: sampleLoosePages.length > _deskCap
+                      child: loose.length > _deskCap
                           ? Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton(
-                                onPressed: () => _notYet(context),
+                                onPressed: () => _say(
+                                  context,
+                                  'The full list is coming soon.',
+                                ),
                                 style: TextButton.styleFrom(
                                   foregroundColor: p.ink,
                                   textStyle: Theme.of(
@@ -164,7 +241,7 @@ class ShelfScreen extends StatelessWidget {
                                   ).textTheme.titleMedium,
                                 ),
                                 child: Text(
-                                  'All loose pages (${sampleLoosePages.length})',
+                                  'All loose pages (${loose.length})',
                                 ),
                               ),
                             )
@@ -177,7 +254,7 @@ class ShelfScreen extends StatelessWidget {
             Positioned(
               right: _gutter,
               bottom: 0,
-              child: RibbonButton(onPressed: () => _notYet(context)),
+              child: RibbonButton(onPressed: () => _showNew(context, ref)),
             ),
           ],
         ),
@@ -187,10 +264,13 @@ class ShelfScreen extends StatelessWidget {
 
   /// Fills each board left to right in fixed shelf order, starting a new
   /// board when the next spine would not fit.
-  static List<List<SampleNotebook>> _shelfRows(double width) {
-    final rows = <List<SampleNotebook>>[[]];
+  static List<List<Notebook>> _shelfRows(
+    List<Notebook> notebooks,
+    double width,
+  ) {
+    final rows = <List<Notebook>>[[]];
     var used = 0.0;
-    for (final nb in sampleNotebooks) {
+    for (final nb in notebooks) {
       final w = Spine.widthFor(nb.pages, sealed: nb.sealed);
       if (rows.last.isNotEmpty && used + _spineGap + w > width) {
         rows.add([]);
@@ -200,58 +280,6 @@ class ShelfScreen extends StatelessWidget {
       rows.last.add(nb);
     }
     return rows;
-  }
-}
-
-/// The room: paper by day; by Lamplight a walnut room lit from above with
-/// softly darker edges. Anchored to the screen top, so the app bar's slice
-/// of it matches the page's.
-class _Room extends StatelessWidget {
-  const _Room({this.child});
-
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = QuirePalette.of(context);
-    final screen = MediaQuery.sizeOf(context);
-    final room = SizedBox(
-      width: screen.width,
-      height: screen.height,
-      child: DecoratedBox(
-        // A gradient replaces a BoxDecoration's color, so paper goes first.
-        decoration: BoxDecoration(color: p.paper),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(0, -1.2),
-              radius: 1.2,
-              colors: [p.glow, p.glow.withValues(alpha: 0)],
-            ),
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                radius: 1.05,
-                colors: [p.vignette.withValues(alpha: 0), p.vignette],
-                stops: const [0.62, 1],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (child == null) {
-      // A slice of the room, aligned to the screen top (for the app bar).
-      return ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.topCenter,
-          maxHeight: screen.height,
-          child: room,
-        ),
-      );
-    }
-    return Stack(children: [room, child!]);
   }
 }
 

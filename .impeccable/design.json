@@ -1,71 +1,460 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-08T12:00:00+00:00",
+  "generatedAt": "2026-10-08T18:00:00+00:00",
   "title": "Design System: Quire",
   "extensions": {
     "colorMeta": {
-      "paper": { "role": "neutral", "displayName": "Oatmeal Paper", "canonical": "oklch(90.7% 0.029 83)", "tonalRamp": ["#0E0B04", "#29241B", "#474136", "#676053", "#898172", "#ADA493", "#D2C8B5", "#F8EDDA"] },
-      "paper-raised": { "role": "neutral", "displayName": "Raised Sheet", "canonical": "oklch(93.3% 0.026 85)", "tonalRamp": ["#0E0B05", "#29251D", "#464138", "#666155", "#888275", "#ACA495", "#D0C8B8", "#F6EEDC"] },
-      "ink": { "role": "neutral", "displayName": "Iron-Brown Ink", "canonical": "oklch(25.7% 0.020 57)", "tonalRamp": ["#110904", "#2D231C", "#4A4039", "#695F58", "#8A8079", "#ACA39D", "#D0C7C1", "#F5EDE7"] },
-      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "oklch(47.9% 0.032 67)", "tonalRamp": ["#120902", "#2E2216", "#4D3F31", "#6E5E4E", "#8F7F70", "#B1A293", "#D5C6B8", "#FAECDF"] },
-      "rule": { "role": "neutral", "displayName": "Paper Rule" },
-      "margin-line": { "role": "neutral", "displayName": "Faded-Rose Margin" },
-      "thread": { "role": "neutral", "displayName": "Binding Thread", "canonical": "oklch(57.7% 0.051 73)", "tonalRamp": ["#140800", "#31220C", "#513E27", "#725D42", "#957E61", "#B7A186", "#DBC5AB", "#FFEBD2"] },
-      "brass": { "role": "secondary", "displayName": "Hardware Brass", "canonical": "oklch(55.7% 0.090 82)", "tonalRamp": ["#190600", "#372000", "#573D00", "#7A5C1E", "#9D7D41", "#BFA069", "#E2C591", "#FFEBBA"] },
-      "on-brass": { "role": "secondary", "displayName": "On Brass" },
-      "seal": { "role": "secondary", "displayName": "Wax Seal Red", "canonical": "oklch(42.0% 0.142 24)", "tonalRamp": ["#2D0000", "#530001", "#7B121A", "#A03A3A", "#C2615D", "#E58782", "#FFAEA8", "#FFD5CF"] },
-      "seal-ink": { "role": "secondary", "displayName": "Pressed Q" },
-      "shelf": { "role": "neutral", "displayName": "Shelf Plank", "canonical": "oklch(70.3% 0.069 77)", "tonalRamp": ["#160800", "#332103", "#533E1D", "#755D39", "#997D55", "#BEA074", "#E1C49B", "#FFEAC3"] },
-      "shelf-edge": { "role": "neutral", "displayName": "Plank Front Edge" },
-      "desk": { "role": "neutral", "displayName": "Desk", "canonical": "oklch(83.9% 0.047 83)", "tonalRamp": ["#110A01", "#2C2413", "#4B412D", "#6C6049", "#8E8167", "#B2A386", "#D8C7A7", "#FDEDCE"] },
-      "desk-lip": { "role": "neutral", "displayName": "Desk Lip" },
-      "shadow": { "role": "neutral", "displayName": "Warm Shadow" },
-      "lamplight-paper": { "role": "neutral", "displayName": "Walnut Room", "canonical": "oklch(20.0% 0.016 54)", "tonalRamp": ["#110906", "#2B231E", "#49403B", "#685F5A", "#89807C", "#ABA39F", "#CFC7C3", "#F4EDE9"] },
-      "lamplight-brass": { "role": "secondary", "displayName": "Lamplight Brass", "canonical": "oklch(73.7% 0.101 83)", "tonalRamp": ["#180600", "#362000", "#563D00", "#795C1F", "#9E7D3B", "#C49F58", "#E7C480", "#FFEAAB"] },
-      "lamplight-brass-lit": { "role": "secondary", "displayName": "Lit Lamp", "canonical": "oklch(81.6% 0.128 78)", "tonalRamp": ["#1B0400", "#3B1D00", "#5D3A00", "#815800", "#A77925", "#CE9B42", "#F6BF62", "#FFE591"] },
-      "lamplight-glow": { "role": "neutral", "displayName": "Amber Lamp Glow" },
-      "lamplight-vignette": { "role": "neutral", "displayName": "Room Edges" },
-      "foil": { "role": "primary", "displayName": "Gold Foil", "canonical": "oklch(78.0% 0.100 84)", "tonalRamp": ["#170700", "#352100", "#553E03", "#785D23", "#9C7D3F", "#C2A05B", "#E7C47F", "#FFEAA9"] },
-      "cloth-bottle-green": { "role": "primary", "displayName": "Bottle Green Cloth", "canonical": "oklch(38.2% 0.043 158)", "tonalRamp": ["#001006", "#132B1D", "#2E4939", "#4E6858", "#70897A", "#94AC9D", "#B9D0C1", "#E0F5E7"] },
-      "cloth-burgundy": { "role": "primary", "displayName": "Burgundy Cloth", "canonical": "oklch(34.7% 0.087 9)", "tonalRamp": ["#220005", "#440E1C", "#672C38", "#884D58", "#A97079", "#CB949C", "#EEB9C1", "#FFE0E6"] },
-      "cloth-tobacco": { "role": "primary", "displayName": "Tobacco Cloth" },
-      "cloth-slate": { "role": "primary", "displayName": "Slate Cloth" },
-      "cloth-navy": { "role": "primary", "displayName": "Navy Cloth", "canonical": "oklch(31.8% 0.046 264)", "tonalRamp": ["#040A1C", "#1A253B", "#36425A", "#556179", "#77839A", "#9AA5BC", "#BFCADF", "#E5EFFF"] },
-      "cloth-moss": { "role": "primary", "displayName": "Moss Cloth" },
-      "cloth-plum": { "role": "primary", "displayName": "Plum Cloth" },
-      "cloth-charcoal": { "role": "primary", "displayName": "Charcoal Cloth" },
-      "tab-ochre": { "role": "tertiary", "displayName": "Ochre Tab" },
-      "tab-sage": { "role": "tertiary", "displayName": "Sage Tab" },
-      "tab-rose": { "role": "tertiary", "displayName": "Rose Tab" },
-      "tab-slate-blue": { "role": "tertiary", "displayName": "Slate Blue Tab" },
-      "tab-lavender": { "role": "tertiary", "displayName": "Lavender Tab" },
-      "tab-clay": { "role": "tertiary", "displayName": "Clay Tab" }
+      "paper": {
+        "role": "neutral",
+        "displayName": "Oatmeal Paper",
+        "canonical": "oklch(90.7% 0.029 83)",
+        "tonalRamp": [
+          "#0E0B04",
+          "#29241B",
+          "#474136",
+          "#676053",
+          "#898172",
+          "#ADA493",
+          "#D2C8B5",
+          "#F8EDDA"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Raised Sheet",
+        "canonical": "oklch(93.3% 0.026 85)",
+        "tonalRamp": [
+          "#0E0B05",
+          "#29251D",
+          "#464138",
+          "#666155",
+          "#888275",
+          "#ACA495",
+          "#D0C8B8",
+          "#F6EEDC"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Iron-Brown Ink",
+        "canonical": "oklch(25.7% 0.020 57)",
+        "tonalRamp": [
+          "#110904",
+          "#2D231C",
+          "#4A4039",
+          "#695F58",
+          "#8A8079",
+          "#ACA39D",
+          "#D0C7C1",
+          "#F5EDE7"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(47.9% 0.032 67)",
+        "tonalRamp": [
+          "#120902",
+          "#2E2216",
+          "#4D3F31",
+          "#6E5E4E",
+          "#8F7F70",
+          "#B1A293",
+          "#D5C6B8",
+          "#FAECDF"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule"
+      },
+      "margin-line": {
+        "role": "neutral",
+        "displayName": "Faded-Rose Margin"
+      },
+      "thread": {
+        "role": "neutral",
+        "displayName": "Binding Thread",
+        "canonical": "oklch(57.7% 0.051 73)",
+        "tonalRamp": [
+          "#140800",
+          "#31220C",
+          "#513E27",
+          "#725D42",
+          "#957E61",
+          "#B7A186",
+          "#DBC5AB",
+          "#FFEBD2"
+        ]
+      },
+      "brass": {
+        "role": "secondary",
+        "displayName": "Hardware Brass",
+        "canonical": "oklch(55.7% 0.090 82)",
+        "tonalRamp": [
+          "#190600",
+          "#372000",
+          "#573D00",
+          "#7A5C1E",
+          "#9D7D41",
+          "#BFA069",
+          "#E2C591",
+          "#FFEBBA"
+        ]
+      },
+      "on-brass": {
+        "role": "secondary",
+        "displayName": "On Brass"
+      },
+      "seal": {
+        "role": "secondary",
+        "displayName": "Wax Seal Red",
+        "canonical": "oklch(42.0% 0.142 24)",
+        "tonalRamp": [
+          "#2D0000",
+          "#530001",
+          "#7B121A",
+          "#A03A3A",
+          "#C2615D",
+          "#E58782",
+          "#FFAEA8",
+          "#FFD5CF"
+        ]
+      },
+      "seal-ink": {
+        "role": "secondary",
+        "displayName": "Pressed Q"
+      },
+      "shelf": {
+        "role": "neutral",
+        "displayName": "Shelf Plank",
+        "canonical": "oklch(70.3% 0.069 77)",
+        "tonalRamp": [
+          "#160800",
+          "#332103",
+          "#533E1D",
+          "#755D39",
+          "#997D55",
+          "#BEA074",
+          "#E1C49B",
+          "#FFEAC3"
+        ]
+      },
+      "shelf-edge": {
+        "role": "neutral",
+        "displayName": "Plank Front Edge"
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "oklch(83.9% 0.047 83)",
+        "tonalRamp": [
+          "#110A01",
+          "#2C2413",
+          "#4B412D",
+          "#6C6049",
+          "#8E8167",
+          "#B2A386",
+          "#D8C7A7",
+          "#FDEDCE"
+        ]
+      },
+      "desk-lip": {
+        "role": "neutral",
+        "displayName": "Desk Lip"
+      },
+      "shadow": {
+        "role": "neutral",
+        "displayName": "Warm Shadow"
+      },
+      "lamplight-paper": {
+        "role": "neutral",
+        "displayName": "Walnut Room",
+        "canonical": "oklch(20.0% 0.016 54)",
+        "tonalRamp": [
+          "#110906",
+          "#2B231E",
+          "#49403B",
+          "#685F5A",
+          "#89807C",
+          "#ABA39F",
+          "#CFC7C3",
+          "#F4EDE9"
+        ]
+      },
+      "lamplight-brass": {
+        "role": "secondary",
+        "displayName": "Lamplight Brass",
+        "canonical": "oklch(73.7% 0.101 83)",
+        "tonalRamp": [
+          "#180600",
+          "#362000",
+          "#563D00",
+          "#795C1F",
+          "#9E7D3B",
+          "#C49F58",
+          "#E7C480",
+          "#FFEAAB"
+        ]
+      },
+      "lamplight-brass-lit": {
+        "role": "secondary",
+        "displayName": "Lit Lamp",
+        "canonical": "oklch(81.6% 0.128 78)",
+        "tonalRamp": [
+          "#1B0400",
+          "#3B1D00",
+          "#5D3A00",
+          "#815800",
+          "#A77925",
+          "#CE9B42",
+          "#F6BF62",
+          "#FFE591"
+        ]
+      },
+      "lamplight-glow": {
+        "role": "neutral",
+        "displayName": "Amber Lamp Glow"
+      },
+      "lamplight-vignette": {
+        "role": "neutral",
+        "displayName": "Room Edges"
+      },
+      "foil": {
+        "role": "primary",
+        "displayName": "Gold Foil",
+        "canonical": "oklch(78.0% 0.100 84)",
+        "tonalRamp": [
+          "#170700",
+          "#352100",
+          "#553E03",
+          "#785D23",
+          "#9C7D3F",
+          "#C2A05B",
+          "#E7C47F",
+          "#FFEAA9"
+        ]
+      },
+      "cloth-bottle-green": {
+        "role": "primary",
+        "displayName": "Bottle Green Cloth",
+        "canonical": "oklch(38.2% 0.043 158)",
+        "tonalRamp": [
+          "#001006",
+          "#132B1D",
+          "#2E4939",
+          "#4E6858",
+          "#70897A",
+          "#94AC9D",
+          "#B9D0C1",
+          "#E0F5E7"
+        ]
+      },
+      "cloth-burgundy": {
+        "role": "primary",
+        "displayName": "Burgundy Cloth",
+        "canonical": "oklch(34.7% 0.087 9)",
+        "tonalRamp": [
+          "#220005",
+          "#440E1C",
+          "#672C38",
+          "#884D58",
+          "#A97079",
+          "#CB949C",
+          "#EEB9C1",
+          "#FFE0E6"
+        ]
+      },
+      "cloth-tobacco": {
+        "role": "primary",
+        "displayName": "Tobacco Cloth"
+      },
+      "cloth-slate": {
+        "role": "primary",
+        "displayName": "Slate Cloth"
+      },
+      "cloth-navy": {
+        "role": "primary",
+        "displayName": "Navy Cloth",
+        "canonical": "oklch(31.8% 0.046 264)",
+        "tonalRamp": [
+          "#040A1C",
+          "#1A253B",
+          "#36425A",
+          "#556179",
+          "#77839A",
+          "#9AA5BC",
+          "#BFCADF",
+          "#E5EFFF"
+        ]
+      },
+      "cloth-moss": {
+        "role": "primary",
+        "displayName": "Moss Cloth"
+      },
+      "cloth-plum": {
+        "role": "primary",
+        "displayName": "Plum Cloth"
+      },
+      "cloth-charcoal": {
+        "role": "primary",
+        "displayName": "Charcoal Cloth"
+      },
+      "tab-ochre": {
+        "role": "tertiary",
+        "displayName": "Ochre Tab"
+      },
+      "tab-sage": {
+        "role": "tertiary",
+        "displayName": "Sage Tab"
+      },
+      "tab-rose": {
+        "role": "tertiary",
+        "displayName": "Rose Tab"
+      },
+      "tab-slate-blue": {
+        "role": "tertiary",
+        "displayName": "Slate Blue Tab"
+      },
+      "tab-lavender": {
+        "role": "tertiary",
+        "displayName": "Lavender Tab"
+      },
+      "tab-clay": {
+        "role": "tertiary",
+        "displayName": "Clay Tab"
+      },
+      "pen-blue-black": {
+        "role": "tertiary",
+        "displayName": "Blue-Black Ink"
+      },
+      "pen-sepia": {
+        "role": "tertiary",
+        "displayName": "Sepia Ink"
+      },
+      "pen-bottle-green": {
+        "role": "tertiary",
+        "displayName": "Bottle Green Ink"
+      },
+      "pen-faded-violet": {
+        "role": "tertiary",
+        "displayName": "Faded Violet Ink"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Page titles." },
-      "headline": { "displayName": "Headline", "purpose": "Shelf section heads, followed by an italic count and a stitched thread." },
-      "app-title": { "displayName": "App Title", "purpose": "\"Quire\" beside the wax seal in the app bar." },
-      "title": { "displayName": "Title", "purpose": "Screen headers." },
-      "title-sheet": { "displayName": "Sheet Title", "purpose": "Loose-page titles on the 30px ruling." },
-      "body": { "displayName": "Body", "purpose": "Writing on 30px lines." },
-      "body-small": { "displayName": "Body Small", "purpose": "Menus and snackbars." },
-      "label": { "displayName": "Label", "purpose": "Buttons." },
-      "meta": { "displayName": "Meta (italic)", "purpose": "Dates and counts in soft ink." },
-      "spine-title": { "displayName": "Spine Title", "purpose": "Foil-stamped title reading top to bottom." },
-      "spine-count": { "displayName": "Spine Count", "purpose": "Roman page count after the title." },
-      "tab": { "displayName": "Tab", "purpose": "Tag names on index tabs." },
-      "ribbon": { "displayName": "Ribbon", "purpose": "\"New\" on the ribbon; dropped above 22px rendered size." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Shelf section heads, followed by an italic count and a stitched thread."
+      },
+      "app-title": {
+        "displayName": "App Title",
+        "purpose": "\"Quire\" beside the wax seal in the app bar."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Screen headers."
+      },
+      "title-sheet": {
+        "displayName": "Sheet Title",
+        "purpose": "Loose-page titles on the 30px ruling."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Writing on 30px lines."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Menus and snackbars."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons."
+      },
+      "meta": {
+        "displayName": "Meta (italic)",
+        "purpose": "Dates and counts in soft ink."
+      },
+      "spine-title": {
+        "displayName": "Spine Title",
+        "purpose": "Foil-stamped title reading top to bottom."
+      },
+      "spine-count": {
+        "displayName": "Spine Count",
+        "purpose": "Roman page count after the title."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "Tag names on index tabs."
+      },
+      "ribbon": {
+        "displayName": "Ribbon",
+        "purpose": "\"New\" on the ribbon; dropped above 22px rendered size."
+      },
+      "margin-day": {
+        "displayName": "Margin Day",
+        "purpose": "Day numeral in a page's margin, over its italic month."
+      },
+      "margin-note": {
+        "displayName": "Margin Note (italic)",
+        "purpose": "\"edited\" and the short time on the margin's first two rules; line height is the rhythm."
+      },
+      "tool-letter": {
+        "displayName": "Tool Letter",
+        "purpose": "B, I, U in the ink strip, each showing its own effect."
+      }
     },
     "shadows": [
-      { "name": "board-cast", "value": "0 4px 6px rgba(40,26,12,0.25)", "purpose": "Under shelf boards. Lamplight: rgba(0,0,0,0.5)." },
-      { "name": "sheet-resting", "value": "0 1px 1.5px rgba(40,26,12,0.25), 1px 5px 12px rgba(40,26,12,0.1125)", "purpose": "Loose pages on the desk." },
-      { "name": "desk-lip", "value": "0 -2px 6px rgba(40,26,12,0.25)", "purpose": "Desk plane meeting the room above." },
-      { "name": "ribbon", "value": "-1px 2px 7px rgba(40,26,12,0.25)", "purpose": "The hanging ribbon." },
-      { "name": "wax", "value": "Material elevation 1.6, black", "purpose": "Wax seals stand proud of their surface." }
+      {
+        "name": "board-cast",
+        "value": "0 4px 6px rgba(40,26,12,0.25)",
+        "purpose": "Under shelf boards. Lamplight: rgba(0,0,0,0.5)."
+      },
+      {
+        "name": "sheet-resting",
+        "value": "0 1px 1.5px rgba(40,26,12,0.25), 1px 5px 12px rgba(40,26,12,0.1125)",
+        "purpose": "Loose pages on the desk."
+      },
+      {
+        "name": "page-sheet",
+        "value": "0 1px 2px rgba(40,26,12,0.25), 0 6px 14px rgba(40,26,12,0.10)",
+        "purpose": "The single page lying in the room. Lamplight: black at 0.5 / 0.2."
+      },
+      {
+        "name": "desk-lip",
+        "value": "0 -2px 6px rgba(40,26,12,0.25)",
+        "purpose": "Desk plane meeting the room above."
+      },
+      {
+        "name": "ribbon",
+        "value": "-1px 2px 7px rgba(40,26,12,0.25)",
+        "purpose": "The hanging ribbon."
+      },
+      {
+        "name": "wax",
+        "value": "Material elevation 1.6, black",
+        "purpose": "Wax seals stand proud of their surface."
+      }
     ],
     "motion": [
-      { "name": "ink-sparkle", "value": "InkSparkle splash factory", "purpose": "Tap feedback on spines, sheets, ribbon." },
-      { "name": "ribbon-pull", "value": "upward fling, velocity > 200 px/s", "purpose": "Pulling the ribbon up opens a new page." }
+      {
+        "name": "ink-sparkle",
+        "value": "InkSparkle splash factory",
+        "purpose": "Tap feedback on spines, sheets, ribbon."
+      },
+      {
+        "name": "ribbon-pull",
+        "value": "upward fling, velocity > 200 px/s",
+        "purpose": "Pulling the ribbon up opens a new page."
+      },
+      {
+        "name": "autosave",
+        "value": "500ms debounce, plus save on leave",
+        "purpose": "No save button; a blank page is discarded on leave."
+      }
     ],
     "breakpoints": []
   },
@@ -127,6 +516,38 @@
       "css": ".ds-seal { filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }"
     },
     {
+      "name": "Page Sheet",
+      "kind": "custom",
+      "refersTo": "page-sheet",
+      "description": "One page enlarged: unruled head with day and month in the 56px margin, ruled body on the rhythm, rose margin rule at 48px.",
+      "html": "<div class=\"ds-page\"><div class=\"ds-page-head\"><div class=\"ds-page-date\"><b>8</b><i>Oct</i></div><div class=\"ds-page-title\">Grocery list</div></div><div class=\"ds-page-body\"><div class=\"ds-page-note\"><i>edited</i><i>now</i></div><p>Go early, the bread stall sells out by nine.</p></div><div class=\"ds-page-end\" aria-hidden=\"true\">❦</div></div>",
+      "css": ".ds-page { width: 340px; padding-top: 24px; border-radius: 2px 2px 0 0; color: #2B211A; background: linear-gradient(90deg, transparent 47.4px, rgba(176,96,96,0.40) 47.4px 48.6px, transparent 48.6px), #F1E8D6; box-shadow: 0 1px 2px rgba(40,26,12,0.25), 0 6px 14px rgba(40,26,12,0.10); } .ds-page-head { display: flex; } .ds-page-date { width: 56px; padding: 3px 10px 0 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; } .ds-page-date b { font: 600 28px/1 'Libre Caslon Text', Georgia, serif; } .ds-page-date i { font: italic 400 14px/1.4 'Libre Caslon Text', Georgia, serif; color: #6A5A4A; } .ds-page-title { flex: 1; padding-right: 20px; font: 500 30px/1.2 'Libre Caslon Text', Georgia, serif; } .ds-page-body { display: flex; margin-top: 18px; background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(120,90,55,0.22) 29px 30px); } .ds-page-note { width: 56px; padding-right: 12px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; } .ds-page-note i { font: italic 400 12px/30px 'Libre Caslon Text', Georgia, serif; color: #6A5A4A; } .ds-page-body p { flex: 1; margin: 0; padding-right: 20px; font: 400 18px/30px 'Libre Caslon Text', Georgia, serif; } .ds-page-end { height: 60px; line-height: 60px; text-align: center; padding-left: 56px; font-size: 22px; color: #8C7558; }"
+    },
+    {
+      "name": "Checklist Item",
+      "kind": "custom",
+      "refersTo": "ink-checkbox",
+      "description": "Ink box with an ink tick; checked words are struck in ink and softened.",
+      "html": "<label class=\"ds-check\"><input type=\"checkbox\" checked><span>Sourdough loaf</span></label><label class=\"ds-check\"><input type=\"checkbox\"><span>Honey from the hill farm</span></label>",
+      "css": ".ds-check { display: flex; align-items: center; height: 30px; font: 400 18px/30px 'Libre Caslon Text', Georgia, serif; color: #2B211A; cursor: pointer; } .ds-check input { appearance: none; width: 17px; height: 17px; margin: 0 6.5px; border: 1.5px solid #2B211A; border-radius: 2px; display: grid; place-content: center; cursor: pointer; } .ds-check input:checked::after { content: ''; width: 8px; height: 4px; border-left: 1.9px solid #2B211A; border-bottom: 1.9px solid #2B211A; transform: rotate(-45deg) translate(1px, -1px); } .ds-check input:checked + span { color: #6A5A4A; text-decoration: line-through; text-decoration-color: #2B211A; text-decoration-thickness: 1.6px; } .ds-check input:focus-visible { outline: 2px solid #2B211A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ink Strip",
+      "kind": "custom",
+      "refersTo": "ink-strip",
+      "description": "Shown only while writing, above the keyboard: B, I, U, ink drop, checklist. Active tool is full ink with a short stitched underline.",
+      "html": "<div class=\"ds-strip\"><button class=\"ds-tool\" aria-pressed=\"false\" aria-label=\"Bold\"><b>B</b></button><button class=\"ds-tool ds-on\" aria-pressed=\"true\" aria-label=\"Italic\"><i>I</i></button><button class=\"ds-tool\" aria-pressed=\"false\" aria-label=\"Underline\"><u>U</u></button><button class=\"ds-tool\" aria-label=\"Ink: Iron black\"><span class=\"ds-drop\"></span></button><button class=\"ds-tool\" aria-pressed=\"false\" aria-label=\"Checklist\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 7l2 2 4-4M3 15l2 2 4-4M12 7h9M12 15h9\"/></svg></button></div>",
+      "css": ".ds-strip { width: 360px; height: 52px; display: flex; justify-content: space-evenly; align-items: center; background: #F1E8D6; border-top: 1.3px dashed #8C7558; } .ds-tool { width: 48px; height: 48px; border: none; border-radius: 50%; background: transparent; color: #6A5A4A; font: 500 22px/1 'Libre Caslon Text', Georgia, serif; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; } .ds-tool b { font-weight: 700; } .ds-tool::after { content: ''; width: 20px; height: 0; margin-top: 4px; border-top: 1.3px dashed transparent; } .ds-on { color: #2B211A; } .ds-on::after { border-top-color: #2B211A; } .ds-drop { width: 22px; height: 22px; border-radius: 50%; background: #2B211A; } .ds-tool:hover { background: rgba(43,33,26,0.06); } .ds-tool:focus-visible { outline: 2px solid #2B211A; }"
+    },
+    {
+      "name": "New Sheet",
+      "kind": "custom",
+      "refersTo": "new-sheet",
+      "description": "The ribbon's bottom sheet: paper with 3px top corners and a stitched thread instead of a drag handle.",
+      "html": "<div class=\"ds-newsheet\"><div class=\"ds-newsheet-thread\"></div><button class=\"ds-newsheet-row\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/></svg>New page</button><button class=\"ds-newsheet-row\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z\"/><path d=\"M12 6v14\"/></svg>New notebook</button></div>",
+      "css": ".ds-newsheet { width: 360px; padding-bottom: 12px; background: #F1E8D6; border-radius: 3px 3px 0 0; } .ds-newsheet-thread { margin: 14px 20px 10px; border-top: 1.3px dashed #8C7558; } .ds-newsheet-row { display: flex; align-items: center; gap: 16px; width: 100%; height: 56px; padding: 0 16px; border: none; background: transparent; color: #2B211A; font: 500 18px/1.3 'Libre Caslon Text', Georgia, serif; cursor: pointer; text-align: left; } .ds-newsheet-row:hover { background: rgba(43,33,26,0.06); } .ds-newsheet-row:focus-visible { outline: 2px solid #2B211A; outline-offset: -2px; }"
+    },
+    {
       "name": "App Bar",
       "kind": "nav",
       "refersTo": "app-bar",
@@ -144,16 +565,55 @@
       "Binding thread, stitched in uneven dashes, is the only divider.",
       "Seal red only on wax seals. Brass only on hardware.",
       "One family: Libre Caslon Text.",
-      "Lamplight is a lit room, not inverted colors."
+      "Lamplight is a lit room, not inverted colors.",
+      "A page is one enlarged ruled sheet: unruled head, ruled body, writing exactly on the lines at any text size."
     ],
     "rules": [
-      { "name": "The Wax Only Rule", "body": "Seal red appears on wax seals and nowhere else. That includes error states, which render in ink. Burgundy cloth and the rose and clay tabs are cloth and paper, not seal red, and they stay muted or dark.", "section": "colors" },
-      { "name": "The Hardware Brass Rule", "body": "Brass is for things made of metal: the paperclip, the lamp and the ribbon. Spine lettering and frames are gold foil, a separate token. Never use brass for text color or for decoration.", "section": "colors" },
-      { "name": "The Control Contrast Rule", "body": "Daylight brass is #8E6E2F, not the pinned #A5823F. On paper, #A5823F reaches only 2.71:1, which fails 3:1 for a control. #8E6E2F reaches 3.6:1.", "section": "colors" },
-      { "name": "The One Family Rule", "body": "Libre Caslon Text, and nothing else. Never let a system face stand in for display text.", "section": "typography" },
-      { "name": "The Real Heading Rule", "body": "Section heads are real headlines (28px, 600) with an italic count, never small, widely tracked capital labels.", "section": "typography" },
-      { "name": "The Down-the-Spine Rule", "body": "Spine text is rotated a quarter turn clockwise so it reads top to bottom. The title ellipsizes on one line, and a long press shows the full name.", "section": "typography" },
-      { "name": "The Resting Object Rule", "body": "Shadows belong to objects resting on surfaces. They are soft, short and offset downward. They never sit under text or plain paper, and they never use a hard offset.", "section": "elevation" }
+      {
+        "name": "The Wax Only Rule",
+        "body": "Seal red appears on wax seals and nowhere else. That includes error states, which render in ink. Burgundy cloth and the rose and clay tabs are cloth and paper, not seal red, and they stay muted or dark.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hardware Brass Rule",
+        "body": "Brass is for things made of metal: the paperclip, the lamp and the ribbon. Spine lettering and frames are gold foil, a separate token. Never use brass for text color or for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Red Ink Rule",
+        "body": "There are five pen inks and none of them is red. Red belongs to seals.",
+        "section": "colors"
+      },
+      {
+        "name": "The Control Contrast Rule",
+        "body": "Daylight brass is #8E6E2F, not the pinned #A5823F. On paper, #A5823F reaches only 2.71:1, which fails 3:1 for a control. #8E6E2F reaches 3.6:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Libre Caslon Text, and nothing else. Never let a system face stand in for display text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Heading Rule",
+        "body": "Section heads are real headlines (28px, 600) with an italic count, never small, widely tracked capital labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Words-on-the-Line Rule",
+        "body": "On a page, the rhythm is 30px times the phone's text scale (scaled 18px / 18 × 30). Body line height, rules, checkbox slots and margin notes all use that one number, so words sit on the rules at every text size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Down-the-Spine Rule",
+        "body": "Spine text is rotated a quarter turn clockwise so it reads top to bottom. The title ellipsizes on one line, and a long press shows the full name.",
+        "section": "typography"
+      },
+      {
+        "name": "The Resting Object Rule",
+        "body": "Shadows belong to objects resting on surfaces. They are soft, short and offset downward. They never sit under text or plain paper, and they never use a hard offset.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do give each notebook one of the eight cloths, and stamp its title and Roman count in foil, reading top to bottom.",
@@ -162,7 +622,11 @@
       "Do set sheet text on the 30px ruling, with the faded-rose margin at 18px.",
       "Do give resting objects soft, short, downward shadows, using the shadow token for the current light.",
       "Do render Lamplight as a lit room: walnut ground, amber glow from the top, darker edges.",
-      "Do keep every spine at least 48px wide and let spines, tabs and the ribbon respond to text size."
+      "Do keep every spine at least 48px wide and let spines, tabs and the ribbon respond to text size.",
+      "Do set page writing on one rhythm (30px × text scale) and apply the text scale once, so words, rules, checkboxes and margin notes stay on the lines.",
+      "Do keep a page's head unruled and rule its body, with the rules running across the margin column.",
+      "Do show formatting only while writing, in the ink strip above the keyboard, and mark a chosen tool with full ink and a stitched underline.",
+      "Do strike checked items in ink and soften their words."
     ],
     "donts": [
       "Don't use seal red anywhere except wax seals, including errors.",
@@ -171,6 +635,8 @@
       "Don't use small, widely tracked capital labels for section heads.",
       "Don't add a second typeface or fall back to a system display face.",
       "Don't draw a perfectly circular seal or perfectly regular stitches.",
+      "Don't offer red ink, or let pen inks color anything but words.",
+      "Don't give bottom sheets rounded Material corners or a drag-handle pill. They are paper with a stitched thread.",
       "Don't bring back anything from the rejected \"Study Cards on a Ring\" world (index cards, binder rings, teal box)."
     ]
   }

@@ -3,7 +3,7 @@
 import 'quire_palette.dart';
 
 /// Type and Material theme for both light modes. One family: Libre Caslon
-/// Text (docs/design/07-design-system.md Â§7.2).
+/// Text (docs/design/07-design-system.md §7.2).
 abstract final class QuireTheme {
   static const family = 'LibreCaslonText';
 
