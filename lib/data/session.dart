@@ -122,7 +122,15 @@ class VaultController extends Notifier<VaultState> {
     await _userDoc(uid).set({'key': record.toJson()});
     await _cache(uid, vault);
     final store = FirestoreNoteStore(uid: uid, vault: vault);
-    await store.put(welcomePage(store.newId(), DateTime.now()).toItem());
+    final welcome = welcomePage(store.newId(), DateTime.now());
+    await store.put(
+      StoredItem(
+        id: welcome.id,
+        kind: 'page',
+        updatedAt: welcome.edited,
+        data: welcome.toJson(),
+      ),
+    );
     state = VaultState(VaultStatus.unlocked, uid: uid, vault: vault);
   }
 

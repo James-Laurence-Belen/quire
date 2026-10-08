@@ -5,175 +5,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/quire_palette.dart';
 import '../widgets/book_objects.dart';
+import 'models.dart';
 import 'session.dart';
 import 'store.dart';
+import 'vault.dart';
 
-class Notebook {
-  const Notebook({
-    required this.id,
-    required this.title,
-    required this.cloth,
-    required this.created,
-    this.pages = 0,
-    this.tag,
-    this.sealed = false,
-  });
-
-  factory Notebook.fromItem(StoredItem item, int pages) {
-    final d = item.data;
-    return Notebook(
-      id: item.id,
-      title: d['title'] as String? ?? '',
-      cloth: Cloth.values.firstWhere(
-        (c) => c.name == d['cloth'],
-        orElse: () => Cloth.navy,
-      ),
-      created: DateTime.fromMillisecondsSinceEpoch(d['created'] as int? ?? 0),
-      pages: pages,
-      tag: _tagFromJson(d['tag']),
-      sealed: d['sealed'] as bool? ?? false,
-    );
-  }
-
-  final String id;
-  final String title;
-  final Cloth cloth;
-  final DateTime created;
-
-  /// How many pages are bound in it (counted, never stored).
-  final int pages;
-  final TagTabData? tag;
-  final bool sealed;
-
-  Map<String, dynamic> toJson() => {
-    'title': title,
-    'cloth': cloth.name,
-    'created': created.millisecondsSinceEpoch,
-    'tag': ?(tag == null ? null : _tagToJson(tag!)),
-    'sealed': sealed,
-  };
-}
-
-class NotePage {
-  const NotePage({
-    required this.id,
-    required this.title,
-    required this.body,
-    required this.created,
-    required this.edited,
-    this.tags = const [],
-    this.sealed = false,
-    this.pinned = false,
-    this.notebookId,
-  });
-
-  factory NotePage.fromJson(String id, Map<String, dynamic> d) => NotePage(
-    id: id,
-    title: d['title'] as String? ?? '',
-    body: [
-      for (final op in d['body'] as List? ?? const [])
-        Map<String, dynamic>.from(op as Map),
-    ],
-    created: DateTime.fromMillisecondsSinceEpoch(d['created'] as int? ?? 0),
-    edited: DateTime.fromMillisecondsSinceEpoch(d['edited'] as int? ?? 0),
-    tags: [for (final t in d['tags'] as List? ?? const []) ?_tagFromJson(t)],
-    sealed: d['sealed'] as bool? ?? false,
-    pinned: d['pinned'] as bool? ?? false,
-    notebookId: d['notebook'] as String?,
-  );
-
-  final String id;
-
-  /// Empty means untitled; shown as the created date and time.
-  final String title;
-
-  /// Rich text as Quill Delta operations.
-  final List<Map<String, dynamic>> body;
-  final DateTime created;
-  final DateTime edited;
-  final List<TagTabData> tags;
-  final bool sealed;
-  final bool pinned;
-
-  /// The notebook it is bound in; null for a loose page.
-  final String? notebookId;
-
-  bool get isBlank =>
-      title.trim().isEmpty &&
-      body.every((op) => (op['insert'] as Object?).toString().trim().isEmpty);
-
-  NotePage copyWith({
-    String? title,
-    List<Map<String, dynamic>>? body,
-    DateTime? edited,
-  }) => NotePage(
-    id: id,
-    title: title ?? this.title,
-    body: body ?? this.body,
-    created: created,
-    edited: edited ?? this.edited,
-    tags: tags,
-    sealed: sealed,
-    pinned: pinned,
-    notebookId: notebookId,
-  );
-
-  Map<String, dynamic> toJson() => {
-    'title': title,
-    'body': body,
-    'created': created.millisecondsSinceEpoch,
-    'edited': edited.millisecondsSinceEpoch,
-    'tags': [for (final t in tags) _tagToJson(t)],
-    'sealed': sealed,
-    'pinned': pinned,
-    'notebook': ?notebookId,
-  };
-
-  StoredItem toItem() =>
-      StoredItem(id: id, kind: 'page', updatedAt: edited, data: toJson());
-}
-
-Map<String, dynamic> _tagToJson(TagTabData t) => {
-  'name': t.name,
-  'color': t.color.name,
-  'cut': t.cut,
-};
-
-TagTabData? _tagFromJson(Object? json) {
-  if (json is! Map) return null;
-  return TagTabData(
-    json['name'] as String? ?? '',
-    TabColor.values.firstWhere(
-      (c) => c.name == json['color'],
-      orElse: () => TabColor.ochre,
-    ),
-    json['cut'] as int? ?? 0,
-  );
-}
+export 'models.dart';
 
 class LibraryState {
   const LibraryState({
-    required this.notebooks,
-    required this.pages,
+    this.notebooks = const [],
+    this.pages = const [],
+    this.basket = const [],
+    this.open = const {},
     this.ready = false,
   });
 
-  static const empty = LibraryState(notebooks: [], pages: []);
+  static const empty = LibraryState();
 
-  /// Fixed shelf order: oldest first.
+  /// Notebooks in use, in fixed shelf order: oldest first.
   final List<Notebook> notebooks;
+
+  /// Pages in use (not in the Basket). Pages of a sealed notebook that
+  /// hasn't been opened are here as locked placeholders.
   final List<NotePage> pages;
+
+  /// Newest first.
+  final List<BasketEntry> basket;
+
+  /// Seals opened with their password, until they reseal.
+  final Set<String> open;
 
   /// False until the store has delivered its first snapshot.
   final bool ready;
 
-  List<NotePage> get pinned =>
-      pages.where((p) => p.pinned && p.notebookId == null).toList();
-
-  /// The desk: loose pages, most recently edited first.
-  List<NotePage> get loose =>
-      pages.where((p) => !p.pinned && p.notebookId == null).toList()
-        ..sort((a, b) => b.edited.compareTo(a.edited));
+  Notebook? notebook(String? id) {
+    if (id == null) return null;
+    for (final n in notebooks) {
+      if (n.id == id) return n;
+    }
+    return null;
+  }
 
   NotePage? page(String id) {
     for (final p in pages) {
@@ -181,56 +53,407 @@ class LibraryState {
     }
     return null;
   }
+
+  bool isOpen(String id) => open.contains(id);
+
+  /// The top shelf: pinned loose pages.
+  List<NotePage> get pinned =>
+      pages.where((p) => p.pinned && p.notebookId == null).toList()
+        ..sort((a, b) => b.edited.compareTo(a.edited));
+
+  /// The top shelf: pinned notebooks, in shelf order.
+  List<Notebook> get pinnedNotebooks =>
+      notebooks.where((n) => n.pinned).toList();
+
+  /// The bookcase: notebooks that aren't pinned.
+  List<Notebook> get shelved => notebooks.where((n) => !n.pinned).toList();
+
+  /// The desk: loose pages, most recently edited first.
+  List<NotePage> get loose =>
+      pages.where((p) => !p.pinned && p.notebookId == null).toList()
+        ..sort((a, b) => b.edited.compareTo(a.edited));
+
+  /// A notebook's contents: pinned first, then most recently edited.
+  List<NotePage> pagesIn(String notebookId) =>
+      pages.where((p) => p.notebookId == notebookId && !p.locked).toList()
+        ..sort((a, b) {
+          if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+          return b.edited.compareTo(a.edited);
+        });
+
+  /// Every tag in use, by name.
+  List<TagTabData> get tags {
+    final byName = <String, TagTabData>{};
+    for (final t in [
+      for (final n in notebooks) ...n.tags,
+      for (final p in pages) ...p.tags,
+    ]) {
+      byName.putIfAbsent(t.name, () => t);
+    }
+    return byName.values.toList()..sort((a, b) => a.name.compareTo(b.name));
+  }
 }
 
-/// The person's library, kept in sync with their [NoteStore]. Edits show
-/// at once and are written through; the store echoes every change back
-/// (immediately, even offline), and that echo is the source of truth.
+class SearchResults {
+  const SearchResults(this.notebooks, this.pages);
+
+  static const none = SearchResults([], []);
+
+  final List<Notebook> notebooks;
+  final List<NotePage> pages;
+
+  bool get isEmpty => notebooks.isEmpty && pages.isEmpty;
+}
+
+/// The Index. Matches titles, tags and the words of pages. Sealed loose
+/// pages match by title and tags only; nothing inside a sealed notebook
+/// matches, not even page titles (they are its contents).
+SearchResults searchLibrary(LibraryState s, String query, {String? tag}) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty && tag == null) return SearchResults.none;
+  bool tagHit(List<TagTabData> tags) => tag != null
+      ? tags.any((t) => t.name == tag)
+      : tags.any((t) => t.name.toLowerCase().contains(q));
+  bool hit(String text) => q.isNotEmpty && text.toLowerCase().contains(q);
+
+  final notebooks = [
+    for (final n in s.notebooks)
+      if (tag != null ? tagHit(n.tags) : hit(n.title) || tagHit(n.tags)) n,
+  ];
+  final pages = <NotePage>[];
+  for (final p in s.pages) {
+    if (s.notebook(p.notebookId)?.sealed ?? false) continue;
+    if (p.locked && !p.sealed) continue;
+    final match = tag != null
+        ? tagHit(p.tags)
+        : hit(p.displayTitle) ||
+              tagHit(p.tags) ||
+              (!p.sealed && hit(p.plainText));
+    if (match) pages.add(p);
+  }
+  pages.sort((a, b) => b.edited.compareTo(a.edited));
+  return SearchResults(notebooks, pages);
+}
+
+/// The person's library, kept in sync with their [NoteStore]. Changes
+/// show at once (an overlay) and are written through; the store echoes
+/// each write back, and the echo replaces the overlay.
+///
+/// Seals: a sealed loose page keeps its title and tags readable and its
+/// words in a box locked with its own password. A sealed notebook's pages
+/// are locked whole with the notebook's password. A password opens a seal
+/// until [lock] (leaving, screen off, switching apps).
 class Library extends Notifier<LibraryState> {
   NoteStore? _store;
+  List<StoredItem> _items = const [];
 
   /// Pages started on this phone but not yet written (still blank).
   final _drafts = <String, NotePage>{};
-  List<StoredItem> _items = const [];
+  final _pageOverlay = <String, NotePage>{};
+  final _bookOverlay = <String, Notebook>{};
+
+  /// The write each overlay waits for.
+  final _revs = <String, String>{};
+
+  /// Removed here, not yet gone from the store's echo.
+  final _gone = <String>{};
+
+  /// Opened seals.
+  final _keys = <String, Vault>{};
+
+  /// Opened boxes: ciphertext to its contents, and the seal that owns it.
+  final _plain = <String, Map<String, dynamic>>{};
+  final _boxOwner = <String, String>{};
+
+  /// Writes per item, in order.
+  final _chains = <String, Future<void>>{};
+
+  Map<String, NotePage> _pagesById = const {};
+  Map<String, Notebook> _booksById = const {};
+  var _ready = false;
+  var _rev = 0;
 
   @override
   LibraryState build() {
-    _drafts.clear();
     _items = const [];
+    _ready = false;
+    _drafts.clear();
+    _pageOverlay.clear();
+    _bookOverlay.clear();
+    _revs.clear();
+    _keys.clear();
+    _plain.clear();
+    _boxOwner.clear();
+    _gone.clear();
+    _chains.clear();
     final store = ref.watch(noteStoreProvider);
     _store = store;
     if (store == null) return LibraryState.empty;
+    var purged = false;
     final sub = store.watch().listen((items) {
       _items = items;
-      state = _compose(ready: true);
+      for (final i in items) {
+        final want = _revs[i.id];
+        if (want != null && i.data['rev'] == want) {
+          _revs.remove(i.id);
+          _pageOverlay.remove(i.id);
+          _bookOverlay.remove(i.id);
+        }
+      }
+      _gone.removeWhere((id) => !items.any((i) => i.id == id));
+      _ready = true;
+      state = _compose();
+      unawaited(_openBoxes());
+      if (!purged) {
+        purged = true;
+        purge();
+      }
     });
     ref.onDispose(sub.cancel);
     return LibraryState.empty;
   }
 
-  LibraryState _compose({bool? ready}) {
-    final pages = <NotePage>[
-      for (final i in _items)
-        if (i.kind == 'page') NotePage.fromJson(i.id, i.data),
+  // ---------------------------------------------------------------- reading
+
+  LibraryState _compose() {
+    final pages = <String, NotePage>{};
+    final books = <String, Notebook>{};
+    for (final i in _items) {
+      if (_gone.contains(i.id)) continue;
+      if (i.kind == 'notebook') {
+        books[i.id] = Notebook.fromJson(i.id, i.data, 0);
+      } else {
+        pages[i.id] = _decodePage(i);
+      }
+    }
+    pages.addAll(_pageOverlay);
+    books.addAll(_bookOverlay);
+    for (final d in _drafts.values) {
+      pages.putIfAbsent(d.id, () => d);
+    }
+    // Whatever this phone still holds in the clear, a closed seal shows
+    // only what it shows to anyone.
+    for (final p in pages.values.toList()) {
+      if (p.locked) continue;
+      final book = books[p.notebookId];
+      if (book != null && book.sealed && !_keys.containsKey(book.id)) {
+        pages[p.id] = NotePage(
+          id: p.id,
+          title: '',
+          body: const [],
+          created: DateTime(0),
+          edited: DateTime(0),
+          notebookId: p.notebookId,
+          locked: true,
+          deleted: p.deleted,
+          from: p.from,
+          withNotebook: p.withNotebook,
+        );
+      } else if (p.sealed && !_keys.containsKey(p.id)) {
+        pages[p.id] = p.copyWith(body: const [], locked: true);
+      }
+    }
+    _pagesById = pages;
+    _booksById = books;
+
+    final live = [
+      for (final p in pages.values)
+        if (p.deleted == null) p,
     ];
-    for (final draft in _drafts.values) {
-      if (!pages.any((p) => p.id == draft.id)) pages.add(draft);
+    final counts = <String, int>{};
+    for (final p in live) {
+      final n = p.notebookId;
+      if (n != null) counts[n] = (counts[n] ?? 0) + 1;
     }
     final notebooks = [
-      for (final i in _items)
-        if (i.kind == 'notebook')
-          Notebook.fromItem(i, pages.where((p) => p.notebookId == i.id).length),
+      for (final n in books.values)
+        if (n.deleted == null) n.copyWith(pages: counts[n.id] ?? 0),
     ]..sort((a, b) => a.created.compareTo(b.created));
+
+    final basket = <BasketEntry>[
+      for (final n in books.values)
+        if (n.deleted != null)
+          BasketEntry(
+            id: n.id,
+            isNotebook: true,
+            title: n.title,
+            deleted: n.deleted!,
+            sealed: n.sealed,
+            pages: pages.values.where((p) => p.withNotebook == n.id).length,
+          ),
+      for (final p in pages.values)
+        if (p.deleted != null && p.withNotebook == null)
+          BasketEntry(
+            id: p.id,
+            isNotebook: false,
+            title: p.locked && !p.sealed
+                ? 'A page from a sealed notebook'
+                : p.displayTitle,
+            deleted: p.deleted!,
+            sealed: p.sealed || p.locked,
+          ),
+    ]..sort((a, b) => b.deleted.compareTo(a.deleted));
+
     return LibraryState(
       notebooks: notebooks,
-      pages: pages,
-      ready: ready ?? state.ready,
+      pages: live,
+      basket: basket,
+      open: _keys.keys.toSet(),
+      ready: _ready,
     );
   }
 
-  /// Starts a blank page and returns its id. It is only written once it
-  /// has a title or words.
-  String createPage() {
+  NotePage _decodePage(StoredItem i) {
+    final d = i.data;
+    final box = d['box'];
+    if (box is! String) return NotePage.fromJson(i.id, d);
+    final opened = _plain[box];
+    if (d['seal'] != null) {
+      final page = NotePage.fromJson(i.id, d);
+      return opened == null
+          ? page.copyWith(locked: true)
+          : page.copyWith(body: NotePage.fromJson(i.id, opened).body);
+    }
+    // A page of a sealed notebook: only its place is outside the box.
+    final outer = <String, dynamic>{
+      for (final k in const ['notebook', 'deleted', 'from', 'with'])
+        if (d[k] != null) k: d[k],
+    };
+    if (opened == null) {
+      return NotePage.fromJson(i.id, outer).copyWith(locked: true);
+    }
+    return NotePage.fromJson(i.id, {
+      ...opened,
+      'deleted': null,
+      'from': null,
+      'with': null,
+      ...outer,
+    });
+  }
+
+  /// Opens every box whose seal is open.
+  Future<void> _openBoxes() async {
+    var changed = false;
+    for (final i in _items) {
+      final box = i.data['box'];
+      if (box is! String || _plain.containsKey(box)) continue;
+      final keyId = i.data['seal'] != null
+          ? i.id
+          : i.data['notebook'] as String?;
+      final key = _keys[keyId];
+      if (key == null) continue;
+      try {
+        _plain[box] = await key.open(box);
+        _boxOwner[box] = keyId!;
+        changed = true;
+      } on Exception {
+        // Damaged or sealed with another password: leave it locked.
+      }
+    }
+    if (changed) state = _compose();
+  }
+
+  // ---------------------------------------------------------------- writing
+
+  String _nextRev() => '${DateTime.now().microsecondsSinceEpoch}.${_rev++}';
+
+  void _writePage(NotePage page) {
+    _drafts.remove(page.id);
+    _gone.remove(page.id);
+    _pageOverlay[page.id] = page;
+    final rev = _nextRev();
+    _revs[page.id] = rev;
+    state = _compose();
+    _chain(page.id, () async {
+      final data = await _encodePage(page);
+      data['rev'] = rev;
+      unawaited(
+        _store?.put(
+          StoredItem(
+            id: page.id,
+            kind: 'page',
+            updatedAt: DateTime.now(),
+            data: data,
+          ),
+        ),
+      );
+    });
+  }
+
+  void _writeNotebook(Notebook notebook) {
+    _gone.remove(notebook.id);
+    _bookOverlay[notebook.id] = notebook;
+    final rev = _nextRev();
+    _revs[notebook.id] = rev;
+    state = _compose();
+    final data = notebook.toJson()..['rev'] = rev;
+    _chain(notebook.id, () async {
+      unawaited(
+        _store?.put(
+          StoredItem(
+            id: notebook.id,
+            kind: 'notebook',
+            updatedAt: DateTime.now(),
+            data: data,
+          ),
+        ),
+      );
+    });
+  }
+
+  void _chain(String id, Future<void> Function() step) {
+    _chains[id] = (_chains[id] ?? Future<void>.value()).then((_) => step());
+  }
+
+  /// Waits for queued writes (their encryption) to finish.
+  Future<void> _flush() => Future.wait(_chains.values.toList());
+
+  Future<Map<String, dynamic>> _encodePage(NotePage page) async {
+    final json = page.toJson();
+    final book = _booksById[page.notebookId];
+    if (book != null && book.sealed) {
+      final key = _keys[book.id];
+      if (key == null) throw StateError('Notebook ${book.id} is sealed');
+      final box = await key.seal(json);
+      _plain[box] = json;
+      _boxOwner[box] = book.id;
+      return {
+        'notebook': book.id,
+        'box': box,
+        'deleted': ?json['deleted'],
+        'from': ?json['from'],
+        'with': ?json['with'],
+      };
+    }
+    if (page.seal != null) {
+      final key = _keys[page.id];
+      if (key == null) throw StateError('Page ${page.id} is sealed');
+      final inner = <String, dynamic>{'body': page.body};
+      final box = await key.seal(inner);
+      _plain[box] = inner;
+      _boxOwner[box] = page.id;
+      return {...json..remove('body'), 'box': box};
+    }
+    return json;
+  }
+
+  void _remove(String id) {
+    _gone.add(id);
+    _pageOverlay.remove(id);
+    _bookOverlay.remove(id);
+    _revs.remove(id);
+    final wasDraft = _drafts.remove(id) != null;
+    state = _compose();
+    // After any write still queued for it, or that write would bring it
+    // back.
+    if (!wasDraft) _chain(id, () async => unawaited(_store?.remove(id)));
+  }
+
+  // ----------------------------------------------------------------- pages
+
+  /// Starts a blank page (loose, or in [notebookId]) and returns its id.
+  /// It is only written once it has a title or words.
+  String createPage({String? notebookId}) {
     final now = DateTime.now();
     final page = NotePage(
       id: _store?.newId() ?? 'local${now.microsecondsSinceEpoch}',
@@ -240,6 +463,7 @@ class Library extends Notifier<LibraryState> {
       ],
       created: now,
       edited: now,
+      notebookId: notebookId,
     );
     _drafts[page.id] = page;
     state = _compose();
@@ -248,44 +472,301 @@ class Library extends Notifier<LibraryState> {
 
   void savePage(String id, {String? title, List<Map<String, dynamic>>? body}) {
     final current = state.page(id);
-    if (current == null) return;
+    if (current == null || current.locked) return;
     // Only real changes count as an edit; opening a page to read it must
     // not move it to the top of the desk.
     final sameTitle = title == null || title == current.title;
     final sameBody =
         body == null || jsonEncode(body) == jsonEncode(current.body);
     if (sameTitle && sameBody) return;
-    final next = current.copyWith(
+    var next = current.copyWith(
       title: title,
       body: body,
       edited: DateTime.now(),
     );
-    if (next.isBlank && _drafts.containsKey(id)) {
-      _drafts[id] = next;
-      state = _compose();
-      return;
+    if (_drafts.containsKey(id)) {
+      if (next.isBlank) {
+        _drafts[id] = next;
+        state = _compose();
+        return;
+      }
+      final book = next.notebookId;
+      if (book != null) next = _bindFolio(next, book);
     }
-    _drafts.remove(id);
-    _items = [
-      for (final i in _items)
-        if (i.id != id) i,
-      next.toItem(),
-    ];
-    state = _compose();
-    unawaited(_store?.put(next.toItem()));
+    _writePage(next);
   }
 
   /// A page left with no title and no words was never really started.
   void discardIfBlank(String id) {
     final page = state.page(id);
-    if (page == null || !page.isBlank) return;
-    final wasDraft = _drafts.remove(id) != null;
-    _items = [
-      for (final i in _items)
-        if (i.id != id) i,
+    if (page == null || !page.isBlank || page.locked) return;
+    _remove(id);
+  }
+
+  /// Gives [page] the next folio of [notebookId].
+  NotePage _bindFolio(NotePage page, String notebookId) {
+    final book = _booksById[notebookId];
+    if (book == null) return page.copyWith(folio: () => null);
+    final folio = book.nextFolio;
+    _writeNotebook(book.copyWith(nextFolio: folio + 1));
+    return page.copyWith(notebookId: () => notebookId, folio: () => folio);
+  }
+
+  /// Moves pages into [notebookId], or to the Shelf when null. A sealed
+  /// loose page entering a notebook loses its seal; a page leaving a
+  /// sealed notebook arrives unsealed. Both need the seal open first.
+  void moveTo(Iterable<String> pageIds, String? notebookId) {
+    final pages = <NotePage>[
+      for (final id in pageIds)
+        if (_pagesById[id] case final p? when !p.locked) p,
+    ]..sort((a, b) => a.created.compareTo(b.created));
+    for (var page in pages) {
+      if (page.notebookId == notebookId) continue;
+      final losesSeal = page.sealed && notebookId != null;
+      page = page.copyWith(
+        notebookId: () => notebookId,
+        folio: () => null,
+        seal: losesSeal ? () => null : null,
+      );
+      if (notebookId != null) page = _bindFolio(page, notebookId);
+      _writePage(page);
+      if (losesSeal) {
+        final id = page.id;
+        unawaited(_flush().then((_) => _keys.remove(id)));
+      }
+    }
+  }
+
+  // ------------------------------------------------------------- notebooks
+
+  String createNotebook(String title, Cloth cloth) {
+    final now = DateTime.now();
+    final book = Notebook(
+      id: _store?.newId() ?? 'local${now.microsecondsSinceEpoch}',
+      title: title.trim(),
+      cloth: cloth,
+      created: now,
+    );
+    _writeNotebook(book);
+    return book.id;
+  }
+
+  /// Binds [pageIds] into a new notebook.
+  String makeNotebook(String title, Cloth cloth, Iterable<String> pageIds) {
+    final id = createNotebook(title, cloth);
+    moveTo(pageIds, id);
+    return id;
+  }
+
+  void editNotebook(String id, {String? title, Cloth? cloth}) {
+    final book = _booksById[id];
+    if (book == null) return;
+    _writeNotebook(
+      book.copyWith(
+        title: title?.trim(),
+        cloth: cloth,
+        edited: DateTime.now(),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------ pins and tags
+
+  void setPinned(String id, bool pinned) {
+    if (_booksById[id] case final book?) {
+      _writeNotebook(book.copyWith(pinned: pinned));
+    } else if (_pagesById[id] case final page? when !page.locked) {
+      _writePage(page.copyWith(pinned: pinned));
+    }
+  }
+
+  void setTags(String id, List<TagTabData> tags) {
+    if (_booksById[id] case final book?) {
+      _writeNotebook(book.copyWith(tags: tags));
+    } else if (_pagesById[id] case final page? when !page.locked) {
+      _writePage(page.copyWith(tags: tags));
+    }
+  }
+
+  /// A new tag: the next tab position along the edge, so neighbouring
+  /// tags start in different columns.
+  TagTabData newTag(String name, TabColor color) =>
+      TagTabData(name.trim(), color, state.tags.length % 5);
+
+  // -------------------------------------------------------------- basket
+
+  /// Moves a page to the Basket.
+  void deletePage(String id) {
+    final page = _pagesById[id];
+    if (page == null) return;
+    if (_drafts.containsKey(id)) return _remove(id);
+    _writePage(
+      page.copyWith(
+        deleted: () => DateTime.now(),
+        from: () => page.notebookId,
+      ),
+    );
+  }
+
+  /// Moves a notebook to the Basket. Its pages either return to the
+  /// Shelf or go with it.
+  void deleteNotebook(String id, {required bool withPages}) {
+    final book = _booksById[id];
+    if (book == null) return;
+    final pages = [
+      for (final p in _pagesById.values)
+        if (p.notebookId == id && p.deleted == null) p,
     ];
+    final now = DateTime.now();
+    if (withPages) {
+      for (final p in pages.where((p) => !p.locked)) {
+        _writePage(
+          p.copyWith(
+            deleted: () => now,
+            from: () => id,
+            withNotebook: () => id,
+          ),
+        );
+      }
+    } else {
+      moveTo([for (final p in pages) p.id], null);
+    }
+    _writeNotebook(book.copyWith(deleted: () => now));
+  }
+
+  /// Back where it was: a page to its notebook (or the Shelf if that is
+  /// gone), a notebook with the pages that went with it.
+  void restore(String id) {
+    if (_booksById[id] case final book?) {
+      _writeNotebook(book.copyWith(deleted: () => null));
+      for (final p in _pagesById.values.toList()) {
+        if (p.withNotebook != id || p.locked) continue;
+        _writePage(
+          p.copyWith(
+            deleted: () => null,
+            from: () => null,
+            withNotebook: () => null,
+          ),
+        );
+      }
+      return;
+    }
+    final page = _pagesById[id];
+    if (page == null || page.locked) return;
+    final home = _booksById[page.from];
+    final back = home != null && home.deleted == null;
+    _writePage(
+      page.copyWith(
+        deleted: () => null,
+        from: () => null,
+        withNotebook: () => null,
+        notebookId: () => back ? home.id : null,
+        folio: () => back ? page.folio : null,
+      ),
+    );
+  }
+
+  /// Gone for good: no password needed (it was given to delete it).
+  void deleteForever(String id) {
+    if (_booksById.containsKey(id)) {
+      for (final p in _pagesById.values.toList()) {
+        if (p.withNotebook == id) _remove(p.id);
+      }
+    }
+    _remove(id);
+  }
+
+  void emptyBasket() {
+    for (final e in state.basket) {
+      deleteForever(e.id);
+    }
+  }
+
+  /// Removes what has been in the Basket for 30 days.
+  void purge({DateTime? now}) {
+    final at = now ?? DateTime.now();
+    for (final e in state.basket) {
+      if (e.daysLeft(at) == 0) deleteForever(e.id);
+    }
+  }
+
+  // ----------------------------------------------------------------- seals
+
+  /// Seals a loose page or a notebook with [password], then closes it.
+  Future<void> seal(String id, String password) async {
+    final (vault, record) = await Vault.create(password);
+    _keys[id] = vault;
+    if (_booksById[id] case final book?) {
+      _writeNotebook(book.copyWith(seal: () => record));
+      for (final p in _pagesById.values.toList()) {
+        if (p.notebookId == id && !p.locked) _writePage(p);
+      }
+    } else if (_pagesById[id] case final page? when !page.locked) {
+      _writePage(page.copyWith(seal: () => record));
+    }
+    await _flush();
+    lock(id);
+  }
+
+  /// Opens a seal. False if the password isn't it.
+  Future<bool> unlock(String id, String password) async {
+    final record = _booksById[id]?.seal ?? _pagesById[id]?.seal;
+    if (record == null) return true;
+    try {
+      _keys[id] = await Vault.unlock(record, password);
+    } on WrongPassphrase {
+      return false;
+    }
+    await _openBoxes();
     state = _compose();
-    if (!wasDraft) unawaited(_store?.remove(id));
+    return true;
+  }
+
+  /// Reseals: forgets the password's key and every opened box under it.
+  void lock(String id) {
+    if (_keys.remove(id) == null) return;
+    _boxOwner.removeWhere((box, owner) {
+      if (owner != id) return false;
+      _plain.remove(box);
+      return true;
+    });
+    state = _compose();
+  }
+
+  /// Reseals everything (screen off, switching apps).
+  void lockAll() {
+    for (final id in _keys.keys.toList()) {
+      lock(id);
+    }
+  }
+
+  /// Only while open.
+  Future<void> changePassword(String id, String password) async {
+    final vault = _keys[id];
+    if (vault == null) return;
+    final record = await vault.wrapWith(password);
+    if (_booksById[id] case final book?) {
+      _writeNotebook(book.copyWith(seal: () => record));
+    } else if (_pagesById[id] case final page?) {
+      _writePage(page.copyWith(seal: () => record));
+    }
+    await _flush();
+  }
+
+  /// Only while open.
+  Future<void> removeSeal(String id) async {
+    if (!_keys.containsKey(id)) return;
+    if (_booksById[id] case final book?) {
+      _writeNotebook(book.copyWith(seal: () => null));
+      for (final p in _pagesById.values.toList()) {
+        if (p.notebookId == id && !p.locked) _writePage(p);
+      }
+    } else if (_pagesById[id] case final page?) {
+      _writePage(page.copyWith(seal: () => null));
+    }
+    await _flush();
+    _keys.remove(id);
+    state = _compose();
   }
 }
 
@@ -303,7 +784,7 @@ NotePage welcomePage(String id, DateTime now) => NotePage(
           'them.\n'
           'Drag one loose page onto another to start a notebook.\n'
           'Hold anything for more options.\n'
-          'Seal what is private, but remember the password.\n'
+          "Seal what's private, but remember the password.\n"
           'Lamplight comes on in the evening.\n'
           'You can delete this page whenever you like.\n',
     },
@@ -311,72 +792,3 @@ NotePage welcomePage(String id, DateTime now) => NotePage(
   created: now,
   edited: now,
 );
-
-const _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const _weekdays = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
-String monthName(DateTime d) => _months[d.month - 1];
-String weekdayName(DateTime d) => _weekdays[d.weekday - 1];
-
-/// "Today", "Yesterday", or "6 October".
-String dayLabel(DateTime d, {DateTime? now}) {
-  final today = now ?? DateTime.now();
-  final a = DateTime(today.year, today.month, today.day);
-  final b = DateTime(d.year, d.month, d.day);
-  final diff = a.difference(b).inDays;
-  if (diff == 0) return 'Today';
-  if (diff == 1) return 'Yesterday';
-  return '${d.day} ${monthName(d)}';
-}
-
-/// "8 October, 14:05": the title an untitled page shows.
-String dateTitle(DateTime d) =>
-    '${d.day} ${monthName(d)}, ${d.hour.toString().padLeft(2, '0')}:'
-    '${d.minute.toString().padLeft(2, '0')}';
-
-/// "edited just now", "edited 2 hours ago", "edited yesterday".
-String editedLabel(DateTime d, {DateTime? now}) {
-  final diff = (now ?? DateTime.now()).difference(d);
-  if (diff.inMinutes < 1) return 'edited just now';
-  if (diff.inMinutes < 60) {
-    return 'edited ${diff.inMinutes} min ago';
-  }
-  if (diff.inHours < 24) {
-    return 'edited ${diff.inHours} ${diff.inHours == 1 ? 'hour' : 'hours'} ago';
-  }
-  final day = dayLabel(d, now: now);
-  return 'edited ${day == 'Yesterday' ? 'yesterday' : day}';
-}
-
-/// Short form for the page margin: "now", "12 min", "2 h", "yesterday",
-/// "17 Sep".
-String editedShort(DateTime d, {DateTime? now}) {
-  final diff = (now ?? DateTime.now()).difference(d);
-  if (diff.inMinutes < 1) return 'now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes} min';
-  if (diff.inHours < 24) return '${diff.inHours} h';
-  final day = dayLabel(d, now: now);
-  if (day == 'Yesterday') return 'yesterday';
-  return '${d.day} ${monthName(d).substring(0, 3)}';
-}

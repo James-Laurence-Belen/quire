@@ -48,7 +48,9 @@ class KeyRecord {
 class Vault {
   Vault._(this._key);
 
-  static const _iterations = 310000;
+  /// PBKDF2 rounds for new records. Tests lower it; records keep their own
+  /// count, so changing it never breaks an old one.
+  static int iterations = 310000;
   static final _cipher = AesGcm.with256bits();
 
   final SecretKey _key;
@@ -60,20 +62,23 @@ class Vault {
 
   /// First use: makes a new data key and wraps it with [passphrase].
   static Future<(Vault, KeyRecord)> create(String passphrase) async {
-    final dataKey = await _cipher.newSecretKey();
+    final vault = Vault._(await _cipher.newSecretKey());
+    return (vault, await vault.wrapWith(passphrase));
+  }
+
+  /// Wraps this key with [passphrase]: the record that later unlocks it.
+  /// Changing a password rewraps the same key, so nothing else changes.
+  Future<KeyRecord> wrapWith(String passphrase) async {
     final salt = SecretKeyData.random(length: 16).bytes;
-    final kek = await _derive(passphrase, salt, _iterations);
+    final kek = await _derive(passphrase, salt, iterations);
     final box = await _cipher.encrypt(
-      await dataKey.extractBytes(),
+      await _key.extractBytes(),
       secretKey: kek,
     );
-    return (
-      Vault._(dataKey),
-      KeyRecord(
-        salt: salt,
-        iterations: _iterations,
-        wrapped: box.concatenation(),
-      ),
+    return KeyRecord(
+      salt: salt,
+      iterations: iterations,
+      wrapped: box.concatenation(),
     );
   }
 

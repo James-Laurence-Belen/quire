@@ -39,6 +39,7 @@ List<StoredItem> sampleItems([DateTime? at]) {
   const trips = TagTabData('trips', TabColor.sage, 4);
 
   var n = 0;
+  var folio = 1;
   StoredItem page(
     String title,
     DateTime when,
@@ -46,16 +47,19 @@ List<StoredItem> sampleItems([DateTime? at]) {
     List<TagTabData> tags = const [],
     bool pinned = false,
     String? notebook,
-  }) => NotePage(
-    id: 's${n++}',
-    title: title,
-    body: body,
-    created: when,
-    edited: when,
-    tags: tags,
-    pinned: pinned,
-    notebookId: notebook,
-  ).toItem();
+  }) => pageItem(
+    NotePage(
+      id: 's${n++}',
+      title: title,
+      body: body,
+      created: when,
+      edited: when,
+      tags: tags,
+      pinned: pinned,
+      notebookId: notebook,
+      folio: notebook == null ? null : folio++,
+    ),
+  );
 
   StoredItem notebook(
     String id,
@@ -72,7 +76,8 @@ List<StoredItem> sampleItems([DateTime? at]) {
       title: title,
       cloth: cloth,
       created: daysAgo(age),
-      tag: tag,
+      tags: [?tag],
+      nextFolio: 2,
     ).toJson(),
   );
 
@@ -113,3 +118,6 @@ List<StoredItem> sampleItems([DateTime? at]) {
     page('Welcome to Quire', daysAgo(10), text('Quire is a quiet notebook.')),
   ];
 }
+
+StoredItem pageItem(NotePage p) =>
+    StoredItem(id: p.id, kind: 'page', updatedAt: p.edited, data: p.toJson());
