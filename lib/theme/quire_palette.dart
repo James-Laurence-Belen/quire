@@ -24,19 +24,23 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
     required this.desk,
     required this.deskLip,
     required this.onBrass,
-    required this.sunlight,
+    required this.wall,
+    required this.wallPrint,
     required this.grain,
     required this.night,
   });
 
-  /// Daylight's window light falling across the room; none by night.
-  final Color sunlight;
+  /// The room's wall: by day a warm paper a step deeper than the sheets,
+  /// printed like a book's endpaper; by night the walnut room.
+  final Color wall;
+
+  /// The endpaper print (lattice and fleurons); none by night.
+  final Color wallPrint;
 
   /// The paper's fibre: specks at most 3% (docs/design/07 §7.6).
   final Color grain;
 
-  /// The room's edges falling into shade: warm umber by day, dark by
-  /// Lamplight.
+  /// Lamplight's darker room edges; none by day.
   final Color vignette;
 
   /// The desk below the shelves: its own plane, with a front lip.
@@ -75,7 +79,7 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
   final Color shelfEdge;
   final Color shadow;
 
-  /// Light from above: a warm white by day, the lamp's amber by night.
+  /// Lamplight's amber glow from above; none by day.
   final Color glow;
 
   /// Whether cloth and tabs use their night values.
@@ -96,12 +100,13 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
     shelf: Color(0xFFB89A6E),
     shelfEdge: Color(0xFF8F7550),
     shadow: Color(0x40281A0C),
-    glow: Color(0x9EFFF9EC),
-    vignette: Color(0x385E3F1E),
+    glow: Color(0x00FFF9EC),
+    vignette: Color(0x005E3F1E),
     desk: Color(0xFFD9C8A8),
     deskLip: Color(0xFFB59C74),
     onBrass: Color(0xFFF7F0E2),
-    sunlight: Color(0xA6FFFCF4),
+    wall: Color(0xFFE9DDC5),
+    wallPrint: Color(0xBFF4ECDC),
     grain: Color(0x0F2B211A),
     night: false,
   );
@@ -126,7 +131,8 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
     desk: Color(0xFF261A12),
     deskLip: Color(0xFF3A2819),
     onBrass: Color(0xFF1C140F),
-    sunlight: Color(0x00FFFBF2),
+    wall: Color(0xFF1C140F),
+    wallPrint: Color(0x00F4ECDC),
     grain: Color(0x00EADBC3),
     night: true,
   );
@@ -161,7 +167,8 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
       desk: mix(desk, other.desk),
       deskLip: mix(deskLip, other.deskLip),
       onBrass: mix(onBrass, other.onBrass),
-      sunlight: mix(sunlight, other.sunlight),
+      wall: mix(wall, other.wall),
+      wallPrint: mix(wallPrint, other.wallPrint),
       grain: mix(grain, other.grain),
       night: t < 0.5 ? night : other.night,
     );

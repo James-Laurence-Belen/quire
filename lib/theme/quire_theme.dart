@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'quire_palette.dart';
 
@@ -85,6 +86,10 @@ abstract final class QuireTheme {
         foregroundColor: p.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
+        // Status bar icons in ink by day, paper by night.
+        systemOverlayStyle: p.night
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         titleTextStyle: caslon(
           24,
           weight: 600,
