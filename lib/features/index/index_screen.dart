@@ -163,7 +163,9 @@ class _IndexScreenState extends ConsumerState<IndexScreen> {
                 title: nb.title,
                 titleSpan: _marked(nb.title, p),
                 sealed: nb.sealed,
-                detail: nb.tags.map((t) => t.name).join(', ').ifEmpty(null),
+                detail: nb.tags.isEmpty
+                    ? null
+                    : nb.tags.map((t) => t.name).join(', '),
                 leading: Container(
                   width: 12,
                   height: 30,
@@ -191,8 +193,4 @@ class _IndexScreenState extends ConsumerState<IndexScreen> {
       ),
     );
   }
-}
-
-extension on String {
-  String? ifEmpty(String? other) => isEmpty ? other : this;
 }
