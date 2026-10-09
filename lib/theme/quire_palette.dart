@@ -24,10 +24,19 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
     required this.desk,
     required this.deskLip,
     required this.onBrass,
+    required this.sunlight,
+    required this.grain,
     required this.night,
   });
 
-  /// Lamplight's darker room edges; transparent by day.
+  /// Daylight's window light falling across the room; none by night.
+  final Color sunlight;
+
+  /// The paper's fibre: specks at most 3% (docs/design/07 §7.6).
+  final Color grain;
+
+  /// The room's edges falling into shade: warm umber by day, dark by
+  /// Lamplight.
   final Color vignette;
 
   /// The desk below the shelves: its own plane, with a front lip.
@@ -66,7 +75,7 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
   final Color shelfEdge;
   final Color shadow;
 
-  /// Lamplight's warm glow from the top; transparent by day.
+  /// Light from above: a warm white by day, the lamp's amber by night.
   final Color glow;
 
   /// Whether cloth and tabs use their night values.
@@ -87,11 +96,13 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
     shelf: Color(0xFFB89A6E),
     shelfEdge: Color(0xFF8F7550),
     shadow: Color(0x40281A0C),
-    glow: Color(0x00ECA450),
-    vignette: Color(0x00000000),
+    glow: Color(0x9EFFF9EC),
+    vignette: Color(0x385E3F1E),
     desk: Color(0xFFD9C8A8),
     deskLip: Color(0xFFB59C74),
     onBrass: Color(0xFFF7F0E2),
+    sunlight: Color(0xA6FFFCF4),
+    grain: Color(0x0F2B211A),
     night: false,
   );
 
@@ -115,6 +126,8 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
     desk: Color(0xFF261A12),
     deskLip: Color(0xFF3A2819),
     onBrass: Color(0xFF1C140F),
+    sunlight: Color(0x00FFFBF2),
+    grain: Color(0x00EADBC3),
     night: true,
   );
 
@@ -148,6 +161,8 @@ class QuirePalette extends ThemeExtension<QuirePalette> {
       desk: mix(desk, other.desk),
       deskLip: mix(deskLip, other.deskLip),
       onBrass: mix(onBrass, other.onBrass),
+      sunlight: mix(sunlight, other.sunlight),
+      grain: mix(grain, other.grain),
       night: t < 0.5 ? night : other.night,
     );
   }

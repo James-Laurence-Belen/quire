@@ -293,7 +293,7 @@ The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry t
 - **Rule** and **Faded-Rose Margin** (`rule`, `margin-line`): the 30px ruling and the ledger margin on sheets. The margin is pale and pink-leaning so it never reads as seal red.
 - **Binding Thread** (`thread`): stitched dividers.
 - **Shelf** / **Shelf Edge**, **Desk** / **Desk Lip**: the furniture planes. Boards get a darker front edge, and the desk gets a 5px top lip.
-- **Glow** and **Vignette** (Lamplight only; transparent by day): a radial amber glow centered above the screen top and darker room edges from 62% radius outward.
+- **Glow**, **Vignette**, **Sunlight** and **Grain**: the room's light. By day it is a sunlit room: a warm white glow from above (`glow`), two soft-edged shafts of window light falling from the upper left (`sunlight`, fading as they fall), umber shade only at the far edges away from the window (`vignette`, kept clear of text so soft ink stays at 4.5:1 or better), and the paper's fibre as faint specks (`grain`). By Lamplight an amber glow centred above the screen top and darker room edges from 62% radius outward; no shafts, no grain.
 
 ### Named Rules
 **The Wax Only Rule.** Seal red appears on wax seals and nowhere else. That includes error states, which render in ink. Burgundy cloth and the rose and clay tabs are cloth and paper, not seal red, and they stay muted or dark.
