@@ -145,7 +145,7 @@ class Organize {
             _MenuHeading(page.displayTitle, sealed: page.sealed),
             SheetAction(
               label: page.pinned ? 'Unpin' : 'Pin',
-              leading: const Paperclip(height: 24),
+              leading: const Paperclip(height: 24, semanticLabel: null),
               onTap: () => pick('pin'),
             ),
             SheetAction(
@@ -257,7 +257,7 @@ class Organize {
             _MenuHeading(book.title, sealed: book.sealed),
             SheetAction(
               label: book.pinned ? 'Unpin' : 'Pin',
-              leading: const Paperclip(height: 24),
+              leading: const Paperclip(height: 24, semanticLabel: null),
               onTap: () => pick('pin'),
             ),
             SheetAction(

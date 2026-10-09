@@ -438,7 +438,9 @@ class ItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     final theme = Theme.of(context);
-    return MergeSemantics(
+    // The row reads as one item; its trailing controls (Restore, a menu)
+    // stay separate so TalkBack can reach each of them.
+    final row = MergeSemantics(
       child: Semantics(
         label: semanticLabel,
         button: onTap != null,
@@ -448,7 +450,12 @@ class ItemRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 60),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 12, 10),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                10,
+                trailing == null ? 12 : 4,
+                10,
+              ),
               child: Row(
                 children: [
                   if (leading != null) ...[
@@ -481,12 +488,21 @@ class ItemRow extends StatelessWidget {
                     const SizedBox(width: 8),
                     const WaxSeal(size: 24),
                   ],
-                  ?trailing,
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+    if (trailing == null) return row;
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Row(
+        children: [
+          Expanded(child: row),
+          trailing!,
+        ],
       ),
     );
   }

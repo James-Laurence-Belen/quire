@@ -116,19 +116,23 @@ class _WaxSealPainter extends CustomPainter {
 
 /// Brass paperclip: the pin.
 class Paperclip extends StatelessWidget {
-  const Paperclip({super.key, this.height = 30});
+  const Paperclip({super.key, this.height = 30, this.semanticLabel = 'Pinned'});
 
   final double height;
 
+  /// Null where the clip is only an icon (the Pin menu row), so it never
+  /// claims an item is pinned when it isn't.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: 'Pinned',
-      child: CustomPaint(
-        size: Size(height * 14 / 31, height),
-        painter: _PaperclipPainter(QuirePalette.of(context).brass),
-      ),
+    final clip = CustomPaint(
+      size: Size(height * 14 / 31, height),
+      painter: _PaperclipPainter(QuirePalette.of(context).brass),
     );
+    return semanticLabel == null
+        ? ExcludeSemantics(child: clip)
+        : Semantics(label: semanticLabel, child: clip);
   }
 }
 

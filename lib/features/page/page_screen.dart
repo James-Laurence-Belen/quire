@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -123,7 +124,7 @@ class _PageScreenState extends ConsumerState<PageScreen>
     _debounce?.cancel();
     _library.savePage(
       widget.pageId,
-      title: _title.text.trim(),
+      title: _title.text.replaceAll(RegExp(r'\s*[\r\n]+\s*'), ' ').trim(),
       body: _quill.document.toDelta().toJson().cast<Map<String, dynamic>>(),
     );
   }
@@ -307,7 +308,18 @@ class _PageScreenState extends ConsumerState<PageScreen>
                                         controller: _title,
                                         focusNode: _titleFocus,
                                         maxLength: 120,
+                                        // Wraps, but is one line of text:
+                                        // a plain (not multiline) keyboard
+                                        // makes Enter move to the body, and
+                                        // pasted line breaks become spaces.
                                         maxLines: null,
+                                        keyboardType: TextInputType.text,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.deny(
+                                            RegExp(r'[\r\n]+'),
+                                            replacementString: ' ',
+                                          ),
+                                        ],
                                         textInputAction: TextInputAction.next,
                                         onSubmitted: (_) =>
                                             _editorFocus.requestFocus(),
