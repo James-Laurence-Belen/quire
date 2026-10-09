@@ -172,6 +172,10 @@ class Library extends Notifier<LibraryState> {
   /// Writes per item, in order.
   final _chains = <String, Future<void>>{};
 
+  /// Stored data of locked pages changed here (their place only), until
+  /// the store echoes it.
+  final _patched = <String, Map<String, dynamic>>{};
+
   Map<String, NotePage> _pagesById = const {};
   Map<String, Notebook> _booksById = const {};
   var _ready = false;
@@ -189,6 +193,7 @@ class Library extends Notifier<LibraryState> {
     _closing.clear();
     _plain.clear();
     _boxOwner.clear();
+    _patched.clear();
     _gone.clear();
     _chains.clear();
     final store = ref.watch(noteStoreProvider);
@@ -203,6 +208,7 @@ class Library extends Notifier<LibraryState> {
           _revs.remove(i.id);
           _pageOverlay.remove(i.id);
           _bookOverlay.remove(i.id);
+          _patched.remove(i.id);
         }
       }
       _gone.removeWhere((id) => !items.any((i) => i.id == id));
@@ -369,8 +375,47 @@ class Library extends Notifier<LibraryState> {
 
   void _writePage(NotePage page) {
     _drafts.remove(page.id);
+    _patched.remove(page.id);
     _pageOverlay[page.id] = page;
     _write(page.id, 'page', () => _encodePage(page));
+  }
+
+  /// Whether [page]'s contents can't be written now: it is locked, or its
+  /// seal (its own or its notebook's) has closed since it was read.
+  bool _shut(NotePage page) {
+    if (page.locked) return true;
+    final book = _booksById[page.notebookId];
+    if (book != null && book.sealed) return !_keys.containsKey(book.id);
+    return page.seal != null && !_keys.containsKey(page.id);
+  }
+
+  /// Moves a locked page in or out of the Basket without its password:
+  /// only its place, which is outside its box, changes.
+  void _writeLocked(
+    NotePage page, {
+    required DateTime? deleted,
+    required String? from,
+    required String? withNotebook,
+  }) {
+    final stored =
+        _patched[page.id] ??
+        _items.where((i) => i.id == page.id).firstOrNull?.data;
+    // Locked pages only ever come from the store; never write a page
+    // whose sealed contents aren't in hand.
+    if (stored == null) return;
+    final data = {...stored}..remove('rev');
+    void place(String key, Object? value) =>
+        value == null ? data.remove(key) : data[key] = value;
+    place('deleted', deleted?.millisecondsSinceEpoch);
+    place('from', from);
+    place('with', withNotebook);
+    _patched[page.id] = data;
+    _pageOverlay[page.id] = page.copyWith(
+      deleted: () => deleted,
+      from: () => from,
+      withNotebook: () => withNotebook,
+    );
+    _write(page.id, 'page', () async => Map.of(data));
   }
 
   void _writeNotebook(Notebook notebook) {
@@ -588,13 +633,22 @@ class Library extends Notifier<LibraryState> {
     final page = _pagesById[id];
     if (page == null) return;
     if (_drafts.containsKey(id)) return _remove(id);
+    if (_shut(page)) {
+      return _writeLocked(
+        page,
+        deleted: DateTime.now(),
+        from: page.notebookId,
+        withNotebook: null,
+      );
+    }
     _writePage(
       page.copyWith(deleted: () => DateTime.now(), from: () => page.notebookId),
     );
   }
 
   /// Moves a notebook to the Basket. Its pages either return to the
-  /// Shelf or go with it.
+  /// Shelf or go with it. Going with it needs no password, even sealed;
+  /// returning them unseals them, so a sealed notebook must be open.
   void deleteNotebook(String id, {required bool withPages}) {
     final book = _booksById[id];
     if (book == null) return;
@@ -604,16 +658,23 @@ class Library extends Notifier<LibraryState> {
     ];
     final now = DateTime.now();
     if (withPages) {
-      for (final p in pages.where((p) => !p.locked)) {
-        _writePage(
-          p.copyWith(
-            deleted: () => now,
-            from: () => id,
-            withNotebook: () => id,
-          ),
-        );
+      for (final p in pages) {
+        if (_shut(p)) {
+          _writeLocked(p, deleted: now, from: id, withNotebook: id);
+        } else {
+          _writePage(
+            p.copyWith(
+              deleted: () => now,
+              from: () => id,
+              withNotebook: () => id,
+            ),
+          );
+        }
       }
     } else {
+      if (pages.any(_shut)) {
+        throw StateError('Open the seal to return its pages to the Shelf');
+      }
       moveTo([for (final p in pages) p.id], null);
     }
     _writeNotebook(book.copyWith(deleted: () => now));
@@ -625,14 +686,18 @@ class Library extends Notifier<LibraryState> {
     if (_booksById[id] case final book?) {
       _writeNotebook(book.copyWith(deleted: () => null));
       for (final p in _pagesById.values.toList()) {
-        if (p.withNotebook != id || p.locked) continue;
-        _writePage(
-          p.copyWith(
-            deleted: () => null,
-            from: () => null,
-            withNotebook: () => null,
-          ),
-        );
+        if (p.withNotebook != id) continue;
+        if (_shut(p)) {
+          _writeLocked(p, deleted: null, from: null, withNotebook: null);
+        } else {
+          _writePage(
+            p.copyWith(
+              deleted: () => null,
+              from: () => null,
+              withNotebook: () => null,
+            ),
+          );
+        }
       }
       return;
     }
@@ -680,7 +745,16 @@ class Library extends Notifier<LibraryState> {
   void putBack({Notebook? notebook, Iterable<NotePage> pages = const []}) {
     if (notebook != null) _writeNotebook(notebook);
     for (final p in pages) {
-      if (!p.locked) _writePage(p);
+      if (_shut(p)) {
+        _writeLocked(
+          p,
+          deleted: p.deleted,
+          from: p.from,
+          withNotebook: p.withNotebook,
+        );
+      } else {
+        _writePage(p);
+      }
     }
   }
 

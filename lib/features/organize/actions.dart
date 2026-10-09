@@ -401,52 +401,47 @@ Future<void> makeNotebook(
   });
 }
 
+/// To the Basket, with an Undo slip. No password needed, even sealed:
+/// a sealed page stays sealed in the Basket, and restoring it asks.
 Future<void> deletePages(
   BuildContext context,
   WidgetRef ref,
   List<NotePage> pages,
 ) async {
-  final ids = {
-    for (final p in pages)
-      if (p.sealed) p.id: p.displayTitle,
-  };
   final messenger = ScaffoldMessenger.of(context);
-  await _withAccess(
-    context,
-    ref,
-    ids,
-    () async {
-      for (final p in pages) {
-        _lib(ref).deletePage(p.id);
-      }
-    },
-    // Undo needs no password, so sealed pages stay open until the slip
-    // goes.
-    until: () => _undoSlip(messenger, () => _lib(ref).putBack(pages: pages)),
-  );
+  for (final p in pages) {
+    _lib(ref).deletePage(p.id);
+  }
+  await _undoSlip(messenger, () => _lib(ref).putBack(pages: pages));
 }
 
+/// W15. Deleting a notebook with its pages needs no password, even sealed;
+/// returning its pages to the Shelf unseals them, so that asks for it.
 Future<void> deleteNotebook(
   BuildContext context,
   WidgetRef ref,
   Notebook book,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
+  final library = ref.read(libraryProvider);
+  final now = library.notebook(book.id) ?? book;
+  final how = await showDeleteNotebookSheet(
+    context,
+    now,
+    showCount: !now.sealed || library.isOpen(now.id),
+  );
+  if (how == null || !context.mounted) return;
+  final withPages = how == NotebookDeletion.withPages;
   await _withAccess(
     context,
     ref,
-    {if (book.sealed) book.id: book.title},
+    {if (!withPages && now.sealed) now.id: now.title},
     () async {
-      final now = ref.read(libraryProvider).notebook(book.id) ?? book;
-      final how = await showDeleteNotebookSheet(context, now);
-      if (how == null) return;
       final pages = [
         for (final p in ref.read(libraryProvider).pages)
-          if (p.notebookId == book.id) p,
+          if (p.notebookId == now.id) p,
       ];
-      _lib(
-        ref,
-      ).deleteNotebook(book.id, withPages: how == NotebookDeletion.withPages);
+      _lib(ref).deleteNotebook(now.id, withPages: withPages);
       await _undoSlip(
         messenger,
         () => _lib(ref).putBack(notebook: now, pages: pages),

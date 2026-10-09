@@ -477,23 +477,32 @@ class _SwatchRows extends StatelessWidget {
 /// W15: what happens to a notebook's pages.
 enum NotebookDeletion { returnPages, withPages }
 
+/// [showCount] is false for a sealed notebook that is closed: its size
+/// isn't shown without its password.
 Future<NotebookDeletion?> showDeleteNotebookSheet(
   BuildContext context,
-  Notebook notebook,
-) => showPaperSheet<NotebookDeletion>(
+  Notebook notebook, {
+  bool showCount = true,
+}) => showPaperSheet<NotebookDeletion>(
   context,
   builder: (sheet) {
     final n = notebook.pages;
+    final choose = n > 0 || !showCount;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SheetTitle('Delete "${notebook.title}"?'),
         const SizedBox(height: 8),
         SheetNote(
-          n == 0 ? "It's empty." : 'It has $n ${n == 1 ? 'page' : 'pages'}.',
+          !showCount
+              ? 'Deleted with it, its pages stay sealed. Returning them to '
+                    'the Shelf asks for the password.'
+              : n == 0
+              ? "It's empty."
+              : 'It has $n ${n == 1 ? 'page' : 'pages'}.',
         ),
         const SizedBox(height: 22),
-        if (n > 0) ...[
+        if (choose) ...[
           InkOutlineButton(
             label: 'Return pages to Shelf',
             onPressed: () =>

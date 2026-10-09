@@ -17,7 +17,8 @@ void main() {
   late ProviderContainer c;
   Library lib() => c.read(libraryProvider.notifier);
   LibraryState s() => c.read(libraryProvider);
-  Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 20));
 
   /// What the store holds, as text: what a stranger with the database
   /// (but not the person's vault) would see after it decrypts.
@@ -57,10 +58,7 @@ void main() {
       lib().moveTo([second.id], null);
       lib().moveTo([idOf('Welcome to Quire')], nb);
       await settle();
-      expect(
-        s().pagesIn(nb).map((p) => p.folio).toSet(),
-        {1, 3},
-      );
+      expect(s().pagesIn(nb).map((p) => p.folio).toSet(), {1, 3});
       expect(s().page(second.id)!.folio, isNull);
     });
 
@@ -232,6 +230,115 @@ void main() {
     });
   });
 
+  group('deleting without the password', () {
+    test('a closed sealed page goes to the Basket still sealed', () async {
+      final id = idOf('Birthday ideas for Mum');
+      await lib().seal(id, 'pw');
+      await settle();
+      lib().deletePage(id);
+      await settle();
+      expect(s().page(id), isNull);
+      final entry = s().basket.single;
+      expect(entry.title, 'Birthday ideas for Mum');
+      expect(entry.sealed, isTrue);
+      expect(await stored(), isNot(contains('scarf')));
+
+      // Restoring it still asks: without the seal open, nothing happens.
+      lib().restore(id);
+      await settle();
+      expect(s().page(id), isNull);
+      await lib().unlock(id, 'pw');
+      lib().restore(id);
+      await settle();
+      expect(s().page(id)!.plainText, contains('scarf'));
+    });
+
+    test('undo brings a closed sealed page straight back', () async {
+      final id = idOf('Birthday ideas for Mum');
+      await lib().seal(id, 'pw');
+      await settle();
+      final before = s().page(id)!;
+      lib().deletePage(id);
+      lib().putBack(pages: [before]);
+      await settle();
+      expect(s().page(id)!.locked, isTrue);
+      expect(s().basket, isEmpty);
+    });
+
+    test(
+      'a closed sealed notebook goes with its pages, nothing left behind',
+      () async {
+        await lib().seal('n0', 'pw');
+        await settle();
+        lib().deleteNotebook('n0', withPages: true);
+        await settle();
+        expect(s().notebook('n0'), isNull);
+        expect(s().pages.where((p) => p.notebookId == 'n0'), isEmpty);
+        expect(s().basket.single.pages, 1);
+        expect(await stored(), isNot(contains('Lisbon')));
+
+        lib().deleteForever('n0');
+        await settle();
+        final left = await store.watch().first;
+        expect(
+          left.where((i) => i.id == 'n0' || i.data['notebook'] == 'n0'),
+          isEmpty,
+        );
+      },
+    );
+
+    test('a deleted sealed notebook comes back whole with undo', () async {
+      await lib().seal('n0', 'pw');
+      await settle();
+      final book = s().notebook('n0')!;
+      final pages = [
+        for (final p in s().pages)
+          if (p.notebookId == 'n0') p,
+      ];
+      lib().deleteNotebook('n0', withPages: true);
+      lib().putBack(notebook: book, pages: pages);
+      await settle();
+      expect(s().notebook('n0'), isNotNull);
+      await lib().unlock('n0', 'pw');
+      expect(s().pagesIn('n0').single.title, 'Lisbon, day 3');
+    });
+
+    test(
+      "returning a closed sealed notebook's pages needs the seal open",
+      () async {
+        await lib().seal('n0', 'pw');
+        await settle();
+        expect(
+          () => lib().deleteNotebook('n0', withPages: false),
+          throwsStateError,
+        );
+        await lib().unlock('n0', 'pw');
+        lib().deleteNotebook('n0', withPages: false);
+        await settle();
+        expect(s().loose.any((p) => p.title == 'Lisbon, day 3'), isTrue);
+      },
+    );
+
+    test(
+      'an open sealed page deleted then resealed can still be undone',
+      () async {
+        final id = idOf('Grocery list');
+        await lib().seal(id, 'pw');
+        await lib().unlock(id, 'pw');
+        final open = s().page(id)!;
+        lib().deletePage(id);
+        lib().lock(id);
+        await settle();
+        lib().putBack(pages: [open]);
+        await settle();
+        expect(s().page(id), isNotNull);
+        expect(s().basket, isEmpty);
+        await lib().unlock(id, 'pw');
+        expect(s().page(id)!.plainText, contains('Sourdough'));
+      },
+    );
+  });
+
   group('index', () {
     test('finds titles, words and tags', () {
       expect(
@@ -246,15 +353,18 @@ void main() {
       );
     });
 
-    test('sealed pages match by title only; sealed notebooks not at all', () async {
-      final id = idOf('Birthday ideas for Mum');
-      await lib().seal(id, 'pw');
-      await lib().seal('n0', 'pw');
-      await settle();
-      expect(searchLibrary(s(), 'scarf').pages, isEmpty);
-      expect(searchLibrary(s(), 'birthday').pages.single.id, id);
-      await lib().unlock('n0', 'pw');
-      expect(searchLibrary(s(), 'lisbon').pages, isEmpty);
-    });
+    test(
+      'sealed pages match by title only; sealed notebooks not at all',
+      () async {
+        final id = idOf('Birthday ideas for Mum');
+        await lib().seal(id, 'pw');
+        await lib().seal('n0', 'pw');
+        await settle();
+        expect(searchLibrary(s(), 'scarf').pages, isEmpty);
+        expect(searchLibrary(s(), 'birthday').pages.single.id, id);
+        await lib().unlock('n0', 'pw');
+        expect(searchLibrary(s(), 'lisbon').pages, isEmpty);
+      },
+    );
   });
 }
