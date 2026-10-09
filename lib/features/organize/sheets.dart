@@ -32,8 +32,6 @@ class _Buttons extends StatelessWidget {
   );
 }
 
-// ------------------------------------------------------------------ seal
-
 /// W8: seal an item with a new password (or change it while open).
 /// Seals inside the sheet, so it stays up while the key is made.
 Future<bool> showSealSheet(
@@ -284,8 +282,6 @@ class _UnsealSheetState extends ConsumerState<_UnsealSheet>
   }
 }
 
-// -------------------------------------------------------------- notebook
-
 /// W14: name and cloth for a new notebook, or editing one.
 Future<(String, Cloth)?> showNotebookSheet(
   BuildContext context, {
@@ -525,8 +521,6 @@ Future<NotebookDeletion?> showDeleteNotebookSheet(
   },
 );
 
-// ------------------------------------------------------------------ tags
-
 const tabColorNames = {
   TabColor.ochre: 'Ochre',
   TabColor.sage: 'Sage',
@@ -558,17 +552,21 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
   static const maxName = 24;
 
   late final _chosen = [...widget.current];
-  late final _known = <TagTabData>[
-    ...ref.read(libraryProvider).tags,
-    for (final t in widget.current)
-      if (!ref.read(libraryProvider).tags.any((k) => k.name == t.name)) t,
-  ];
+
+  /// Every tag in the library, plus this item's own.
+  late final List<TagTabData> _known;
   final _name = TextEditingController();
   var _color = TabColor.ochre;
 
   @override
   void initState() {
     super.initState();
+    final tags = ref.read(libraryProvider).tags;
+    _known = [
+      ...tags,
+      for (final t in widget.current)
+        if (!tags.any((k) => k.name == t.name)) t,
+    ];
     _name.addListener(() => setState(() {}));
   }
 
@@ -691,8 +689,6 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
   }
 }
 
-// ---------------------------------------------------------------- move to
-
 /// Where to: a notebook's id, or [shelf].
 const shelf = '';
 
@@ -762,8 +758,6 @@ class _ClothMark extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------- confirm
-
 /// Confirms a permanent action.
 Future<bool> confirm(
   BuildContext context, {
@@ -780,23 +774,7 @@ Future<bool> confirm(
         const SizedBox(height: 8),
         SheetNote(message),
         const SizedBox(height: 22),
-        Row(
-          children: [
-            Expanded(
-              child: QuietButton(
-                label: 'Cancel',
-                onPressed: () => Navigator.of(sheet).pop(false),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: InkButton(
-                label: action,
-                onPressed: () => Navigator.of(sheet).pop(true),
-              ),
-            ),
-          ],
-        ),
+        _Buttons(action: action, onAction: () => Navigator.of(sheet).pop(true)),
       ],
     ),
   );
