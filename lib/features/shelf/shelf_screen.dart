@@ -332,10 +332,11 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
         final rows = _shelfRows(books, inner);
         return Column(
           children: [
-            for (final row in rows)
+            for (final (i, row) in rows.indexed)
               _Shelf(
                 repaintAlone: true,
                 inCase: true,
+                first: i == 0,
                 children: [
                   for (final (j, nb) in row.indexed)
                     _spine(
@@ -578,8 +579,12 @@ class _Shelf extends StatelessWidget {
     required this.children,
     this.inCase = false,
     this.repaintAlone = false,
+    this.first = false,
     this.scrollable = false,
   });
+
+  /// The case's top row: the top rail above it casts its own shadow.
+  final bool first;
 
   /// Paint this row in its own layer, so scrolling doesn't repaint books.
   final bool repaintAlone;
@@ -637,10 +642,11 @@ class _Shelf extends StatelessWidget {
             left: boardInset,
             right: boardInset,
             bottom: 0,
-            child: const ShelfBoard(),
+            // Free-standing (the Pinned shelf), its right end shows.
+            child: ShelfBoard(endCap: !inCase),
           ),
           // Inside the case, the shelf above casts a shadow on the back.
-          if (inCase)
+          if (inCase && !first)
             Positioned(
               left: 0,
               right: 0,
@@ -682,14 +688,17 @@ class _Shelf extends StatelessWidget {
   }
 }
 
-/// The bookcase the notebooks stand in: uprights of the shelf's own wood
-/// either side, and a shadowed back so the books stand forward of it.
+/// The bookcase the notebooks stand in, drawn in the books' own
+/// perspective (seen from slightly above and to the right; depth runs up
+/// [ShelfBoard.depth] and right [ShelfBoard.slant]). Its top and outer
+/// right side show; inside, the left wall runs back into shade and the
+/// back sits a step deeper than the front, so the books stand in it.
 class _Bookcase extends StatelessWidget {
   const _Bookcase({required this.child});
 
   final Widget child;
 
-  /// Width of each upright.
+  /// Width of the uprights' and top rail's front faces.
   static const side = 9.0;
 
   /// From the case's outer edge to where the books start.
@@ -699,39 +708,181 @@ class _Bookcase extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ShelfScreen.gutter - 8),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // The case's back, a step deeper than the room: solid board, so
-          // the wall's print never shows through it.
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                Color.alphaBlend(p.shadow, p.shelfEdge.withValues(alpha: 0.42)),
-                p.wall,
-              ),
-              Color.alphaBlend(p.shelfEdge.withValues(alpha: 0.24), p.wall),
-            ],
-          ),
-          border: Border(
-            left: BorderSide(color: p.shelf, width: side),
-            right: BorderSide(color: p.shelfEdge, width: side),
-            top: BorderSide(color: p.shelf, width: side),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: p.shadow,
-              offset: const Offset(0, 6),
-              blurRadius: 10,
-            ),
-          ],
+      // Room above for the case's top, and to the right for its side.
+      padding: const EdgeInsets.fromLTRB(
+        ShelfScreen.gutter - 8,
+        ShelfBoard.depth,
+        ShelfScreen.gutter - 8 + ShelfBoard.slant,
+        0,
+      ),
+      child: CustomPaint(
+        painter: _CaseInside(p),
+        foregroundPainter: _CaseFrame(p),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(side, side + 10, side, 0),
+          child: child,
         ),
-        child: Padding(padding: const EdgeInsets.only(top: 10), child: child),
       ),
     );
   }
+}
+
+/// Behind the shelves: the case's cast shadow, its back, and the inner
+/// left wall running back into the case.
+class _CaseInside extends CustomPainter {
+  _CaseInside(this.p);
+
+  final QuirePalette p;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const t = _Bookcase.side;
+    const s = ShelfBoard.slant;
+    const d = ShelfBoard.depth;
+    final w = size.width;
+    final h = size.height;
+
+    // The whole case, side included, casts its shadow on the wall.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 6)
+        ..lineTo(w, 6)
+        ..lineTo(w + s, 6 - d)
+        ..lineTo(w + s, h + 6 - d)
+        ..lineTo(w, h + 6)
+        ..lineTo(0, h + 6)
+        ..close(),
+      Paint()
+        ..color = p.shadow
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+
+    // The back: solid board, darker high up under the top.
+    final back = Rect.fromLTRB(t, t, w - t, h);
+    canvas.drawRect(
+      back,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.alphaBlend(
+              Color.alphaBlend(p.shadow, p.shelfEdge.withValues(alpha: 0.42)),
+              p.wall,
+            ),
+            Color.alphaBlend(p.shelfEdge.withValues(alpha: 0.24), p.wall),
+          ],
+        ).createShader(back),
+    );
+
+    // The top rail's shadow down the back, from right under the rail.
+    final railShadow = Rect.fromLTRB(t, t, w - t, t + 44);
+    canvas.drawRect(
+      railShadow,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [p.shadow, p.shadow.withValues(alpha: 0)],
+        ).createShader(railShadow),
+    );
+
+    // The inner left wall, seen running back: lit at its front edge,
+    // falling into shade where it meets the back.
+    final wall = Rect.fromLTRB(t, t, t + s, h);
+    canvas.drawRect(
+      wall,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [
+            Color.lerp(p.shelf, p.shelfEdge, 0.35)!,
+            Color.alphaBlend(p.shadow, p.shelfEdge),
+          ],
+        ).createShader(wall),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CaseInside old) => old.p != p;
+}
+
+/// In front of the shelves: the uprights' and top rail's front faces, the
+/// case's top surface above them, and its outer right side.
+class _CaseFrame extends CustomPainter {
+  _CaseFrame(this.p);
+
+  final QuirePalette p;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const t = _Bookcase.side;
+    const s = ShelfBoard.slant;
+    const d = ShelfBoard.depth;
+    final w = size.width;
+    final h = size.height;
+
+    // Top surface, catching the light.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..lineTo(w, 0)
+        ..lineTo(w + s, -d)
+        ..lineTo(s, -d)
+        ..close(),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(p.shelf, p.shelfEdge, 0.25)!,
+            Color.lerp(p.shelf, Colors.white, 0.18)!,
+          ],
+        ).createShader(const Rect.fromLTWH(0, -d, 1, d)),
+    );
+
+    // Outer right side, turned away from the light.
+    canvas.drawPath(
+      Path()
+        ..moveTo(w, 0)
+        ..lineTo(w + s, -d)
+        ..lineTo(w + s, h - d)
+        ..lineTo(w, h)
+        ..close(),
+      Paint()..color = Color.lerp(p.shelfEdge, Colors.black, 0.15)!,
+    );
+
+    // Front faces: two uprights and the top rail, one piece of wood.
+    final front = Paint()..color = p.shelf;
+    canvas
+      ..drawRect(Rect.fromLTWH(0, 0, t, h), front)
+      ..drawRect(Rect.fromLTWH(w - t, 0, t, h), front)
+      ..drawRect(Rect.fromLTWH(0, 0, w, t), front);
+
+    // Arrises: where the top meets the front catches the light; the inner
+    // edges of the frame step back into the case.
+    canvas
+      ..drawLine(
+        const Offset(0, 0.5),
+        Offset(w, 0.5),
+        Paint()
+          ..color = Color.lerp(p.shelf, Colors.white, 0.3)!
+          ..strokeWidth = 1,
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(t - 0.5, h)
+          ..lineTo(t - 0.5, t - 0.5)
+          ..lineTo(w - t + 0.5, t - 0.5)
+          ..lineTo(w - t + 0.5, h),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = p.shelfEdge.withValues(alpha: 0.7)
+          ..strokeWidth = 1,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CaseFrame old) => old.p != p;
 }
 
 /// A plain, quiet line for an empty shelf or desk.

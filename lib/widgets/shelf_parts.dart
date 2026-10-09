@@ -7,59 +7,109 @@ import '../theme/quire_palette.dart';
 import '../theme/quire_theme.dart';
 import 'book_objects.dart';
 
-/// A shelf board in depth: its top surface running back into the case,
-/// then its front edge and the shadow it casts below. Things stand on the
-/// top surface.
+/// A shelf board in depth, seen as the books are: from slightly above and
+/// to the right, so going back into the case moves up [depth] and right
+/// [slant]. Its top surface is a parallelogram running back, then its
+/// front edge, then the shadow it casts. A free-standing board ([endCap])
+/// also shows its right end. Things stand on the top surface.
 class ShelfBoard extends StatelessWidget {
-  const ShelfBoard({super.key});
+  const ShelfBoard({super.key, this.endCap = false});
 
-  /// The top surface, seen from slightly above.
+  /// How far the top surface rises as it runs back.
   static const depth = 9.0;
+
+  /// How far it shifts right as it runs back (the books' 5 : 9).
+  static const slant = 5.0;
 
   /// The front edge.
   static const front = 9.0;
 
+  final bool endCap;
+
   @override
-  Widget build(BuildContext context) {
-    final p = QuirePalette.of(context);
-    return ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Top surface: darker at the back, catching the light at the
-          // front lip.
-          Container(
-            height: depth,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.lerp(p.shelf, p.shelfEdge, 0.55)!,
-                  Color.lerp(p.shelf, Colors.white, 0.12)!,
-                ],
-              ),
-            ),
-          ),
-          Container(
-            height: front,
-            decoration: BoxDecoration(
-              color: p.shelf,
-              border: Border(bottom: BorderSide(color: p.shelfEdge, width: 3)),
-              boxShadow: [
-                BoxShadow(
-                  color: p.shadow,
-                  offset: const Offset(0, 5),
-                  blurRadius: 7,
-                ),
-              ],
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: depth + front,
+      child: CustomPaint(
+        painter: _BoardPainter(QuirePalette.of(context), endCap: endCap),
+        size: Size.infinite,
       ),
+    ),
+  );
+}
+
+class _BoardPainter extends CustomPainter {
+  _BoardPainter(this.p, {required this.endCap});
+
+  final QuirePalette p;
+  final bool endCap;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const d = ShelfBoard.depth;
+    const s = ShelfBoard.slant;
+    const f = ShelfBoard.front;
+    final w = size.width;
+
+    // The shadow it casts on what is below.
+    canvas.drawRect(
+      Rect.fromLTWH(2, d + f - 2, w, 6),
+      Paint()
+        ..color = p.shadow
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+
+    // Top surface: darker at the back, catching the light at the lip.
+    final top = Path()
+      ..moveTo(0, d)
+      ..lineTo(w, d)
+      ..lineTo(w + s, 0)
+      ..lineTo(s, 0)
+      ..close();
+    canvas.drawPath(
+      top,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(p.shelf, p.shelfEdge, 0.55)!,
+            Color.lerp(p.shelf, Colors.white, 0.14)!,
+          ],
+        ).createShader(const Rect.fromLTWH(0, 0, 1, d)),
+    );
+
+    // Its right end, when nothing hides it.
+    if (endCap) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(w, d)
+          ..lineTo(w + s, 0)
+          ..lineTo(w + s, f)
+          ..lineTo(w, d + f)
+          ..close(),
+        Paint()..color = Color.lerp(p.shelfEdge, Colors.black, 0.12)!,
+      );
+    }
+
+    // Front edge, with its darker underside.
+    canvas.drawRect(Rect.fromLTWH(0, d, w, f), Paint()..color = p.shelf);
+    canvas.drawRect(
+      Rect.fromLTWH(0, d + f - 3, w, 3),
+      Paint()..color = p.shelfEdge,
+    );
+    // The arris where top meets front catches the light.
+    canvas.drawLine(
+      const Offset(0, d + 0.5),
+      Offset(w, d + 0.5),
+      Paint()
+        ..color = Color.lerp(p.shelf, Colors.white, 0.3)!
+        ..strokeWidth = 1,
     );
   }
+
+  @override
+  bool shouldRepaint(_BoardPainter old) => old.p != p || old.endCap != endCap;
 }
 
 /// A loose page on the desk: raised paper, tag tabs on its top edge, title,
