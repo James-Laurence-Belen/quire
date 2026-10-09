@@ -392,7 +392,7 @@ A notebook standing on the shelf.
 - **States:** an ink ripple on tap and a long-press tooltip with the full title.
 
 ### Bookcase
-The notebooks stand in a case made of the shelf's own wood: 9px uprights (`shelf` on the left, `shelfEdge` on the right, `shelf` across the top), a back that is a step deeper than the room (`shadow` over `shelfEdge` 42% at the top, fading to `shelfEdge` 24%), and the case casting a soft shadow below. Boards span upright to upright, and the bottom board is the case floor. Books start 10px inside the uprights. The Pinned top shelf stays outside the case.
+The notebooks stand in a case made of the shelf's own wood: 9px uprights (`shelf` on the left, `shelfEdge` on the right, `shelf` across the top), a solid back a step deeper than the room (`shadow` over `shelfEdge` 42% at the top, fading to `shelfEdge` 24%, both mixed onto `wall` so the endpaper print never shows through), and the case casting a soft shadow below. Boards span upright to upright, and the bottom board is the case floor. Books start 10px inside the uprights. The Pinned top shelf stays outside the case.
 
 ### Desk Sheet
 A loose page: raised paper with 30px ruling and the faded-rose margin. It holds the title, the italic date, and, on the right, a 30px wax seal when sealed. When pinned, a 30px paperclip clips its top edge 14px from the right. Tag tabs stand on its top edge.
@@ -404,7 +404,7 @@ Index tabs along the top edge of a sheet. Each tag owns one of 5 cut positions, 
 A grosgrain ribbon hanging from the screen's bottom edge, 20px from the right, in the FAB's place. It is 54px wide and shows 96px above the system inset, running down to the physical bottom edge. It has fine horizontal ribs every 2.2px and a satin sheen. It shows "+" (28px) and "New" in `on-brass`. A tap opens it, and so does an upward fling (velocity above 200). Its spoken label is "New page or notebook".
 
 ### Shelf Board and Desk
-The board has depth. Its 9px top surface runs back into the case: darker at the back (`shelf` toward `shelfEdge`), catching the light at the front lip. Below that is a 9px front edge with a 3px darker bottom and the board cast shadow. Books stand on the top surface, about 4px back from the front lip. Inside the bookcase, the shelf above casts a 34px shadow (`shadow` fading out) down the case back. The desk is its own plane with a 5px lip and an overlapping stack of sheets, newest first.
+The board has depth. Its 9px top surface runs back into the case: darker at the back (`shelf` toward `shelfEdge`), catching the light at the front lip. Below that is a 9px front edge with a 3px darker bottom and the board cast shadow. Books stand on the top surface, about 4px back from the front lip. Inside the bookcase, rows stack with no gap: each row starts right under the board above, whose 34px shadow (`shadow` fading out) falls straight down the case back. The desk is its own plane with a 5px lip and an overlapping stack of sheets, newest first.
 
 ### Section Heading
 A headline, an optional italic count 8px after it, then a stitched thread filling the rest of the row 14px after that. It is marked as a header for TalkBack.

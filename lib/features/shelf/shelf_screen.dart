@@ -316,7 +316,6 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
         if (books.isEmpty) {
           return _Shelf(
             inCase: true,
-            last: true,
             children: [
               Expanded(
                 child: _EmptyNote(
@@ -333,11 +332,10 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
         final rows = _shelfRows(books, inner);
         return Column(
           children: [
-            for (final (i, row) in rows.indexed)
+            for (final row in rows)
               _Shelf(
                 repaintAlone: true,
                 inCase: true,
-                last: i == rows.length - 1,
                 children: [
                   for (final (j, nb) in row.indexed)
                     _spine(
@@ -579,7 +577,6 @@ class _Shelf extends StatelessWidget {
   const _Shelf({
     required this.children,
     this.inCase = false,
-    this.last = false,
     this.repaintAlone = false,
     this.scrollable = false,
   });
@@ -592,9 +589,6 @@ class _Shelf extends StatelessWidget {
   /// Inside the bookcase: books start at the case's inner edge and the
   /// board spans between its uprights.
   final bool inCase;
-
-  /// The case's bottom shelf sits on the case floor, with no gap below.
-  final bool last;
 
   /// The pinned shelf: more than fits slides sideways.
   final bool scrollable;
@@ -630,7 +624,9 @@ class _Shelf extends StatelessWidget {
       );
     }
     return Padding(
-      padding: EdgeInsets.only(bottom: inCase ? (last ? 0 : 14) : 18),
+      // Inside the case each row starts right under the board above, so
+      // that board's shadow falls straight onto the case back below it.
+      padding: EdgeInsets.only(bottom: inCase ? 0 : 18),
       child: Stack(
         // Tag tabs rise above the row; never clip them.
         clipBehavior: Clip.none,
@@ -706,13 +702,17 @@ class _Bookcase extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: ShelfScreen.gutter - 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          // The case's back, a step deeper than the room.
+          // The case's back, a step deeper than the room: solid board, so
+          // the wall's print never shows through it.
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color.alphaBlend(p.shadow, p.shelfEdge.withValues(alpha: 0.42)),
-              p.shelfEdge.withValues(alpha: 0.24),
+              Color.alphaBlend(
+                Color.alphaBlend(p.shadow, p.shelfEdge.withValues(alpha: 0.42)),
+                p.wall,
+              ),
+              Color.alphaBlend(p.shelfEdge.withValues(alpha: 0.24), p.wall),
             ],
           ),
           border: Border(
