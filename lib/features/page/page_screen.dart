@@ -98,7 +98,11 @@ class _PageScreenState extends ConsumerState<PageScreen>
   @override
   void dispose() {
     // A sealed page reseals when it is left.
-    _library.lock(widget.pageId);
+    // After this frame: changing the library while the tree is being
+    // torn down would be dropped.
+    final library = _library;
+    final id = widget.pageId;
+    Future.microtask(() => library.lock(id));
     WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     _changes?.cancel();

@@ -34,7 +34,11 @@ class _NotebookScreenState extends ConsumerState<NotebookScreen> {
 
   @override
   void dispose() {
-    _library.lock(widget.notebookId);
+    // After this frame: changing the library while the tree is being
+    // torn down would be dropped.
+    final library = _library;
+    final id = widget.notebookId;
+    Future.microtask(() => library.lock(id));
     super.dispose();
   }
 
