@@ -24,7 +24,7 @@ The diary is in the look and feel, not the behavior: there are no forced daily e
 ## Capabilities and Constraints
 - **Pages:** required title (falls back to date and time), rich text limited to bold, italic, underline and 5 curated ink colors, and checklists.
 - **Organizing:** a Shelf home with Notebooks and Loose pages. Dragging one page onto another, or Select → Make notebook, creates a notebook. Empty notebooks are allowed and persist when emptied. Tags (on pages and notebooks) and folders together. Pinning.
-- **Seals:** per-item passwords on loose pages and whole notebooks (not on pages inside notebooks). There is no recovery. Anything that changes, moves or reveals a sealed item needs its password. Sealed items reseal when left, when the screen turns off or when switching apps. Search sees only their titles and tags. Encryption is real.
+- **Seals:** per-item passwords on loose pages and whole notebooks (not on pages inside notebooks). There is no recovery. Anything that changes, moves or reveals a sealed item needs its password; deleting one does not (it stays sealed in the Basket). Sealed items reseal when left, when the screen turns off or when switching apps. Search sees only their titles and tags. Encryption is real.
 - **Basket:** 30-day automatic removal. Restoring a sealed item needs its password; deleting forever does not.
 - **Index:** searches titles and contents, plus tags.
 - **Personalization:** one theme for everyone. Users can change notebook colors (curated palette of 8) and ink colors (curated set of 5). **No font choice.**

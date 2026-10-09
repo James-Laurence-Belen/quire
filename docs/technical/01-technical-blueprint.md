@@ -6,7 +6,7 @@
 > - **Accounts:** Google sign-in (Firebase Auth, the phone's own account picker).
 > - **Storage:** Cloud Firestore (`asia-southeast1`, project `quire-6e7eb`) with its
 >   offline cache, replacing on-device SQLite. Layout: `users/{uid}` holds the key
->   record; `users/{uid}/items/{id}` holds `{v, kind, updatedAt, blob}`.
+>   record; `users/{uid}/items/{id}` holds `{v, blob}` (see below).
 > - **End-to-end encryption:** a random 256-bit data key encrypts every item
 >   (AES-256-GCM) on the phone. The key is wrapped by a key derived from the
 >   person's passphrase (PBKDF2-HMAC-SHA256, 310,000 rounds) and stored only
@@ -17,6 +17,14 @@
 > - **INTERNET permission:** required. **Android Auto Backup:** off (U2 superseded).
 > - **Release:** the release signing key's SHA-1 must be added to the Firebase app
 >   before friends can sign in.
+> - **Everything is encrypted**, sealed or not: each Firestore document is only
+>   `{v, blob}` (v = 2); the item's kind and last-change time are sealed in the
+>   blob with its data. Version-1 documents (kind and time in the clear) still
+>   open and are rewritten as v2 on first read, inside a transaction that only
+>   writes if the document is still v1.
+> - **Deleting needs no password**, even sealed: only an item's place
+>   (`deleted`, `from`, `with`) changes, and that sits outside its seal's box.
+>   Restoring, and returning a sealed notebook's pages to the Shelf, still ask.
 > - **Seals** sit inside the account encryption: each sealed item has its own
 >   random key (AES-256-GCM), wrapped by its password (PBKDF2, 310,000 rounds),
 >   not Argon2id/XChaCha20 as §32 planned. A sealed page keeps its title and

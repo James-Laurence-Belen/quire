@@ -48,7 +48,8 @@ This is the **single source of truth** for building Quire. It pulls together eve
 
 ### Seals
 - Only **loose pages and notebooks** can be sealed. Pages inside notebooks can't be.
-- **Anything that changes, moves or reveals a sealed item needs its password:** opening it, deleting, moving, renaming, tagging, pinning, restoring from the Basket, and returning a sealed notebook's pages to the Shelf.
+- **Anything that changes, moves or reveals a sealed item needs its password:** opening it, moving, renaming, tagging, pinning, restoring from the Basket, and returning a sealed notebook's pages to the Shelf.
+- **Deleting does not** (revised 9 October 2026): a sealed page or notebook, with its pages, goes to the Basket still sealed, with Undo. A closed sealed notebook's delete sheet doesn't show its page count.
 - A sealed loose page can move into a notebook only with its password. A page can leave a sealed notebook only with that notebook's password.
 - **Re-sealing:** an item reseals when you leave it, when the screen turns off, or when you switch apps.
 - **What shows without the password:** title, tags and the seal mark. Search matches sealed items by **title and tags only**.
@@ -120,7 +121,7 @@ Wireframes: `09-wireframes.md`.
 | Wrong password | That isn't it. |
 | Passwords differ | Passwords don't match. |
 | Undo slip | Moved to the basket · Undo |
-| Delete notebook | Delete "{name}"? It has {n} pages. · Return pages to Shelf · Delete pages too · Cancel |
+| Delete notebook | Delete "{name}"? It has {n} pages. · Return pages to Shelf · Delete pages too · Cancel. Sealed and closed: "Deleted with it, its pages stay sealed. Returning them to the Shelf asks for the password." |
 | Basket item | {n} days left |
 | Desk overflow | All loose pages ({n}) |
 | Buttons | Create · Seal · Unseal · Restore · Delete forever · Empty basket · Cancel · Done |
