@@ -1,6 +1,6 @@
 // Renders Quire's launcher icon from the real wax seal and font.
 // Run: flutter test tool/make_icon_test.dart  (writes build/icon/*.png;
-// tool/make_icon.py then sizes them into the Android mipmaps).
+// tool/make_icon.py then sizes them into Android and iOS icon assets).
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -44,6 +44,7 @@ void main() {
         File('build/icon/$name.png').writeAsBytesSync(
           png!.buffer.asUint8List(),
         );
+        image.dispose();
       });
     }
 
@@ -74,6 +75,18 @@ void main() {
             ),
           );
         },
+      ),
+    );
+
+    // iOS masks the corners itself: fill the entire square with opaque paper.
+    await render(
+      'ios',
+      SizedBox.square(
+        dimension: 1024,
+        child: ColoredBox(
+          color: QuirePalette.daylight.paper,
+          child: const Center(child: WaxSeal(size: 720, semanticLabel: null)),
+        ),
       ),
     );
   });

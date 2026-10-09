@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:quire/app/quire_app.dart';
+import 'package:quire/app/settings.dart';
 import 'package:quire/data/library.dart';
 import 'package:quire/data/session.dart';
 import 'package:quire/data/store.dart';
@@ -16,6 +17,8 @@ class UnlockedVault extends VaultController {
 }
 
 List<Override> testOverrides(NoteStore store) => [
+  // Keep the default palette deterministic when tests run at night.
+  clockProvider.overrideWithValue(() => DateTime(2026, 1, 1, 12)),
   vaultProvider.overrideWith(UnlockedVault.new),
   noteStoreProvider.overrideWithValue(store),
 ];

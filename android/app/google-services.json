@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "664805064237-vas05lv9h7347bi0h5p06agtses23pnj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.jameslaurencebelen.quire",
+            "certificate_hash": "7d52c6099ffa1913a480379d4a35ff62bbe17e27"
+          }
+        },
+        {
           "client_id": "664805064237-qn61r5bqt9467g6a2k0fgj8qcb324qp5.apps.googleusercontent.com",
           "client_type": 3
         }

@@ -1,6 +1,9 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  exclude:
+    # Swift Package Manager stages plugin sources (including their tests) here.
+    - build/**
   language:
     strict-casts: true
     strict-inference: true

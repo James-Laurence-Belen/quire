@@ -47,6 +47,11 @@ key.properties
 *.jks
 *.keystore
 
+# Local Apple signing material and Firebase CLI diagnostic output.
+*.p12
+*.mobileprovision
+firepit-log.txt
+
 # Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile
