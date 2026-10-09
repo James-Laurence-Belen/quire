@@ -105,7 +105,6 @@ class _Endpaper extends CustomPainter {
       final offset = row.isEven ? 0.0 : half;
       for (var x = offset; x < size.width + _cell; x += _cell) {
         canvas.drawCircle(Offset(x, y), 1.6, dot);
-        // The cell centre half a step to the right.
         final cx = x + half;
         canvas
           ..save()
