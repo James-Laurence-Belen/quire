@@ -101,8 +101,6 @@ class SearchResults {
 
   final List<Notebook> notebooks;
   final List<NotePage> pages;
-
-  bool get isEmpty => notebooks.isEmpty && pages.isEmpty;
 }
 
 /// The Index. Matches titles, tags and the words of pages. Sealed loose
@@ -219,8 +217,6 @@ class Library extends Notifier<LibraryState> {
     ref.onDispose(sub.cancel);
     return LibraryState.empty;
   }
-
-  // ---------------------------------------------------------------- reading
 
   LibraryState _compose() {
     final pages = <String, NotePage>{};
@@ -369,49 +365,37 @@ class Library extends Notifier<LibraryState> {
     if (changed) state = _compose();
   }
 
-  // ---------------------------------------------------------------- writing
-
   String _nextRev() => '${DateTime.now().microsecondsSinceEpoch}.${_rev++}';
 
   void _writePage(NotePage page) {
     _drafts.remove(page.id);
-    _gone.remove(page.id);
     _pageOverlay[page.id] = page;
-    final rev = _nextRev();
-    _revs[page.id] = rev;
-    state = _compose();
-    _chain(page.id, () async {
-      final data = await _encodePage(page);
-      data['rev'] = rev;
-      unawaited(
-        _store?.put(
-          StoredItem(
-            id: page.id,
-            kind: 'page',
-            updatedAt: DateTime.now(),
-            data: data,
-          ),
-        ),
-      );
-    });
+    _write(page.id, 'page', () => _encodePage(page));
   }
 
   void _writeNotebook(Notebook notebook) {
-    _gone.remove(notebook.id);
     _bookOverlay[notebook.id] = notebook;
+    final data = notebook.toJson();
+    _write(notebook.id, 'notebook', () async => data);
+  }
+
+  /// Shows the overlaid change at once, then queues its encoding and
+  /// upload; the store's echo of [_revs]' revision retires the overlay.
+  void _write(
+    String id,
+    String kind,
+    Future<Map<String, dynamic>> Function() encode,
+  ) {
+    _gone.remove(id);
     final rev = _nextRev();
-    _revs[notebook.id] = rev;
+    _revs[id] = rev;
     state = _compose();
-    final data = notebook.toJson()..['rev'] = rev;
-    _chain(notebook.id, () async {
+    _chain(id, () async {
+      final data = await encode();
+      data['rev'] = rev;
       unawaited(
         _store?.put(
-          StoredItem(
-            id: notebook.id,
-            kind: 'notebook',
-            updatedAt: DateTime.now(),
-            data: data,
-          ),
+          StoredItem(id: id, kind: kind, updatedAt: DateTime.now(), data: data),
         ),
       );
     });
@@ -464,8 +448,6 @@ class Library extends Notifier<LibraryState> {
     // back.
     if (!wasDraft) _chain(id, () async => unawaited(_store?.remove(id)));
   }
-
-  // ----------------------------------------------------------------- pages
 
   /// Starts a blank page (loose, or in [notebookId]) and returns its id.
   /// It is only written once it has a title or words.
@@ -553,8 +535,6 @@ class Library extends Notifier<LibraryState> {
     }
   }
 
-  // ------------------------------------------------------------- notebooks
-
   String createNotebook(String title, Cloth cloth) {
     final now = DateTime.now();
     final book = Notebook(
@@ -582,8 +562,6 @@ class Library extends Notifier<LibraryState> {
     );
   }
 
-  // ------------------------------------------------------ pins and tags
-
   void setPinned(String id, bool pinned) {
     if (_booksById[id] case final book?) {
       _writeNotebook(book.copyWith(pinned: pinned));
@@ -604,8 +582,6 @@ class Library extends Notifier<LibraryState> {
   /// tags start in different columns.
   TagTabData newTag(String name, TabColor color) =>
       TagTabData(name.trim(), color, state.tags.length % 5);
-
-  // -------------------------------------------------------------- basket
 
   /// Moves a page to the Basket.
   void deletePage(String id) {
@@ -707,8 +683,6 @@ class Library extends Notifier<LibraryState> {
       if (!p.locked) _writePage(p);
     }
   }
-
-  // ----------------------------------------------------------------- seals
 
   /// Seals a loose page or a notebook with [password], then closes it.
   Future<void> seal(String id, String password) async {
