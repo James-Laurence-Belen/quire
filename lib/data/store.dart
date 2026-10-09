@@ -38,18 +38,16 @@ abstract class NoteStore {
 /// cache keeps everything working without a connection and uploads when
 /// one returns.
 class FirestoreNoteStore implements NoteStore {
-  FirestoreNoteStore({
-    required this.uid,
-    required this.vault,
-    FirebaseFirestore? firestore,
-  }) : _db = firestore ?? FirebaseFirestore.instance;
+  FirestoreNoteStore({required this.uid, required this.vault});
 
   final String uid;
   final Vault vault;
-  final FirebaseFirestore _db;
 
-  CollectionReference<Map<String, dynamic>> get _items =>
-      _db.collection('users').doc(uid).collection('items');
+  CollectionReference<Map<String, dynamic>> get _items => FirebaseFirestore
+      .instance
+      .collection('users')
+      .doc(uid)
+      .collection('items');
 
   @override
   String newId() => _items.doc().id;

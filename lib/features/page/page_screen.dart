@@ -307,7 +307,7 @@ class _PageScreenState extends ConsumerState<PageScreen>
                                       child: TextField(
                                         controller: _title,
                                         focusNode: _titleFocus,
-                                        maxLength: 120,
+                                        maxLength: NotePage.maxTitle,
                                         // Wraps, but is one line of text:
                                         // a plain (not multiline) keyboard
                                         // makes Enter move to the body, and

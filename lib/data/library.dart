@@ -224,7 +224,7 @@ class Library extends Notifier<LibraryState> {
     for (final i in _items) {
       if (_gone.contains(i.id)) continue;
       if (i.kind == 'notebook') {
-        books[i.id] = Notebook.fromJson(i.id, i.data, 0);
+        books[i.id] = Notebook.fromJson(i.id, i.data);
       } else {
         pages[i.id] = _decodePage(i);
       }

@@ -18,7 +18,7 @@ class Notebook {
     this.nextFolio = 1,
   }) : edited = edited ?? created;
 
-  factory Notebook.fromJson(String id, Map<String, dynamic> d, int pages) {
+  factory Notebook.fromJson(String id, Map<String, dynamic> d) {
     final created = _date(d['created']);
     return Notebook(
       id: id,
@@ -29,7 +29,6 @@ class Notebook {
       ),
       created: created,
       edited: d['edited'] == null ? created : _date(d['edited']),
-      pages: pages,
       tags: _tagsFromJson(d['tags'] ?? (d['tag'] == null ? null : [d['tag']])),
       pinned: d['pinned'] as bool? ?? false,
       seal: _sealFromJson(d['seal']),
