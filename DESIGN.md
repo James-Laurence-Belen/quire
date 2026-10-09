@@ -438,6 +438,24 @@ The ribbon's sheet: raised paper rising from the bottom with 3px top corners and
 ### Account Screens
 Sign-in, passphrase and offline share one cover: the room background, an 84px wax seal, "Quire" in Caslon 44, and a stitched thread, with the form below on a narrow column. The primary action is an ink-filled button (3px corners, 52px tall, paper text); secondary actions are soft-ink text buttons. Fields are underlined only, with italic soft-ink labels. The passphrase screen states plainly, in italic ink, that a forgotten passphrase cannot be recovered. A wrong passphrase reads "That isn't it." in ink, never red.
 
+### Paper Sheets (Item menu, Seal, Unseal, Notebook, Tags, Move to…, Delete notebook, Confirm)
+Every sheet is the New sheet's paper: 3px top corners, the stitched thread for a handle, the room dimmed behind. A sheet with a decision ends in two buttons, quiet soft-ink Cancel on the left and the ink-filled action on the right, both 52px. The item menu is headed by the item's full name (and its seal), then 56px rows with ink icons, a paperclip for Pin and the wax seal for Seal, and a stitched thread above Delete and its small basket. Seal and Unseal centre a 56px wax seal: sealing presses it (scale and back, 600ms, `press` vibration); unsealing lifts and fades it; a wrong password shakes the field twice and says "That isn't it." in italic ink. Cloth and tag colours are 48px swatches; the chosen one wears a 2.5px ink ring.
+
+### Dragging and Selecting
+Hold a desk sheet still: its menu. Hold and move: it lifts with a larger shadow and a slight tilt, its place fades to 30%, and a light vibration marks the lift. A sheet underneath gets a stitched outline and an ink slip at the foot of the screen says "Release to make a notebook"; a spine underneath glows with a 2.5px brass frame. In Select mode the bar reads "n selected" with Move to…, Delete and Make notebook, and chosen sheets wear a brass frame with a small brass check.
+
+### Notebook Screen
+A strip of the notebook's cloth beside its name in Headline, then "XII · 12 pages" in italic soft ink, its tags, and a stitched thread. Contents rows are 56px: the folio ("f.12", italic soft ink, a paperclip before it when pinned), the title, dot leaders in thread colour from the end of the title's last line to the date. Pinned rows come first, closed by a stitched thread. The ribbon writes a new page straight into the notebook.
+
+### Lists (Index, Basket, All loose pages)
+Rows of title over an italic soft-ink detail line, a seal at the end when sealed. Section labels are Title Large with the binding thread running out. Index marks each match with a brass highlight at 30%. The Basket's row ends with an ink Restore and a menu for Delete forever; "Empty basket" sits under a stitched thread.
+
+### Settings
+Section labels with threads; the light is an ink segmented control (Automatic, Daylight, Lamplight, 3px corners); switches are ink tracks with paper thumbs.
+
+### Launch Screen and Icon
+The launch cover is the account cover without the form: the seal presses on (scale 1.25 to 1 and fade in), holds, then the cover lifts away in 1.3s, still when animations are removed; Settings can turn it off. The launcher icon is the same wax seal on Quire's paper, rendered from the app's own painter (tool/make_icon*).
+
 ### Navigation
 The app bar is transparent over the room, so there is no fill and no elevation. It holds the 30px seal and "Quire", followed by the lamp (brass, or lit brass when Lamplight is on), Index (search), and an overflow menu with Basket, Settings and Sign out. A stitched thread runs beneath it. Icons are ink, except the lamp.
 

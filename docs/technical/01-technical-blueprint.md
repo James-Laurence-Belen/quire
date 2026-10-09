@@ -17,6 +17,18 @@
 > - **INTERNET permission:** required. **Android Auto Backup:** off (U2 superseded).
 > - **Release:** the release signing key's SHA-1 must be added to the Firebase app
 >   before friends can sign in.
+> - **Seals** sit inside the account encryption: each sealed item has its own
+>   random key (AES-256-GCM), wrapped by its password (PBKDF2, 310,000 rounds),
+>   not Argon2id/XChaCha20 as §32 planned. A sealed page keeps its title and
+>   tags readable to the owner and locks its words; a sealed notebook locks its
+>   pages whole. Unlocked keys live in memory only and are forgotten on leave,
+>   screen off and app switch; FLAG_SECURE is set while one is open.
+> - **Settings** (light mode, lamp override, launch screen, vibration) stay on
+>   the phone (shared_preferences); they are not synced.
+> - **Release signing:** the keystore and `key.properties` live in
+>   `%USERPROFILE%\quire-signing\` (a copy of `key.properties` is in
+>   `android/`, gitignored). Back the folder up; losing it means friends
+>   must uninstall to update.
 > - **Code:** `lib/data/vault.dart` (crypto), `store.dart` (NoteStore, Firestore and
 >   in-memory), `session.dart` (auth and vault state), `features/account/`.
 
