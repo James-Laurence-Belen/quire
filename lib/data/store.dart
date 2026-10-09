@@ -33,8 +33,9 @@ abstract class NoteStore {
 }
 
 /// The online store: `users/{uid}/items/{id}` in Firestore. Each document
-/// holds only a version, a kind, an update time and the sealed data; the
-/// content is unreadable without the person's vault. Firestore's offline
+/// is only `{v, blob}`: everything about the item, even whether it is a
+/// page or a notebook and when it changed, is inside the sealed blob, so
+/// nothing is readable without the person's vault. Firestore's offline
 /// cache keeps everything working without a connection and uploads when
 /// one returns.
 class FirestoreNoteStore implements NoteStore {
@@ -56,40 +57,82 @@ class FirestoreNoteStore implements NoteStore {
   Stream<List<StoredItem>> watch() => _items.snapshots().asyncMap((snap) async {
     final items = <StoredItem>[];
     for (final doc in snap.docs) {
-      final d = doc.data();
-      final blob = d['blob'];
-      if (blob is! String) continue;
-      try {
-        items.add(
-          StoredItem(
-            id: doc.id,
-            kind: d['kind'] as String? ?? 'page',
-            updatedAt: DateTime.fromMillisecondsSinceEpoch(
-              d['updatedAt'] as int? ?? 0,
-            ),
-            data: await vault.open(blob),
-          ),
-        );
-      } catch (_) {
-        // A document that won't open (damaged, or sealed with another
-        // key) is skipped, never deleted.
-      }
+      final item = await openDocument(vault, doc.id, doc.data());
+      if (item == null) continue;
+      items.add(item);
+      // Written before the metadata was sealed too: seal it now.
+      if (doc.data()['v'] != documentVersion) unawaited(_upgrade(item));
     }
     return items;
   });
 
   @override
-  Future<void> put(StoredItem item) async {
-    await _items.doc(item.id).set({
-      'v': 1,
-      'kind': item.kind,
-      'updatedAt': item.updatedAt.millisecondsSinceEpoch,
-      'blob': await vault.seal(item.data),
-    });
-  }
+  Future<void> put(StoredItem item) async =>
+      _items.doc(item.id).set(await sealDocument(vault, item));
 
   @override
   Future<void> remove(String id) => _items.doc(id).delete();
+
+  /// Rewrites an old-shape document in the sealed shape, but only if it is
+  /// still old: a save that landed meanwhile is never overwritten. Needs a
+  /// connection; offline it waits for a later snapshot.
+  Future<void> _upgrade(StoredItem item) async {
+    final sealed = await sealDocument(vault, item);
+    final ref = _items.doc(item.id);
+    try {
+      await FirebaseFirestore.instance.runTransaction((tx) async {
+        final now = await tx.get(ref);
+        if (now.exists && now.data()?['v'] != documentVersion) {
+          tx.set(ref, sealed);
+        }
+      });
+    } on FirebaseException {
+      // Offline or contended: the next snapshot tries again.
+    }
+  }
+}
+
+/// The stored shape's version: 2 seals the kind and time with the data.
+const documentVersion = 2;
+
+/// An item as Firestore stores it: a version and one sealed blob.
+Future<Map<String, dynamic>> sealDocument(Vault vault, StoredItem item) async =>
+    {
+      'v': documentVersion,
+      'blob': await vault.seal({
+        'kind': item.kind,
+        'updatedAt': item.updatedAt.millisecondsSinceEpoch,
+        'data': item.data,
+      }),
+    };
+
+/// Reads a stored document, either shape. Null if it won't open (damaged,
+/// or sealed with another key): such documents are skipped, never deleted.
+Future<StoredItem?> openDocument(
+  Vault vault,
+  String id,
+  Map<String, dynamic> doc,
+) async {
+  final blob = doc['blob'];
+  if (blob is! String) return null;
+  try {
+    final opened = await vault.open(blob);
+    // Version 1 kept the kind and time beside the blob, in the clear.
+    final sealedMeta = doc['v'] == documentVersion;
+    final meta = sealedMeta ? opened : doc;
+    return StoredItem(
+      id: id,
+      kind: meta['kind'] as String? ?? 'page',
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(
+        meta['updatedAt'] as int? ?? 0,
+      ),
+      data: sealedMeta
+          ? Map<String, dynamic>.from(opened['data'] as Map)
+          : opened,
+    );
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Plain in-memory store: tests, and nothing else.
