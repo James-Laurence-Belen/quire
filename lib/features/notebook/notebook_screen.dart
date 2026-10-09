@@ -75,8 +75,7 @@ class _NotebookScreenState extends ConsumerState<NotebookScreen> {
             IconButton(
               tooltip: 'Notebook menu',
               icon: const Icon(Icons.more_vert),
-              onPressed: () =>
-                  Organize.notebookMenu(context, ref, book, inside: true),
+              onPressed: () => notebookMenu(context, ref, book, inside: true),
             ),
             const SizedBox(width: 4),
           ],
@@ -167,8 +166,8 @@ class _NotebookScreenState extends ConsumerState<NotebookScreen> {
                     children: [
                       _ContentsRow(
                         page: pages[i],
-                        onTap: () => Organize.openPage(context, ref, pages[i]),
-                        onHold: () => Organize.pageMenu(context, ref, pages[i]),
+                        onTap: () => openPage(context, ref, pages[i]),
+                        onHold: () => pageMenu(context, ref, pages[i]),
                       ),
                       if (i == pinnedCount - 1 && pinnedCount < pages.length)
                         const Padding(
@@ -185,8 +184,7 @@ class _NotebookScreenState extends ConsumerState<NotebookScreen> {
               right: 20,
               bottom: 0,
               child: RibbonButton(
-                onPressed: () =>
-                    Organize.newPage(context, ref, notebookId: book.id),
+                onPressed: () => newPage(context, ref, notebookId: book.id),
                 label: 'New page in ${book.title}',
               ),
             ),

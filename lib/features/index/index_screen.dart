@@ -172,7 +172,7 @@ class _IndexScreenState extends ConsumerState<IndexScreen> {
                     borderRadius: BorderRadius.circular(1.5),
                   ),
                 ),
-                onTap: () => Organize.openNotebook(context, ref, nb),
+                onTap: () => openNotebook(context, ref, nb),
               ),
             const SectionHeading('Pages', seed: 79),
             if (results.pages.isEmpty) none(),
@@ -184,7 +184,7 @@ class _IndexScreenState extends ConsumerState<IndexScreen> {
                 detail:
                     '${library.notebook(page.notebookId)?.title ?? 'Shelf'}'
                     ' · ${dayLabel(page.edited)}',
-                onTap: () => Organize.openPage(context, ref, page),
+                onTap: () => openPage(context, ref, page),
               ),
           ],
         ],

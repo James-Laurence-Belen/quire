@@ -156,7 +156,7 @@ class SettingsScreen extends ConsumerWidget {
         .where((p) => p.title == 'Welcome to Quire' && !p.locked)
         .firstOrNull;
     if (existing != null) {
-      Organize.openPage(context, ref, existing);
+      openPage(context, ref, existing);
       return;
     }
     final lib = ref.read(libraryProvider.notifier);
@@ -164,6 +164,6 @@ class SettingsScreen extends ConsumerWidget {
     final welcome = welcomePage(id, DateTime.now());
     lib.savePage(id, title: welcome.title, body: welcome.body);
     final page = ref.read(libraryProvider).page(id);
-    if (page != null) Organize.openPage(context, ref, page);
+    if (page != null) openPage(context, ref, page);
   }
 }

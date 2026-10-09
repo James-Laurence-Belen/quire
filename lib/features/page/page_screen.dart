@@ -253,7 +253,7 @@ class _PageScreenState extends ConsumerState<PageScreen>
                   _save();
                   final now = ref.read(libraryProvider).page(widget.pageId);
                   if (now != null) {
-                    Organize.pageMenu(context, ref, now, inside: true);
+                    pageMenu(context, ref, now, inside: true);
                   }
                 },
               ),

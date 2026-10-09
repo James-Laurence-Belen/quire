@@ -77,8 +77,8 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
       ),
     );
     if (!mounted) return;
-    if (choice == 'page') Organize.newPage(context, ref);
-    if (choice == 'notebook') await Organize.newNotebook(context, ref);
+    if (choice == 'page') newPage(context, ref);
+    if (choice == 'notebook') await newNotebook(context, ref);
   }
 
   void _push(Widget screen) => Navigator.of(
@@ -280,17 +280,17 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
         IconButton(
           tooltip: 'Move to…',
           icon: const Icon(Icons.arrow_forward),
-          onPressed: () => _actOnChosen(Organize.movePages),
+          onPressed: () => _actOnChosen(movePages),
         ),
         IconButton(
           tooltip: 'Delete',
           icon: const Icon(Icons.shopping_basket_outlined),
-          onPressed: () => _actOnChosen(Organize.deletePages),
+          onPressed: () => _actOnChosen(deletePages),
         ),
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: TextButton(
-            onPressed: () => _actOnChosen(Organize.makeNotebook),
+            onPressed: () => _actOnChosen(makeNotebook),
             style: TextButton.styleFrom(
               foregroundColor: p.ink,
               textStyle: Theme.of(context).textTheme.titleMedium,
@@ -356,8 +356,7 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
   Widget _spine(Notebook nb, bool tabRoom, {bool lean = false}) =>
       DragTarget<NotePage>(
         onWillAcceptWithDetails: (d) => d.data.notebookId != nb.id,
-        onAcceptWithDetails: (d) =>
-            Organize.dropOnSpine(context, ref, d.data, nb),
+        onAcceptWithDetails: (d) => dropOnSpine(context, ref, d.data, nb),
         builder: (context, candidates, _) => Spine(
           title: nb.title,
           cloth: nb.cloth,
@@ -368,12 +367,8 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
           reserveTabRoom: tabRoom,
           lean: lean,
           glow: candidates.isNotEmpty,
-          onTap: _selecting
-              ? null
-              : () => Organize.openNotebook(context, ref, nb),
-          onLongPress: _selecting
-              ? null
-              : () => Organize.notebookMenu(context, ref, nb),
+          onTap: _selecting ? null : () => openNotebook(context, ref, nb),
+          onLongPress: _selecting ? null : () => notebookMenu(context, ref, nb),
         ),
       );
 
@@ -391,20 +386,19 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
       selected: selected,
       onTap: _selecting
           ? () => _toggle(page.id)
-          : () => Organize.openPage(context, ref, page),
+          : () => openPage(context, ref, page),
     );
     if (_selecting) return sheet;
     return _DragSheet(
       page: page,
-      onHold: () => Organize.pageMenu(
+      onHold: () => pageMenu(
         context,
         ref,
         page,
         onSelect: pinned ? null : () => setState(() => _selected = {page.id}),
       ),
       onOver: (over) => setState(() => _overPage = over),
-      onDropPage: (dragged) =>
-          Organize.makeNotebook(context, ref, [page, dragged]),
+      onDropPage: (dragged) => makeNotebook(context, ref, [page, dragged]),
       child: sheet,
     );
   }

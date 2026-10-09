@@ -28,8 +28,8 @@ class AllLooseScreen extends ConsumerWidget {
                 if (page.tags.isNotEmpty)
                   page.tags.map((t) => t.name).join(', '),
               ].join(' · '),
-              onTap: () => Organize.openPage(context, ref, page),
-              onLongPress: () => Organize.pageMenu(context, ref, page),
+              onTap: () => openPage(context, ref, page),
+              onLongPress: () => pageMenu(context, ref, page),
             ),
         ],
       ),
