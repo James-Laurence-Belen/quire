@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/library.dart';
 import '../../theme/quire_palette.dart';
+import '../../widgets/book_objects.dart';
 import '../../widgets/paper_ui.dart';
 import '../organize/sheets.dart';
 
@@ -108,7 +109,7 @@ class BasketScreen extends ConsumerWidget {
                   ),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(20, 12, 20, 4),
-                  child: StitchedRule(),
+                  child: SizedBox(height: 6, child: StitchedThread(seed: 13)),
                 ),
                 Center(
                   child: TextButton(

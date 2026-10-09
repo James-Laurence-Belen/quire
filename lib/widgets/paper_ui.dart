@@ -146,20 +146,25 @@ class InkField extends StatelessWidget {
 
 /// A line of quiet copy; italic ink for warnings and errors (never red).
 class SheetNote extends StatelessWidget {
-  const SheetNote(this.text, {super.key, this.strong = false, this.center});
+  const SheetNote(
+    this.text, {
+    super.key,
+    this.strong = false,
+    this.center = false,
+  });
 
   final String text;
 
   /// Italic ink: a warning or an error.
   final bool strong;
-  final bool? center;
+  final bool center;
 
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     return Text(
       text,
-      textAlign: center == true ? TextAlign.center : TextAlign.start,
+      textAlign: center ? TextAlign.center : TextAlign.start,
       style: QuireTheme.caslon(
         16,
         italic: strong,
@@ -318,26 +323,6 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
   );
 }
 
-/// The Undo slip (docs/design/15 §7): "Moved to the basket · Undo".
-ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndo(
-  BuildContext context,
-  VoidCallback onUndo,
-) {
-  final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
-  return messenger.showSnackBar(
-    SnackBar(
-      content: const Text('Moved to the basket'),
-      duration: const Duration(seconds: 5),
-      persist: false,
-      action: SnackBarAction(
-        label: 'Undo',
-        textColor: QuirePalette.of(context).paper,
-        onPressed: onUndo,
-      ),
-    ),
-  );
-}
-
 /// A short plain message.
 void say(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
@@ -417,7 +402,6 @@ class ItemRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.sealed = false,
-    this.semanticLabel,
     this.onTap,
     this.onLongPress,
   });
@@ -430,7 +414,6 @@ class ItemRow extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final bool sealed;
-  final String? semanticLabel;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
@@ -442,7 +425,6 @@ class ItemRow extends StatelessWidget {
     // stay separate so TalkBack can reach each of them.
     final row = MergeSemantics(
       child: Semantics(
-        label: semanticLabel,
         button: onTap != null,
         child: InkWell(
           onTap: onTap,
@@ -506,15 +488,4 @@ class ItemRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A stitched thread on its own line, as a divider.
-class StitchedRule extends StatelessWidget {
-  const StitchedRule({super.key, this.seed = 13});
-
-  final int seed;
-
-  @override
-  Widget build(BuildContext context) =>
-      SizedBox(height: 6, child: StitchedThread(seed: seed));
 }
