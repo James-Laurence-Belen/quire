@@ -24,18 +24,28 @@ class SettingsScreen extends ConsumerWidget {
     final email = ref.watch(authUserProvider).value?.email;
     final inset = MediaQuery.paddingOf(context).bottom;
 
-    Widget switchRow(String label, bool value, ValueChanged<bool> onChanged) =>
-        SwitchListTile(
-          value: value,
-          onChanged: onChanged,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-          title: Text(label, style: theme.textTheme.titleMedium),
-          activeThumbColor: p.paper,
-          activeTrackColor: p.ink,
-          inactiveThumbColor: p.inkSoft,
-          inactiveTrackColor: p.paperRaised,
-          trackOutlineColor: WidgetStatePropertyAll(p.inkSoft),
-        );
+    Widget switchRow(
+      String label,
+      bool value,
+      ValueChanged<bool> onChanged, {
+      String? detail,
+    }) => SwitchListTile(
+      value: value,
+      onChanged: onChanged,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      title: Text(label, style: theme.textTheme.titleMedium),
+      subtitle: detail == null
+          ? null
+          : Text(
+              detail,
+              style: theme.textTheme.labelSmall!.copyWith(color: p.inkSoft),
+            ),
+      activeThumbColor: p.paper,
+      activeTrackColor: p.ink,
+      inactiveThumbColor: p.inkSoft,
+      inactiveTrackColor: p.paperRaised,
+      trackOutlineColor: WidgetStatePropertyAll(p.inkSoft),
+    );
 
     return PaperScaffold(
       title: 'Settings',
@@ -92,7 +102,12 @@ class SettingsScreen extends ConsumerWidget {
             settings.setLaunchScreen,
           ),
           const SectionHeading('Vibration', seed: 97),
-          switchRow('Vibration', s.vibration, settings.setVibration),
+          switchRow(
+            'Gentle vibrations',
+            s.vibration,
+            settings.setVibration,
+            detail: 'When sealing, sewing pages together and ticking items.',
+          ),
           const SectionHeading('Account', seed: 101),
           if (email != null)
             Padding(

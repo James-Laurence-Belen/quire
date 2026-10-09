@@ -347,9 +347,8 @@ class _NotebookSheetState extends State<_NotebookSheet> {
           style: QuireTheme.caslon(16, italic: true).copyWith(color: p.inkSoft),
         ),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
+        _SwatchRows(
+          perRow: 4,
           children: [
             for (final cloth in Cloth.values)
               _Swatch(
@@ -370,26 +369,31 @@ class _NotebookSheetState extends State<_NotebookSheet> {
   }
 }
 
-/// A 48dp swatch; the chosen one wears an ink ring.
+/// A colour choice drawn as the thing it colours: a little cloth spine
+/// with two gilt bands, or an index tab. The chosen one wears an ink ring.
 class _Swatch extends StatelessWidget {
   const _Swatch({
     required this.color,
     required this.label,
     required this.selected,
     required this.onTap,
-    this.round = false,
+    this.tab = false,
   });
 
   final Color color;
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final bool round;
+
+  /// An index tab (tags) rather than a spine (cloth).
+  final bool tab;
 
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
-    final radius = round ? 14.0 : 2.0;
+    final shape = tab
+        ? const BorderRadius.vertical(top: Radius.circular(7))
+        : BorderRadius.circular(2);
     return Semantics(
       label: label,
       selected: selected,
@@ -397,20 +401,51 @@ class _Swatch extends StatelessWidget {
       excludeSemantics: true,
       child: InkResponse(
         onTap: onTap,
-        radius: 26,
-        child: SizedBox.square(
-          dimension: 48,
+        radius: 30,
+        child: SizedBox(
+          height: tab ? 48 : 72,
           child: Center(
             child: Container(
-              width: 36,
-              height: round ? 28 : 40,
+              width: tab ? 40 : 30,
+              height: tab ? 26 : 58,
+              padding: const EdgeInsets.all(2.5),
               decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(radius),
+                borderRadius: tab
+                    ? const BorderRadius.vertical(top: Radius.circular(9))
+                    : BorderRadius.circular(4),
                 border: Border.all(
-                  color: selected ? p.ink : p.shadow,
-                  width: selected ? 2.5 : 0.8,
+                  color: selected ? p.ink : Colors.transparent,
+                  width: 2,
                 ),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: shape,
+                  boxShadow: [
+                    BoxShadow(
+                      color: p.shadow,
+                      offset: const Offset(0, 1),
+                      blurRadius: 2,
+                    ),
+                  ],
+                ),
+                child: tab
+                    ? null
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (var i = 0; i < 2; i++)
+                            Container(
+                              height: 1.2,
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                                vertical: 6,
+                              ),
+                              color: Cloth.foilOf(p).withValues(alpha: 0.7),
+                            ),
+                        ],
+                      ),
               ),
             ),
           ),
@@ -418,6 +453,29 @@ class _Swatch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Swatches in even columns, filling the sheet's width.
+class _SwatchRows extends StatelessWidget {
+  const _SwatchRows({required this.perRow, required this.children});
+
+  final int perRow;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var r = 0; r < children.length; r += perRow)
+        Row(
+          children: [
+            for (var i = r; i < r + perRow; i++)
+              Expanded(
+                child: i < children.length ? children[i] : const SizedBox(),
+              ),
+          ],
+        ),
+    ],
+  );
 }
 
 /// W15: what happens to a notebook's pages.
@@ -604,14 +662,15 @@ class _TagsSheetState extends ConsumerState<_TagsSheet> {
           ],
         ),
         const SizedBox(height: 6),
-        Wrap(
+        _SwatchRows(
+          perRow: 6,
           children: [
             for (final c in TabColor.values)
               _Swatch(
                 color: c.fill(p),
                 label: tabColorNames[c]!,
                 selected: c == _color,
-                round: true,
+                tab: true,
                 onTap: () => setState(() => _color = c),
               ),
           ],
