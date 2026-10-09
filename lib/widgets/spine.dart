@@ -644,15 +644,17 @@ class _TopFace extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final lit = Color.alphaBlend(glow, Colors.white.withValues(alpha: 0.0));
     canvas.drawPath(
       _strip(size, 0, 0.22),
       Paint()
-        ..color = Color.alphaBlend(lit, Color.lerp(cloth, Colors.white, 0.16)!),
+        ..color = Color.alphaBlend(
+          glow,
+          Color.lerp(cloth, Colors.white, 0.16)!,
+        ),
     );
     canvas.drawPath(
       _strip(size, 0.22, 0.84),
-      Paint()..color = Color.alphaBlend(lit, pages),
+      Paint()..color = Color.alphaBlend(glow, pages),
     );
     final leaf = Paint()
       ..color = rule
