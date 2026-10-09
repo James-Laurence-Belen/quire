@@ -149,30 +149,22 @@ class Haptics {
   void press() => _play(HapticFeedback.heavyImpact);
 
   /// Pages sewn into a notebook: two soft pulses.
-  void thread() {
-    if (!on) return;
-    HapticFeedback.lightImpact();
-    Future<void>.delayed(
-      const Duration(milliseconds: 120),
-      HapticFeedback.lightImpact,
-    );
-  }
+  void thread() => _twice(HapticFeedback.lightImpact, 120);
 
   /// Picking something up to drag; unsealing; adding to a spine.
   void light() => _play(HapticFeedback.lightImpact);
 
   /// A wrong password: a soft double.
-  void wrong() {
-    if (!on) return;
-    HapticFeedback.selectionClick();
-    Future<void>.delayed(
-      const Duration(milliseconds: 90),
-      HapticFeedback.selectionClick,
-    );
-  }
+  void wrong() => _twice(HapticFeedback.selectionClick, 90);
 
   void _play(Future<void> Function() feedback) {
     if (on) feedback();
+  }
+
+  void _twice(Future<void> Function() feedback, int gapMs) {
+    if (!on) return;
+    feedback();
+    Future<void>.delayed(Duration(milliseconds: gapMs), feedback);
   }
 }
 
