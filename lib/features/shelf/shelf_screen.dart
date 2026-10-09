@@ -44,9 +44,16 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
     if (s.isEmpty) _selected = null;
   });
 
-  List<NotePage> _chosen() {
+  /// Leaves Select mode and acts on the pages that were chosen.
+  Future<void> _actOnChosen(
+    Future<void> Function(BuildContext, WidgetRef, List<NotePage>) action,
+  ) async {
     final lib = ref.read(libraryProvider);
-    return [for (final id in _selected ?? const <String>{}) ?lib.page(id)];
+    final pages = [
+      for (final id in _selected ?? const <String>{}) ?lib.page(id),
+    ];
+    setState(() => _selected = null);
+    await action(context, ref, pages);
   }
 
   Future<void> _showNew() async {
@@ -273,29 +280,17 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
         IconButton(
           tooltip: 'Move to…',
           icon: const Icon(Icons.arrow_forward),
-          onPressed: () async {
-            final pages = _chosen();
-            setState(() => _selected = null);
-            await Organize.movePages(context, ref, pages);
-          },
+          onPressed: () => _actOnChosen(Organize.movePages),
         ),
         IconButton(
           tooltip: 'Delete',
           icon: const Icon(Icons.shopping_basket_outlined),
-          onPressed: () async {
-            final pages = _chosen();
-            setState(() => _selected = null);
-            await Organize.deletePages(context, ref, pages);
-          },
+          onPressed: () => _actOnChosen(Organize.deletePages),
         ),
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: TextButton(
-            onPressed: () async {
-              final pages = _chosen();
-              setState(() => _selected = null);
-              await Organize.makeNotebook(context, ref, pages);
-            },
+            onPressed: () => _actOnChosen(Organize.makeNotebook),
             style: TextButton.styleFrom(
               foregroundColor: p.ink,
               textStyle: Theme.of(context).textTheme.titleMedium,
@@ -600,22 +595,19 @@ class _Shelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shelf = _build(context);
-    return repaintAlone ? RepaintBoundary(child: shelf) : shelf;
-  }
-
-  Widget _build(BuildContext context) {
     final p = QuirePalette.of(context);
     final boardInset = inCase ? 0.0 : ShelfScreen.gutter - 6;
     final side = inCase
         ? _Bookcase.inset - _Bookcase.side
         : ShelfScreen.gutter + 4;
+    // Pinned items stand a little apart; books in the case stand close.
+    final gap = scrollable ? 12.0 : ShelfScreen.spineGap;
     Widget row = Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: scrollable ? MainAxisSize.min : MainAxisSize.max,
       children: [
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(width: 12),
+          if (i > 0) SizedBox(width: gap),
           children[i],
         ],
       ],
@@ -628,7 +620,7 @@ class _Shelf extends StatelessWidget {
         child: Padding(padding: const EdgeInsets.only(top: 14), child: row),
       );
     }
-    return Padding(
+    final shelf = Padding(
       // Inside the case each row starts right under the board above, so
       // that board's shadow falls straight onto the case back below it.
       padding: EdgeInsets.only(bottom: inCase ? 0 : 18),
@@ -670,21 +662,12 @@ class _Shelf extends StatelessWidget {
               right: scrollable ? 0 : side,
               bottom: ShelfBoard.front + ShelfBoard.depth * 0.4,
             ),
-            child: scrollable
-                ? row
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var i = 0; i < children.length; i++) ...[
-                        if (i > 0) const SizedBox(width: ShelfScreen.spineGap),
-                        children[i],
-                      ],
-                    ],
-                  ),
+            child: row,
           ),
         ],
       ),
     );
+    return repaintAlone ? RepaintBoundary(child: shelf) : shelf;
   }
 }
 
@@ -929,7 +912,6 @@ class _Heading extends StatelessWidget {
         child: Semantics(
           header: true,
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(text, style: theme.textTheme.headlineSmall),
               if (count != null) ...[
