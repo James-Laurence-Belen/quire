@@ -841,7 +841,6 @@ class _EditedMargin extends StatelessWidget {
         padding: EdgeInsets.only(left: clear, right: _sideRoom(clear)),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.center,
           child: Text(
             text,
             textScaler: TextScaler.noScaling,
