@@ -22,6 +22,7 @@ A quiet, private notebook for your phone. Notes look and feel like a well-loved 
 - [Idea brief](docs/idea-brief.md)
 - [Design stages 01–15](docs/design/) ([developer handoff](docs/design/15-developer-handoff.md) is the summary)
 - [Technical blueprint](docs/technical/01-technical-blueprint.md) (the revision note at the top describes sync, encryption, seals and signing as built)
+- [Code guide](docs/technical/02-code-guide.md): how the code fits together, and what every class and function in `lib/` does
 
 ## Development
 - Flutter (stable), Android 7.0+ (tested on Android), portrait only. Firebase project `quire-6e7eb`; rules in `firestore.rules`.
