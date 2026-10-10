@@ -13,7 +13,7 @@ The creator and their friends. Each person uses their own copy privately; nothin
 Quire is a notes app with every essential notes feature, wrapped in the cozy, intimate feel of a personal diary. Success: it feels like *your* private notebook, calm and unhurried, while staying as fast and dependable as an ordinary notes app.
 
 ## Positioning
-The diary is in the look and feel, not the behavior: there are no forced daily entries and no date-first structure. Every standard feature has a physical book-object form (a wax seal for a lock, page tabs for tags, a paperclip for pin), and loose pages are gathered into notebooks the way a *quire* of sheets is sewn into a book.
+The diary is in the look and feel, not the behavior: there are no forced daily entries and no date-first structure. Every standard feature has a physical book-object form (a wax seal for a lock, page tabs for tags, a brass drawing pin for pin), and loose pages are gathered into notebooks the way a *quire* of sheets is sewn into a book.
 
 ## Operating Context
 - Phone only, portrait only, Android-tested (Flutter; iOS possible but untested).
@@ -36,7 +36,7 @@ The diary is in the look and feel, not the behavior: there are no forced daily e
 - **Name:** Quire.
 - **Logo:** a wax seal with a serif "Q" pressed into it.
 - **Feel:** a minimal notebook, cozy and intimate, with a physical book feel that never feels forced on a phone.
-- **Book objects:** features appear as book objects (wax seal, page tabs, paperclip, ink strike on checked items, notebooks as books) and stay consistent everywhere.
+- **Book objects:** features appear as book objects (wax seal, page tabs, drawing pin, ink strike on checked items, notebooks as books) and stay consistent everywhere.
 - **Voice:** plain, short and warm. Archive or pseudo-literary wording was rejected as too cheesy.
 - **Pinned visual direction (owner's decision, binding):** the original design in `docs/design/05–09`. That is Direction C "Archive" with lined paper plus the Design DNA:
   - a real shelf of upright cloth spines on shelf boards, with loose pages on a desk

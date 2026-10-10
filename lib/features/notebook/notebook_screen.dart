@@ -259,8 +259,8 @@ class _ContentsRow extends StatelessWidget {
                     children: [
                       if (page.pinned)
                         const Padding(
-                          padding: EdgeInsets.only(right: 4),
-                          child: Paperclip(height: 22),
+                          padding: EdgeInsets.only(right: 5),
+                          child: Pin(size: 13),
                         ),
                       Flexible(
                         child: Text(

@@ -344,7 +344,7 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 - **`NotebookScreen(notebookId)`** — W6.
 - **`_NotebookScreenState`** — reads the library in `initState` (Riverpod forbids `ref` in `dispose`); `dispose` reseals the notebook one microtask later. `_leave()` returns to the Shelf if the notebook disappears or its seal closes. `build` shows the cloth strip, name, "XII · 12 pages", tags, then contents rows (pinned first, a stitched thread after them) and the ribbon (new page straight into this notebook).
 - Each contents row opens its page out of the row and lifts away when deleted (`Leaving`).
-- **`_ContentsRow`** — one contents line: paperclip if pinned, folio, title with leaders, date; tap opens, hold opens the page menu.
+- **`_ContentsRow`** — one contents line: drawing pin if pinned, folio, title with leaders, date; tap opens, hold opens the page menu.
 - **`_TitleAndLeader`** — measures the title's last line and draws dot leaders from its end to the date, like a printed table of contents. **`_Leader`** — the dots.
 
 ### `lib/features/page/page_screen.dart` — the editor
@@ -405,7 +405,7 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 ### `lib/widgets/book_objects.dart` — small drawn objects
 - **`roman(n)`** — Roman numerals for page counts ("" for 0).
 - **`WaxSeal({size, semanticLabel})`** / `_WaxSealPainter` — the irregular red wax blob with a pressed Q; the logo and the sealed mark.
-- **`Paperclip({height, semanticLabel})`** / `_PaperclipPainter` — the brass pin mark; `semanticLabel: null` where it's only an icon.
+- **`Pin({size, semanticLabel})`** / `_PinPainter` — the brass drawing pin that marks a pinned page (desk sheet, contents row) and the Pin menu row: domed head, pressed ring, glint and a small cast shadow; `semanticLabel: null` where it's only an icon.
 - **`StitchedThread({seed, color})`** / `_ThreadPainter` — the only divider: hand-sewn dashes, stable per `seed`.
 - **`TagTabData(name, color, cut)`** — a tag: name, colour, and its tab position (0–4).
 - **`TagTabs(tags)`** — tabs along a sheet's top edge; `heightOf(context)`. **`_CutLayout`** places each tab at its cut position, stepping right on collision and setting aside (never cutting) one that doesn't fit.
@@ -430,7 +430,7 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 
 ### `lib/widgets/shelf_parts.dart`
 - **`ShelfBoard({endCap})`** / `_BoardPainter` — a board in perspective: slanted top surface, front edge, cast shadow; `endCap` shows the right end (free-standing Pinned shelf). Constants `depth` (9), `slant` (5), `front` (9).
-- **`DeskSheet`** — a loose page on the desk: tag tabs, ruled paper with margin, title, date, seal or paperclip; `tuck` = blank foot for the next sheet to lie over; `selected` = brass frame. Speaks one summary label.
+- **`DeskSheet`** — a loose page on the desk: tag tabs, ruled paper with margin, title, date, seal or drawing pin; `tuck` = blank foot for the next sheet to lie over; `selected` = brass frame. Speaks one summary label.
 - **`_SheetRules`** — its ruling and margin line.
 - **`Desk({sheets, footer})`** — the desk plane: sheets newest first, each slightly turned and shifted, overlapping by 22 px.
 - **`_OverlapColumn`**, **`_RenderOverlapColumn`**, **`_StackSlot`**, **`_OverlapParentData`** — a custom layout that stacks children top to bottom with each overlapping the one above, painting and hit-testing so the newest lies on top.
@@ -440,7 +440,7 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 - **`Spine`** — a notebook standing on the shelf.
   - Sizes: `widthFor(pages, {sealed})` (48–72 px by page count, fixed 56 when sealed so size never leaks), `heightOf(context, title)` (one of four book formats per title, growing with text size), `leanAngle`/`leanRoom` (the last book on a part-filled shelf leans on its neighbour), `tabRise`, `topDepth`/`sideDepth` (the visible top and side).
   - `lifted` — raised 8 px off the board (120 ms up, 240 ms back down); `sewing` — just bound, stitched by `_Sewing`.
-  - Draws the side face, top face (page block), tag tab, cloth front with title, seal, paperclip, and a brass glow when it's a drop target. Speaks "Title, notebook, 12 pages / sealed, pinned, tagged …".
+  - Draws the side face, top face (page block), tag tab, cloth front with title, seal, and a brass glow (no pin mark: the Pinned shelf says it) when it's a drop target. Speaks "Title, notebook, 12 pages / sealed, pinned, tagged …".
 - **`_SpineLabel`** — the gold title and Roman count down the spine: one line scaled to fit (never below 12), otherwise two lines broken between words.
 - **`_Lean`** — tilts a book so its top rests on its neighbour.
 - **`_Cloth`** — the tappable cloth front. **`_SpinePainter`** — cloth weave, rounded-spine light, raised gold bands, sewn headband.

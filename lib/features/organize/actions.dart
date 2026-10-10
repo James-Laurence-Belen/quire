@@ -172,7 +172,7 @@ Future<void> pageMenu(
           _MenuHeading(page.displayTitle, sealed: page.sealed),
           SheetAction(
             label: page.pinned ? 'Unpin' : 'Pin',
-            leading: const Paperclip(height: 24, semanticLabel: null),
+            leading: const Pin(size: 20, semanticLabel: null),
             onTap: () => pick('pin'),
           ),
           SheetAction(
@@ -284,7 +284,7 @@ Future<void> notebookMenu(
           _MenuHeading(book.title, sealed: book.sealed),
           SheetAction(
             label: book.pinned ? 'Unpin' : 'Pin',
-            leading: const Paperclip(height: 24, semanticLabel: null),
+            leading: const Pin(size: 20, semanticLabel: null),
             onTap: () => pick('pin'),
           ),
           SheetAction(

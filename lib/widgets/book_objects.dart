@@ -114,57 +114,99 @@ class _WaxSealPainter extends CustomPainter {
       old.wax != wax || old.letter != letter;
 }
 
-/// Brass paperclip: the pin.
-class Paperclip extends StatelessWidget {
-  const Paperclip({super.key, this.height = 30, this.semanticLabel = 'Pinned'});
+/// Brass drawing pin pressed into the paper: the pin. Lit from the top
+/// left like the rest of the room, so its domed head catches the light
+/// and casts a small shadow down and to the right.
+class Pin extends StatelessWidget {
+  const Pin({super.key, this.size = 16, this.semanticLabel = 'Pinned'});
 
-  final double height;
+  /// The head's diameter. The shadow reaches a little past it.
+  final double size;
 
-  /// Null where the clip is only an icon (the Pin menu row), so it never
+  /// Null where the pin is only an icon (the Pin menu row), so it never
   /// claims an item is pinned when it isn't.
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final clip = CustomPaint(
-      size: Size(height * 14 / 31, height),
-      painter: _PaperclipPainter(QuirePalette.of(context).brass),
+    final p = QuirePalette.of(context);
+    final pin = CustomPaint(
+      size: Size.square(size * 1.3),
+      painter: _PinPainter(brass: p.brass, shadow: p.shadow, head: size),
     );
     return semanticLabel == null
-        ? ExcludeSemantics(child: clip)
-        : Semantics(label: semanticLabel, child: clip);
+        ? ExcludeSemantics(child: pin)
+        : Semantics(label: semanticLabel, child: pin);
   }
 }
 
-class _PaperclipPainter extends CustomPainter {
-  _PaperclipPainter(this.color);
+class _PinPainter extends CustomPainter {
+  _PinPainter({required this.brass, required this.shadow, required this.head});
 
-  final Color color;
+  final Color brass;
+  final Color shadow;
+  final double head;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.height / 31);
-    final path = Path()
-      ..moveTo(10, 9)
-      ..lineTo(10, 22)
-      ..arcToPoint(const Offset(4, 22), radius: const Radius.circular(3))
-      ..lineTo(4, 6)
-      ..arcToPoint(const Offset(13, 6), radius: const Radius.circular(4.5))
-      ..lineTo(13, 23)
-      ..arcToPoint(const Offset(1, 23), radius: const Radius.circular(6))
-      ..lineTo(1, 10);
-    canvas.drawPath(
-      path,
+    final r = head / 2;
+    final c = Offset(r, r);
+    final lit = Color.lerp(brass, const Color(0xFFFFF6DE), 0.5)!;
+    final deep = Color.lerp(brass, const Color(0xFF1E140A), 0.45)!;
+
+    // Its shadow on the paper, where the needle goes in.
+    canvas.drawCircle(
+      c + Offset(r * 0.3, r * 0.45),
+      r * 0.92,
+      Paint()
+        ..color = shadow.withValues(alpha: math.min(1, shadow.a * 2.2))
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.3),
+    );
+    // The domed head.
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.4, -0.45),
+          radius: 1.05,
+          colors: [lit, brass, deep],
+          stops: const [0, 0.5, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    // The pressed ring where the dome meets the rim.
+    canvas.drawCircle(
+      c,
+      r * 0.64,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..strokeCap = StrokeCap.round
-        ..color = color,
+        ..strokeWidth = r * 0.11
+        ..color = deep.withValues(alpha: 0.35),
+    );
+    // Its edge, and a glint on the dome.
+    canvas.drawCircle(
+      c,
+      r - 0.4,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = deep.withValues(alpha: 0.8),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: c + Offset(-r * 0.32, -r * 0.38),
+        width: r * 0.5,
+        height: r * 0.3,
+      ),
+      Paint()
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.5)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.08),
     );
   }
 
   @override
-  bool shouldRepaint(_PaperclipPainter old) => old.color != color;
+  bool shouldRepaint(_PinPainter old) =>
+      old.brass != brass || old.shadow != shadow || old.head != head;
 }
 
 /// Binding thread: Quire's only divider. Stitches vary slightly in length

@@ -279,7 +279,7 @@ The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry t
 - **Gold Foil** (`foil` by day, `foil-night`): spine titles, Roman counts, the inner frame (55% alpha) and the head and tail stitches (60% alpha). The foil passes 4.5:1 on every cloth in both lights (lowest is 4.61:1 on tobacco by day).
 
 ### Secondary
-- **Hardware Brass** (`brass`; `lamplight-brass`; `lamplight-brass-lit` for the lamp when it's on): paperclip, lamp icon and the ribbon. By day the lamp and the brass are the same value, because the lit state only exists at night. Text on brass uses `on-brass` (4.19:1 by day, at 19px bold).
+- **Hardware Brass** (`brass`; `lamplight-brass`; `lamplight-brass-lit` for the lamp when it's on): the drawing pin, lamp icon and the ribbon. By day the lamp and the brass are the same value, because the lit state only exists at night. Text on brass uses `on-brass` (4.19:1 by day, at 19px bold).
 - **Wax Seal Red** (`seal`; `lamplight-seal`), with `seal-ink` for the pressed Q: wax seals and nothing else.
 
 ### Tertiary
@@ -298,7 +298,7 @@ The palette is warm paper and iron-brown ink. Eight saturated bookcloths carry t
 ### Named Rules
 **The Wax Only Rule.** Seal red appears on wax seals and nowhere else. That includes error states, which render in ink. Burgundy cloth and the rose and clay tabs are cloth and paper, not seal red, and they stay muted or dark.
 
-**The Hardware Brass Rule.** Brass is for things made of metal: the paperclip, the lamp and the ribbon. Spine lettering and frames are gold foil, a separate token. Never use brass for text color or for decoration.
+**The Hardware Brass Rule.** Brass is for things made of metal: the drawing pin, the lamp and the ribbon. Spine lettering and frames are gold foil, a separate token. Never use brass for text color or for decoration.
 
 **The No Red Ink Rule.** There are five pen inks and none of them is red. Red belongs to seals.
 
@@ -401,14 +401,14 @@ A notebook standing on the shelf.
 - **Leaning:** the last book on a part-filled board leans on its neighbour (−0.09 rad about its foot), with room added so its top rests on the book beside it.
 - **Sealed:** the seal (width + 10px) is poured across the spine at 7% height and overlaps both edges. The title area ends clear of the seal at every text scale.
 - **Tag:** a vertical tag tab rises out of the page block, in front of the top face, so it is never hidden or clipped. The whole row reserves 46px of room only when some spine on it has a tag.
-- **Pinned:** a 28px paperclip on the right shoulder.
+- **Pinned:** no mark. A pinned notebook stands on the Pinned shelf, which says it.
 - **States:** an ink ripple on tap and a long-press tooltip with the full title.
 
 ### Bookcase
 The notebooks stand in a case drawn in the books' own perspective: seen from slightly above and to the right, so depth runs up 9px and right 5px (the spines' 5 : 9). The case shows its top surface (lit, `shelf` toward white) and its outer right side (`shelfEdge` darkened), with 9px front faces of `shelf` for the uprights and top rail. Inside, the left wall runs back from lit to shaded and the back is solid (`shadow` over `shelfEdge` 42% at the top fading to `shelfEdge` 24%, mixed onto `wall` so the endpaper never shows through); the right wall and board undersides are hidden, as they would be. The top rail casts a 44px shadow down the back; each board below casts 34px onto the row beneath it. The whole case casts a soft shadow, side included. Boards span upright to upright and the bottom board is the case floor. Books start 10px inside the uprights. The Pinned top shelf stays outside the case.
 
 ### Desk Sheet
-A loose page: raised paper with 30px ruling and the faded-rose margin. It holds the title, the italic date, and, on the right, a 30px wax seal when sealed. When pinned, a 30px paperclip clips its top edge 14px from the right. Tag tabs stand on its top edge.
+A loose page: raised paper with 30px ruling and the faded-rose margin. It holds the title, the italic date, and, on the right, a 30px wax seal when sealed. When pinned, a 16px brass drawing pin is pressed in at the top right, on the first rule: a domed head lit from the top left, a pressed ring, a glint, and a small shadow cast down and to the right. Tag tabs stand on its top edge.
 
 ### Tag Tabs
 Index tabs along the top edge of a sheet. Each tag owns one of 5 cut positions, so a tag starts in the same column on every sheet. Tabs are sized to their name and never truncated. A tab that would collide steps right, keeping a 3px gap. The vertical variant reads top to bottom on a spine.
@@ -452,13 +452,13 @@ The ribbon's sheet: raised paper rising from the bottom with 3px top corners and
 Sign-in, passphrase and offline share one cover: the room background, an 84px wax seal, "Quire" in Caslon 44, and a stitched thread, with the form below on a narrow column. The primary action is an ink-filled button (3px corners, 52px tall, paper text); secondary actions are soft-ink text buttons. Fields are underlined only, with italic soft-ink labels. The passphrase screen states plainly, in italic ink, that a forgotten passphrase cannot be recovered. A wrong passphrase reads "That isn't it." in ink, never red.
 
 ### Paper Sheets (Item menu, Seal, Unseal, Notebook, Tags, Move to…, Delete notebook, Confirm)
-Every sheet is the New sheet's paper: 3px top corners, the stitched thread for a handle, the room dimmed behind. A sheet with a decision ends in two buttons, quiet soft-ink Cancel on the left and the ink-filled action on the right, both 52px. The item menu is headed by the item's full name (and its seal), then 56px rows with ink icons, a paperclip for Pin and the wax seal for Seal, and a stitched thread above Delete and its small basket. Seal and Unseal centre a 56px wax seal: sealing presses it (scale and back, 600ms, `press` vibration); unsealing lifts and fades it; a wrong password shakes the field twice and says "That isn't it." in italic ink. Colour choices are drawn as what they colour: cloths as little spines with two gilt bands (four to a row), tag colours as index tabs (six to a row), in even columns across the sheet; the chosen one wears a 2px ink outline.
+Every sheet is the New sheet's paper: 3px top corners, the stitched thread for a handle, the room dimmed behind. A sheet with a decision ends in two buttons, quiet soft-ink Cancel on the left and the ink-filled action on the right, both 52px. The item menu is headed by the item's full name (and its seal), then 56px rows with ink icons, the drawing pin for Pin and the wax seal for Seal, and a stitched thread above Delete and its small basket. Seal and Unseal centre a 56px wax seal: sealing presses it (scale and back, 600ms, `press` vibration); unsealing lifts and fades it; a wrong password shakes the field twice and says "That isn't it." in italic ink. Colour choices are drawn as what they colour: cloths as little spines with two gilt bands (four to a row), tag colours as index tabs (six to a row), in even columns across the sheet; the chosen one wears a 2px ink outline.
 
 ### Dragging and Selecting
 Hold a desk sheet still: its menu. Hold and move: it lifts with a larger shadow and a slight tilt, its place fades to 30%, and a light vibration marks the lift. A sheet underneath gets a stitched outline and an ink slip at the foot of the screen says "Release to make a notebook"; a spine underneath glows with a 2.5px brass frame. In Select mode the bar reads "n selected" with Move to…, Delete and Make notebook, and chosen sheets wear a brass frame with a small brass check.
 
 ### Notebook Screen
-A strip of the notebook's cloth beside its name in Headline, then "XII · 12 pages" in italic soft ink, its tags, and a stitched thread. Contents rows are 56px: the folio ("f.12", italic soft ink, a paperclip before it when pinned), the title, dot leaders in thread colour from the end of the title's last line to the date. Pinned rows come first, closed by a stitched thread. The ribbon writes a new page straight into the notebook.
+A strip of the notebook's cloth beside its name in Headline, then "XII · 12 pages" in italic soft ink, its tags, and a stitched thread. Contents rows are 56px: the folio ("f.12", italic soft ink, a 13px drawing pin before it when pinned), the title, dot leaders in thread colour from the end of the title's last line to the date. Pinned rows come first, closed by a stitched thread. The ribbon writes a new page straight into the notebook.
 
 ### Lists (Index, Basket, All loose pages)
 Rows of title over an italic soft-ink detail line, a seal at the end when sealed. Section labels are Title Large with the binding thread running out. Index marks each match with a brass highlight at 30%. The Basket's row ends with an ink Restore and a menu for Delete forever; "Empty basket" sits under a stitched thread.
@@ -493,7 +493,7 @@ A floating snackbar with an ink fill and paper text.
 
 ### Don't:
 - **Don't** use seal red anywhere except wax seals, including errors.
-- **Don't** use brass for anything but hardware (paperclip, lamp, ribbon). Foil is for lettering.
+- **Don't** use brass for anything but hardware (drawing pin, lamp, ribbon). Foil is for lettering.
 - **Don't** lay notebooks out as a list or grid of rounded note cards. They stand as spines on boards.
 - **Don't** use small, widely tracked capital labels for section heads.
 - **Don't** add a second typeface or fall back to a system display face.

@@ -255,12 +255,6 @@ class Spine extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (pinned)
-                    Positioned(
-                      right: -4,
-                      bottom: height - 18,
-                      child: const Paperclip(height: 28),
-                    ),
                 ],
               ),
             ),

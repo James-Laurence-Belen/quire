@@ -113,7 +113,7 @@ class _BoardPainter extends CustomPainter {
 }
 
 /// A loose page on the desk: raised paper, tag tabs on its top edge, title,
-/// italic date, and a seal or paperclip.
+/// italic date, and a seal or pin.
 class DeskSheet extends StatelessWidget {
   const DeskSheet({
     super.key,
@@ -229,7 +229,7 @@ class DeskSheet extends StatelessWidget {
                               const SizedBox(width: 12),
                               const WaxSeal(size: 30, semanticLabel: null),
                             ],
-                            if (pinned) const SizedBox(width: 20),
+                            if (pinned) const SizedBox(width: 22),
                           ],
                         ),
                       ),
@@ -260,11 +260,7 @@ class DeskSheet extends StatelessWidget {
                   ),
                 ),
               if (pinned)
-                const Positioned(
-                  right: 14,
-                  top: -10,
-                  child: Paperclip(height: 30),
-                ),
+                const Positioned(right: 10, top: 7, child: Pin(size: 16)),
             ],
           ),
         ],
