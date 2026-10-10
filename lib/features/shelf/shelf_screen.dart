@@ -127,10 +127,10 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
                         scrollable: true,
                         children: [
                           for (final nb in pinnedBooks) _spine(nb, true),
-                          for (final page in pinnedPages)
-                            SizedBox(
-                              width: 200,
-                              child: _sheet(page, 0, pinned: true),
+                          if (pinnedPages.isNotEmpty)
+                            _PinnedSheets(
+                              pages: pinnedPages,
+                              sheet: (page) => _sheet(page, 0, pinned: true),
                             ),
                         ],
                       ),
@@ -420,6 +420,12 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
   /// move to drag it onto another page or a spine.
   Widget _sheet(NotePage page, double tuck, {bool pinned = false}) {
     final selected = _selected?.contains(page.id) ?? false;
+    void hold() => pageMenu(
+      context,
+      ref,
+      page,
+      onSelect: pinned ? null : () => setState(() => _selected = {page.id}),
+    );
     final sheet = Builder(
       builder: (context) => DeskSheet(
         title: page.displayTitle,
@@ -432,6 +438,7 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
         onTap: _selecting
             ? () => _toggle(page.id)
             : () => openPage(context, ref, page, from: rectOf(context)),
+        onHold: _selecting ? null : hold,
       ),
     );
     if (_selecting) return Leaving(id: page.id, child: sheet);
@@ -439,12 +446,7 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
       id: page.id,
       child: _DragSheet(
         page: page,
-        onHold: () => pageMenu(
-          context,
-          ref,
-          page,
-          onSelect: pinned ? null : () => setState(() => _selected = {page.id}),
-        ),
+        onHold: hold,
         onOver: (over) => setState(() => _overPage = over),
         onDropPage: (dragged) => makeNotebook(context, ref, [page, dragged]),
         child: sheet,
@@ -612,6 +614,46 @@ class _ThreadUnderBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Items standing on one shelf board.
+/// Pinned pages side by side, each lying over the one before it like
+/// sheets pinned up in a row, leaving that sheet's title, date and seal in
+/// view.
+class _PinnedSheets extends StatelessWidget {
+  const _PinnedSheets({required this.pages, required this.sheet});
+
+  static const width = 200.0;
+
+  final List<NotePage> pages;
+  final Widget Function(NotePage page) sheet;
+
+  @override
+  Widget build(BuildContext context) {
+    var left = 0.0;
+    final sheets = <Widget>[];
+    for (final page in pages) {
+      sheets.add(
+        Padding(
+          key: ValueKey(page.id),
+          padding: EdgeInsets.only(left: left),
+          child: SizedBox(width: width, child: sheet(page)),
+        ),
+      );
+      left += DeskSheet.stripWidth(
+        context,
+        title: page.displayTitle,
+        date: dayLabel(page.edited),
+        sealed: page.sealed,
+        width: width,
+      );
+    }
+    // Later sheets lie on top; each stands on the board.
+    return Stack(
+      alignment: Alignment.bottomLeft,
+      clipBehavior: Clip.none,
+      children: sheets,
+    );
+  }
+}
+
 class _Shelf extends StatelessWidget {
   const _Shelf({
     required this.children,

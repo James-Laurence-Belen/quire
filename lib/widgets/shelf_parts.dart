@@ -125,6 +125,7 @@ class DeskSheet extends StatelessWidget {
     this.tuck = 0,
     this.selected = false,
     this.onTap,
+    this.onHold,
   });
 
   final String title;
@@ -141,20 +142,87 @@ class DeskSheet extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
+  /// The hold menu, offered to TalkBack (the hold gesture itself belongs to
+  /// whatever wraps the sheet).
+  final VoidCallback? onHold;
+
+  /// Margin column on the left, padding on the right, room for a seal.
+  static const _textLeft = 30.0;
+  static const _textRight = 16.0;
+  static const _sealRoom = 12.0 + 30.0;
+
+  /// The narrowest a pinned sheet shows when another lies over it: room
+  /// for its pin, a word of its title and its date, and a full touch
+  /// target.
+  static const _narrowest = 88.0;
+
+  // The ruling follows the phone's text size, and each line of text is
+  // sized to exactly one rule, so words always sit on the lines.
+  static double _rhythm(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(18) / 18 * 30;
+
+  static TextStyle _titleStyle(BuildContext context) {
+    final size = MediaQuery.textScalerOf(context).scale(18);
+    return Theme.of(context).textTheme.titleMedium!.copyWith(
+      fontSize: size,
+      height: _rhythm(context) / size,
+    );
+  }
+
+  static TextStyle _dateStyle(BuildContext context) {
+    final size = MediaQuery.textScalerOf(context).scale(14);
+    return Theme.of(context).textTheme.labelSmall!.copyWith(
+      color: QuirePalette.of(context).inkSoft,
+      fontSize: size,
+      height: _rhythm(context) / size,
+    );
+  }
+
+  /// How much of a pinned sheet [width] wide must show for its title,
+  /// date and seal to be read when the next sheet lies over the rest.
+  static double stripWidth(
+    BuildContext context, {
+    required String title,
+    required String date,
+    required bool sealed,
+    required double width,
+  }) {
+    final room = width - _textLeft - _textRight - (sealed ? _sealRoom : 0);
+    double measure(String text, TextStyle style, int lines) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        maxLines: lines,
+        ellipsis: '…',
+        textDirection: TextDirection.ltr,
+        textScaler: TextScaler.noScaling,
+      )..layout(maxWidth: room);
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    final words = math.max(
+      measure(title, _titleStyle(context), 2),
+      measure(date, _dateStyle(context), 1),
+    );
+    return (_textLeft + words + (sealed ? _sealRoom : 0) + 14).clamp(
+      _narrowest,
+      width,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
-    final theme = Theme.of(context);
-    // The ruling follows the phone's text size, and each line of text is
-    // sized to exactly one rule, so words always sit on the lines.
-    final scaler = MediaQuery.textScalerOf(context);
-    final rhythm = scaler.scale(18) / 18 * 30;
-    final titleSize = scaler.scale(18);
-    final dateSize = scaler.scale(14);
+    final rhythm = _rhythm(context);
     return Semantics(
       button: true,
       excludeSemantics: true,
       selected: selected,
+      // Explicit actions: pinned sheets overlap, so a tap at the middle of
+      // this one could land on the next.
+      onTap: onTap,
+      onLongPress: onHold,
       label: [
         title,
         'loose page',
@@ -195,10 +263,18 @@ class DeskSheet extends StatelessWidget {
                     child: CustomPaint(
                       painter: _SheetRules(p.rule, p.marginLine, rhythm),
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(30, 5, 16, 3 + tuck),
+                        padding: EdgeInsets.fromLTRB(
+                          _textLeft,
+                          5,
+                          _textRight,
+                          3 + tuck,
+                        ),
                         child: Row(
                           children: [
-                            Expanded(
+                            // Pinned sheets overlap side by side, so a seal
+                            // follows the title rather than the far edge.
+                            Flexible(
+                              fit: pinned ? FlexFit.loose : FlexFit.tight,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -207,20 +283,12 @@ class DeskSheet extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     textScaler: TextScaler.noScaling,
-                                    style: theme.textTheme.titleMedium!
-                                        .copyWith(
-                                          fontSize: titleSize,
-                                          height: rhythm / titleSize,
-                                        ),
+                                    style: _titleStyle(context),
                                   ),
                                   Text(
                                     date,
                                     textScaler: TextScaler.noScaling,
-                                    style: theme.textTheme.labelSmall!.copyWith(
-                                      color: p.inkSoft,
-                                      fontSize: dateSize,
-                                      height: rhythm / dateSize,
-                                    ),
+                                    style: _dateStyle(context),
                                   ),
                                 ],
                               ),
@@ -229,7 +297,6 @@ class DeskSheet extends StatelessWidget {
                               const SizedBox(width: 12),
                               const WaxSeal(size: 30, semanticLabel: null),
                             ],
-                            if (pinned) const SizedBox(width: 22),
                           ],
                         ),
                       ),
@@ -259,8 +326,10 @@ class DeskSheet extends StatelessWidget {
                     ),
                   ),
                 ),
+              // Pinned through its top left corner, so the pin shows
+              // even with the next pinned sheet lying over the rest.
               if (pinned)
-                const Positioned(right: 10, top: 7, child: Pin(size: 16)),
+                const Positioned(left: 5, top: 7, child: Pin(size: 16)),
             ],
           ),
         ],

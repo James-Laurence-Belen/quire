@@ -331,6 +331,7 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 - **`_DragSheet`** — hold still → menu; hold and move → drag (lifted copy with a bigger shadow and slight tilt, light vibration). Also a drop target for another page (stitched outline). Movement under 12 px counts as "didn't move".
 - **`_ThreadOutline`** — the dashed stitched outline drawn around a drop target.
 - **`_ThreadUnderBar`** — the stitched thread under the app bar.
+- **`_PinnedSheets`** — pinned pages side by side, each lying over the one before it and leaving that sheet's strip (`DeskSheet.stripWidth`) in view; newest on top.
 - **`_Shelf`** — one board of items: the board behind the feet, a shadow from the board above (inside the case, except the first row), one row of items (pinned shelf scrolls sideways).
 - **`_Bookcase`** — the case, drawn in the books' perspective (depth runs up 9 and right 5). `side` (front face width), `inset` (where books start).
 - **`_CaseInside`** — painter behind the shelves: cast shadow, solid back, the top rail's shadow, the inner left wall.
@@ -430,7 +431,8 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 
 ### `lib/widgets/shelf_parts.dart`
 - **`ShelfBoard({endCap})`** / `_BoardPainter` — a board in perspective: slanted top surface, front edge, cast shadow; `endCap` shows the right end (free-standing Pinned shelf). Constants `depth` (9), `slant` (5), `front` (9).
-- **`DeskSheet`** — a loose page on the desk: tag tabs, ruled paper with margin, title, date, seal or drawing pin; `tuck` = blank foot for the next sheet to lie over; `selected` = brass frame. Speaks one summary label.
+- **`DeskSheet`** — a loose page on the desk: tag tabs, ruled paper with margin, title, date, seal or drawing pin (through the top left corner); `tuck` = blank foot for the next sheet to lie over; `selected` = brass frame. Speaks one summary label, with explicit tap and hold (`onHold`) actions so TalkBack never relies on touching its middle, which may be under another sheet.
+  - `stripWidth(context, {title, date, sealed, width})` — how much of a pinned sheet must show for its title, date and seal to be read when the next sheet lies over the rest (88 px at least). `_titleStyle` / `_dateStyle` / `_rhythm` are shared by the sheet and this measurement.
 - **`_SheetRules`** — its ruling and margin line.
 - **`Desk({sheets, footer})`** — the desk plane: sheets newest first, each slightly turned and shifted, overlapping by 22 px.
 - **`_OverlapColumn`**, **`_RenderOverlapColumn`**, **`_StackSlot`**, **`_OverlapParentData`** — a custom layout that stacks children top to bottom with each overlapping the one above, painting and hit-testing so the newest lies on top.
