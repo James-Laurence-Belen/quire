@@ -319,10 +319,11 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
   - `_actOnChosen(action)` — leaves Select mode and runs Move to… / Delete / Make notebook on the chosen pages.
   - `_showNew()` — the New sheet: New page (rising from the ribbon) / New notebook.
   - `_push(screen)` — open Index, Basket, Settings, All loose pages.
-  - `build` — Pinned shelf (if any), *Notebooks* heading + bookcase, *Loose pages* heading + desk (8 sheets, then "All loose pages (n)"), the drag hint, and the ribbon. Counts and empty messages wait for `library.ready`.
+  - `build` — Pinned (if any: pinned pages on the wall, then pinned notebooks on boards), *Notebooks* heading + bookcase, *Loose pages* heading + desk (8 sheets, then "All loose pages (n)"), the drag hint, and the ribbon. Counts and empty messages wait for `library.ready`.
   - `_shelfBar(...)` — seal + "Quire", lamp (toggles the light until the next change), Index, More (Basket, Settings, Sign out).
   - `_selectBar(...)` — "✕ n selected", Move to…, Delete, Make notebook.
   - `_bookcase(library)` — fills boards with spines (wrapping rows) or shows an empty note.
+  - `_pinnedShelves(books)` — pinned notebooks on free-standing boards, wrapping like the bookcase.
   - `_spine(nb, tabRoom, {lean})` — a spine as a drop target (glows while a page is held over it), sewn while new, lifting away when deleted; tap opens, hold opens the menu.
   - `_openBook(spine, nb)` — lifts the spine, opens the notebook out of its cloth front, and lets the book settle back when the notebook closes.
   - `_sheet(page, tuck, {pinned})` — a desk sheet: tap opens it out of the sheet (or selects); wrapped in `_DragSheet` outside Select mode and in `Leaving`.
@@ -331,8 +332,8 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 - **`_DragSheet`** — hold still → menu; hold and move → drag (lifted copy with a bigger shadow and slight tilt, light vibration). Also a drop target for another page (stitched outline). Movement under 12 px counts as "didn't move".
 - **`_ThreadOutline`** — the dashed stitched outline drawn around a drop target.
 - **`_ThreadUnderBar`** — the stitched thread under the app bar.
-- **`_PinnedSheets`** — pinned pages side by side, each lying over the one before it and leaving that sheet's strip (`DeskSheet.stripWidth`) in view; newest on top.
-- **`_Shelf`** — one board of items: the board behind the feet, a shadow from the board above (inside the case, except the first row), one row of items (pinned shelf scrolls sideways).
+- **`_PinnedWall`** — pinned pages pinned up on the wall above the Pinned shelf: each lies over the one before it and leaves that sheet's strip (`DeskSheet.stripWidth`) in view; a row that would run off the screen starts another; paper tops level; `_tilt(id)` hangs each a touch askew.
+- **`_Shelf`** — one board of items: the board behind the feet, a shadow from the board above (inside the case, except the first row), one row of items. `freeSide` is where items start on a free-standing board.
 - **`_Bookcase`** — the case, drawn in the books' perspective (depth runs up 9 and right 5). `side` (front face width), `inset` (where books start).
 - **`_CaseInside`** — painter behind the shelves: cast shadow, solid back, the top rail's shadow, the inner left wall.
 - **`_CaseFrame`** — painter in front: lit top surface, outer right side, front faces of the uprights and top rail, edge highlights.

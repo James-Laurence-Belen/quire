@@ -122,19 +122,17 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
                 slivers: [
                   if (pinnedBooks.isNotEmpty || pinnedPages.isNotEmpty) ...[
                     const _Heading('Pinned', seed: 2),
-                    SliverToBoxAdapter(
-                      child: _Shelf(
-                        scrollable: true,
-                        children: [
-                          for (final nb in pinnedBooks) _spine(nb, true),
-                          if (pinnedPages.isNotEmpty)
-                            _PinnedSheets(
-                              pages: pinnedPages,
-                              sheet: (page) => _sheet(page, 0, pinned: true),
-                            ),
-                        ],
+                    // Pinned pages hang on the wall, above the shelf where
+                    // the pinned books stand.
+                    if (pinnedPages.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: _PinnedWall(
+                          pages: pinnedPages,
+                          sheet: (page) => _sheet(page, 0, pinned: true),
+                        ),
                       ),
-                    ),
+                    if (pinnedBooks.isNotEmpty)
+                      SliverToBoxAdapter(child: _pinnedShelves(pinnedBooks)),
                   ],
                   // Until the first pages arrive, say nothing rather than
                   // "0" or "empty": an empty desk on launch reads as lost
@@ -360,6 +358,35 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
         );
       },
     ),
+  );
+
+  /// Pinned books on free-standing boards, filled left to right and
+  /// wrapping to another board like the bookcase, so none run off the
+  /// screen.
+  Widget _pinnedShelves(List<Notebook> books) => LayoutBuilder(
+    builder: (context, box) {
+      final inner = box.maxWidth - 2 * _Shelf.freeSide;
+      return Column(
+        children: [
+          for (final row in _shelfRows(books, inner))
+            _Shelf(
+              repaintAlone: true,
+              children: [
+                for (final (j, nb) in row.indexed)
+                  _spine(
+                    nb,
+                    row.any((n) => n.tag != null),
+                    lean:
+                        j == row.length - 1 &&
+                        row.length > 1 &&
+                        _rowFree(row, inner) >
+                            Spine.leanRoom(context, nb.title),
+                  ),
+              ],
+            ),
+        ],
+      );
+    },
   );
 
   /// A spine: tap opens, hold for the menu, drop a loose page on it to
@@ -614,42 +641,89 @@ class _ThreadUnderBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Items standing on one shelf board.
-/// Pinned pages side by side, each lying over the one before it like
-/// sheets pinned up in a row, leaving that sheet's title, date and seal in
-/// view.
-class _PinnedSheets extends StatelessWidget {
-  const _PinnedSheets({required this.pages, required this.sheet});
+/// Pinned pages pinned up on the wall above the Pinned shelf. Each lies over
+/// the one before it, leaving that sheet's title, date and seal in view,
+/// and a row that would run off the screen starts another below, so
+/// nothing has to slide sideways. Paper tops line up, so the pins make a
+/// row, and each sheet hangs a touch askew from its pin.
+class _PinnedWall extends StatelessWidget {
+  const _PinnedWall({required this.pages, required this.sheet});
 
   static const width = 200.0;
+  static const _rowGap = 22.0;
 
   final List<NotePage> pages;
   final Widget Function(NotePage page) sheet;
 
+  /// A slight, stable tilt per page (under a degree either way).
+  static double _tilt(String id) =>
+      (id.codeUnits.fold(0, (a, c) => a + c) % 5 - 2) * 0.0075;
+
   @override
   Widget build(BuildContext context) {
-    var left = 0.0;
-    final sheets = <Widget>[];
-    for (final page in pages) {
-      sheets.add(
-        Padding(
-          key: ValueKey(page.id),
-          padding: EdgeInsets.only(left: left),
-          child: SizedBox(width: width, child: sheet(page)),
-        ),
-      );
-      left += DeskSheet.stripWidth(
-        context,
-        title: page.displayTitle,
-        date: dayLabel(page.edited),
-        sealed: page.sealed,
-        width: width,
-      );
-    }
-    // Later sheets lie on top; each stands on the board.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        _Shelf.freeSide,
+        14,
+        _Shelf.freeSide,
+        26,
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Each row: its pages and where each one's left edge sits.
+          final rows = <List<(NotePage, double)>>[[]];
+          var next = 0.0;
+          for (final page in pages) {
+            if (rows.last.isNotEmpty && next + width > box.maxWidth) {
+              rows.add([]);
+              next = 0;
+            }
+            rows.last.add((page, next));
+            next += DeskSheet.stripWidth(
+              context,
+              title: page.displayTitle,
+              date: dayLabel(page.edited),
+              sealed: page.sealed,
+              width: width,
+            );
+          }
+          final tabs = TagTabs.heightOf(context);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, row) in rows.indexed)
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : _rowGap),
+                  child: _row(row, tabs),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _row(List<(NotePage, double)> row, double tabs) {
+    final tabbed = row.any((e) => e.$1.tags.isNotEmpty);
+    // Later sheets lie on top.
     return Stack(
-      alignment: Alignment.bottomLeft,
       clipBehavior: Clip.none,
-      children: sheets,
+      children: [
+        for (final (page, left) in row)
+          Padding(
+            key: ValueKey(page.id),
+            padding: EdgeInsets.only(
+              left: left,
+              // Paper tops level, whether or not a sheet has tag tabs.
+              top: tabbed && page.tags.isEmpty ? tabs : 0,
+            ),
+            child: Transform.rotate(
+              angle: _tilt(page.id),
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: width, child: sheet(page)),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -660,8 +734,10 @@ class _Shelf extends StatelessWidget {
     this.inCase = false,
     this.repaintAlone = false,
     this.first = false,
-    this.scrollable = false,
   });
+
+  /// Where items start on a free-standing board (the Pinned shelf).
+  static const freeSide = ShelfScreen.gutter + 4;
 
   /// The case's top row: the top rail above it casts its own shadow.
   final bool first;
@@ -675,36 +751,20 @@ class _Shelf extends StatelessWidget {
   /// board spans between its uprights.
   final bool inCase;
 
-  /// The pinned shelf: more than fits slides sideways.
-  final bool scrollable;
-
   @override
   Widget build(BuildContext context) {
     final p = QuirePalette.of(context);
     final boardInset = inCase ? 0.0 : ShelfScreen.gutter - 6;
-    final side = inCase
-        ? _Bookcase.inset - _Bookcase.side
-        : ShelfScreen.gutter + 4;
-    // Pinned items stand a little apart; books in the case stand close.
-    final gap = scrollable ? 12.0 : ShelfScreen.spineGap;
-    Widget row = Row(
+    final side = inCase ? _Bookcase.inset - _Bookcase.side : freeSide;
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: scrollable ? MainAxisSize.min : MainAxisSize.max,
       children: [
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) SizedBox(width: gap),
+          if (i > 0) const SizedBox(width: ShelfScreen.spineGap),
           children[i],
         ],
       ],
     );
-    if (scrollable) {
-      row = SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        padding: EdgeInsets.symmetric(horizontal: side),
-        child: Padding(padding: const EdgeInsets.only(top: 14), child: row),
-      );
-    }
     final shelf = Padding(
       // Inside the case each row starts right under the board above, so
       // that board's shadow falls straight onto the case back below it.
@@ -743,8 +803,8 @@ class _Shelf extends StatelessWidget {
             ),
           Padding(
             padding: EdgeInsets.only(
-              left: scrollable ? 0 : side,
-              right: scrollable ? 0 : side,
+              left: side,
+              right: side,
               bottom: ShelfBoard.front + ShelfBoard.depth * 0.4,
             ),
             child: row,
