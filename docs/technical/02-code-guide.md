@@ -33,7 +33,8 @@ lib/
     basket/                   deleted items
     settings/                 settings screen
   theme/                    colours (palette), fonts and Material theme
-  widgets/                  drawn objects reused everywhere (spines, seals, desk, room…)
+  widgets/                  drawn objects reused everywhere (spines, seals, desk, room…),
+                            plus the motion pieces (paper_route.dart, cues.dart)
 test/                       automated tests (see Part 4)
 tool/                       one-off tools (app icon)
 android/                    Android project; MainActivity adds the "secure window" channel
@@ -73,6 +74,8 @@ flowchart TD
 
 **Folios.** Pages in a notebook are numbered (f.1, f.2 …) from the notebook's `nextFolio` counter. Numbers are never reused.
 
+**Motion ("handled paper").** Screens open out of the object tapped (`PaperRoute`), ink is drawn (checklist ticks and strikes), new notebooks are sewn, and deleted items lift away. Cross-screen moments go through two small providers in `widgets/cues.dart`. Everything honours "Remove animations". DESIGN.md → Motion has the timings.
+
 **The Basket.** Deleting sets `deleted` (and `from`, the notebook it came from, and `with`, if it went with its notebook). Items purge 30 days later. These place fields live *outside* a seal's box, which is why deleting needs no password.
 
 ---
@@ -86,7 +89,7 @@ flowchart TD
 4. Once unlocked, `noteStoreProvider` creates a `FirestoreNoteStore`, `libraryProvider` rebuilds and subscribes to it, and `AppGate` shows `ShelfScreen`.
 
 ### Writing a page
-1. Ribbon → `_ShelfScreenState._showNew` → `newPage()` (actions) → `Library.createPage()` makes a **draft** and returns its id → `PageScreen` opens.
+1. Ribbon → `_ShelfScreenState._showNew` → `newPage()` (actions) → `Library.createPage()` makes a **draft** and returns its id → `PageScreen` opens in a `PaperRoute` that rises from the ribbon.
 2. Typing changes the Quill document → `_PageScreenState` normalises formatting and calls `_scheduleSave()` (0.5 s debounce) → `_save()` → `Library.savePage()`.
 3. `savePage` ignores no-change saves (opening isn't editing). A draft stays a draft while blank; the first real content gives it a folio (if in a notebook) and calls `_writePage` → overlay + `_write` → queued `_encodePage` → `NoteStore.put` → `sealDocument` encrypts → Firestore.
 4. Leaving: `PopScope` → `_leave()` saves once more and calls `discardIfBlank`.
@@ -97,7 +100,7 @@ flowchart TD
 3. While any seal is open, `QuireApp` asks Android for `FLAG_SECURE` (no screenshots or recents preview). Leaving the screen → `dispose` → `lock` (deferred one microtask). App to background → `lockAll`.
 
 ### Deleting and the Basket
-1. Menu → *Delete* → `deletePages` / `deleteNotebook` (actions). No password is asked. `Library.deletePage` writes `deleted`/`from`; for a locked page `_writeLocked` changes only those outer fields of the stored data. An Undo slip calls `putBack` with the snapshot.
+1. Menu → *Delete* → `deletePages` / `deleteNotebook` (actions). No password is asked. `farewell` first waits for the menu to finish closing, then lifts the item away (200 ms). `Library.deletePage` writes `deleted`/`from`; for a locked page `_writeLocked` changes only those outer fields of the stored data. An Undo slip calls `putBack` with the snapshot.
 2. Basket → *Restore* → asks the password if the entry is sealed → `Library.restore`. *Delete forever* → `deleteForever` → `_remove` (store delete, queued after any pending write).
 3. On start and resume, `Library.purge` removes entries older than 30 days.
 
@@ -139,7 +142,7 @@ Conventions: `_name` is private to its file. "Widget" means a Flutter widget; `b
   - `setLaunchScreen(on)`, `setVibration(on)`.
 - **`settingsProvider`** — the controller's provider.
 - **`Haptics`** — vibrations for the signature moments, all silent when `on` is false:
-  - `tick()` checklist tick; `press()` seal pressing on; `thread()` pages sewn (two soft pulses); `light()` lift/unseal/add to spine; `wrong()` wrong password (soft double).
+  - `tick()` checklist tick; `press()` seal pressing on; `thread()` pages sewn (two soft pulses, 440 ms apart: the first and last stitch of the spine's sewing); `light()` lift/unseal/add to spine; `wrong()` wrong password (soft double).
   - `_play(feedback)` plays once if on; `_twice(feedback, gapMs)` plays, waits, plays again.
 - **`hapticsProvider`** — a `Haptics` that follows the Vibration switch.
 
@@ -274,18 +277,18 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 - `_access(context, ref, id, title)` — asks for a sealed, closed item's password. Returns `false` (no need), `true` (opened here — reseal later), or `null` (cancelled).
 - `_withAccess(context, ref, ids, action, {until})` — opens every sealed item in `ids`, runs `action`, optionally waits for `until` (e.g. an Undo slip), then reseals what it opened.
 - `_idle(context)` — false while another screen is opening over this one (stops double taps opening twice).
-- `openPage`, `openNotebook` → `_open(...)` — asks for the password if needed, then pushes the screen (the navigator is captured before the sheet, because the tapped widget may rebuild meanwhile).
-- `newPage(context, ref, {notebookId})` — creates a draft and opens it.
-- `newNotebook(context, ref)` — the New notebook sheet, then creates it (with the "thread" vibration).
+- `openPage(..., {from})`, `openNotebook(..., {from, lift})` → `_open(...)` — asks for the password if needed, runs `lift` (the spine rising), then pushes the screen in a `PaperRoute` opening out of `from` (a notebook in its cloth colour). The navigator is captured before the sheet, because the tapped widget may rebuild meanwhile.
+- `newPage(context, ref, {notebookId, from})` — creates a draft and opens it, rising from `from` (the ribbon).
+- `newNotebook(context, ref)` — the New notebook sheet, then creates it, marks it to be sewn (`sew`) and plays the "thread" vibration.
 - `pageMenu(context, ref, page, {onSelect, inside})` — the hold menu (W10) for a page: Pin, Tags, Move to…, Seal (loose pages), Change password / Remove seal (only when open on screen), Select, Delete.
 - `notebookMenu(context, ref, book, {inside})` — the same for a notebook: Pin, Edit notebook, Tags, Seal / Change password / Remove seal, Delete.
 - `movePages(context, ref, pages)` — the Move to… sheet, then `_moveInto`.
 - `dropOnSpine(context, ref, page, book)` — a page dropped on a spine → `_moveInto`.
 - `_moveInto(context, ref, pages, into)` — opens the seals involved (sealed pages; a sealed destination), moves, vibrates.
-- `makeNotebook(context, ref, pages)` — drag page onto page, or Select → Make notebook: opens sealed pages, asks name and cloth, binds them.
-- `deletePages(context, ref, pages)` — to the Basket with an Undo slip; no password.
+- `makeNotebook(context, ref, pages)` — drag page onto page, or Select → Make notebook: opens sealed pages, asks name and cloth, binds them, and sews the new spine.
+- `deletePages(context, ref, pages)` — lifts them away (`farewell`), then to the Basket with an Undo slip; no password.
 - `deleteNotebook(context, ref, book)` — the delete sheet (hides a closed sealed notebook's count); *Delete pages too* needs no password, *Return pages to Shelf* asks for it if sealed; Undo slip.
-- `_undoSlip(messenger, onUndo)` — shows "Moved to the basket · Undo" for 5 s and waits for it to close.
+- `_undoSlip(messenger, onUndo)` — shows "Moved to the basket · Undo" for 5 s (rising 220 ms, leaving 160 ms) and waits for it to close.
 - `_MenuHeading` — the menu's title (full name) and seal mark. `_MenuThread` — the stitched divider above Delete.
 
 ### `lib/features/organize/sheets.dart` — the sheets
@@ -311,17 +314,18 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 ### `lib/features/shelf/shelf_screen.dart` — home
 - **`ShelfScreen`** — constants `gutter` (20), `spineGap` (6), `deskCap` (8 sheets).
 - **`_ShelfScreenState`**
-  - `_selected` / `_selecting` — Select mode (W4); `_overPage` — show "Release to make a notebook" while a page is held over another.
+  - `_selected` / `_selecting` — Select mode (W4); `_overPage` — show "Release to make a notebook" while a page is held over another; `_lifted` — the notebook raised off its board while it opens; `_ribbon` — the ribbon's key, so a new page can rise from it.
   - `_toggle(id)` — select/deselect (leaving Select mode when none remain).
   - `_actOnChosen(action)` — leaves Select mode and runs Move to… / Delete / Make notebook on the chosen pages.
-  - `_showNew()` — the New sheet: New page / New notebook.
+  - `_showNew()` — the New sheet: New page (rising from the ribbon) / New notebook.
   - `_push(screen)` — open Index, Basket, Settings, All loose pages.
   - `build` — Pinned shelf (if any), *Notebooks* heading + bookcase, *Loose pages* heading + desk (8 sheets, then "All loose pages (n)"), the drag hint, and the ribbon. Counts and empty messages wait for `library.ready`.
   - `_shelfBar(...)` — seal + "Quire", lamp (toggles the light until the next change), Index, More (Basket, Settings, Sign out).
   - `_selectBar(...)` — "✕ n selected", Move to…, Delete, Make notebook.
   - `_bookcase(library)` — fills boards with spines (wrapping rows) or shows an empty note.
-  - `_spine(nb, tabRoom, {lean})` — a spine as a drop target (glows while a page is held over it); tap opens, hold opens the menu.
-  - `_sheet(page, tuck, {pinned})` — a desk sheet: tap opens (or selects); wrapped in `_DragSheet` outside Select mode.
+  - `_spine(nb, tabRoom, {lean})` — a spine as a drop target (glows while a page is held over it), sewn while new, lifting away when deleted; tap opens, hold opens the menu.
+  - `_openBook(spine, nb)` — lifts the spine, opens the notebook out of its cloth front, and lets the book settle back when the notebook closes.
+  - `_sheet(page, tuck, {pinned})` — a desk sheet: tap opens it out of the sheet (or selects); wrapped in `_DragSheet` outside Select mode and in `Leaving`.
   - `_rowFree(row, width)` — space left on a board (to decide whether the last book leans).
   - `_shelfRows(notebooks, width)` — splits notebooks into boards in fixed order.
 - **`_DragSheet`** — hold still → menu; hold and move → drag (lifted copy with a bigger shadow and slight tilt, light vibration). Also a drop target for another page (stitched outline). Movement under 12 px counts as "didn't move".
@@ -334,11 +338,12 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 - **`_EmptyNote`** — a quiet italic line. **`_Heading`** — a section title, optional count, stitched thread.
 
 ### `lib/features/shelf/all_loose_screen.dart`
-- **`AllLooseScreen`** — every loose page as a list (tap opens, hold for the menu), for when the desk has more than 8.
+- **`AllLooseScreen`** — every loose page as a list (tap opens the page out of its row, hold for the menu), for when the desk has more than 8.
 
 ### `lib/features/notebook/notebook_screen.dart`
 - **`NotebookScreen(notebookId)`** — W6.
 - **`_NotebookScreenState`** — reads the library in `initState` (Riverpod forbids `ref` in `dispose`); `dispose` reseals the notebook one microtask later. `_leave()` returns to the Shelf if the notebook disappears or its seal closes. `build` shows the cloth strip, name, "XII · 12 pages", tags, then contents rows (pinned first, a stitched thread after them) and the ribbon (new page straight into this notebook).
+- Each contents row opens its page out of the row and lifts away when deleted (`Leaving`).
 - **`_ContentsRow`** — one contents line: paperclip if pinned, folio, title with leaders, date; tap opens, hold opens the page menu.
 - **`_TitleAndLeader`** — measures the title's last line and draws dot leaders from its end to the date, like a printed table of contents. **`_Leader`** — the dots.
 
@@ -351,6 +356,7 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
   - `_close()` — goes back if the page disappears or locks (screen off).
   - `dispose` — reseals the page one microtask later (a sealed page reseals when left).
   - `_scheduleSave()` (0.5 s debounce) → `_save()` → `Library.savePage` (title newlines become spaces).
+  - `_inking` / `_inked` / `_inkLine(line)` — a box just ticked: its line's real strike is held back (in `_syncStrikes`) until the drawn strike reaches the end of the words, then applied and saved.
   - `_normalize()` → `_sanitize()` (keeps only bold, italic, underline, strike, the 5 inks and checklists; removes pasted headings, links, sizes, other colours) + `_syncStrikes()` (checked items are struck through; unchecking removes the strike).
   - `_writeAtEnd()` — tapping the blank paper puts the caret after the last word.
   - `_leave()` — save + discard if blank.
@@ -358,7 +364,8 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
   - `_editor(...)` — the Quill editor: text sized exactly to the ruling, custom checkbox builder, ink colours, strike style, a blank ruled line above checklist items.
 - **`_DateMargin`** — folio, day numeral and month in the margin (spoken as one sentence).
 - **`_Sheet`** — the raised paper with its shadow. **`_Ruling`** — draws the faded-rose margin line.
-- **`_InkCheckbox`** — a drawn ink box (ticked when checked) that speaks its item's words; **`_BoxPainter`** draws it.
+- **`_InkCheckbox`** / `_InkCheckboxState` — a drawn ink box (ticked when checked) that speaks its item's words. Just ticked (`inking`), its `_pen` animation draws the tick and then a strike through the words. `_words()` finds the item's text (the line's `RenderParagraph`) and returns one rectangle per line of words, in the box's coordinates. `strikeLands` is when the drawn strike ends.
+- **`_BoxPainter`** — draws the box and as much of the tick as `tick` says. **`_partOf(path, share)`** — the first part of a path, as a pen would have drawn it. **`_StrikePainter`** — the strike drawn left to right across each line, fading as the real one lands.
 - **`_Ruled`** / **`_Lines`** — the ruled lines under each line of writing, running across the margin.
 - **`_GenerousHit`** / **`_RenderGenerousHit`** — accepts taps a little outside the checkbox (a ~48 px target) without changing layout.
 - **`_EditedMargin`** — "edited" and the short time on the margin's ruling; `_sideRoom` keeps it clear of the margin line.
@@ -408,7 +415,8 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 - **`InkButton`** (ink-filled primary), **`InkOutlineButton`** (outlined choice), **`QuietButton`** (soft-ink text action).
 - **`InkField`** — underlined field with an italic label; `obscure` for passwords; `last` picks Done vs Next.
 - **`SheetNote`** (quiet copy; `strong` = italic ink for warnings and errors, never red), **`SheetTitle`**.
-- **`showPaperSheet(context, builder:, padded:)`** — every sheet's frame: paper, 3 px corners, stitched thread handle, keyboard-aware, 250 ms (or no animation).
+- **`showPaperSheet(context, builder:, padded:)`** — every sheet's frame: paper, 3 px corners, stitched thread handle, keyboard-aware, 250 ms in and `sheetExit` (200 ms) out, or no animation. Records when it closed.
+- **`untilSheetsClear()`** — waits for a sheet that just closed to finish leaving, so what happens next on the screen beneath is seen.
 - **`SheetAction`** — one 56 px menu row (icon or drawn object + label).
 - **`Shake`** — shakes its child twice when `trigger` changes (wrong password); still when animations are removed.
 - **`say(context, message)`** — a short snackbar.
@@ -431,11 +439,29 @@ Top-level functions that screens call. Anything that changes, moves or reveals a
 ### `lib/widgets/spine.dart`
 - **`Spine`** — a notebook standing on the shelf.
   - Sizes: `widthFor(pages, {sealed})` (48–72 px by page count, fixed 56 when sealed so size never leaks), `heightOf(context, title)` (one of four book formats per title, growing with text size), `leanAngle`/`leanRoom` (the last book on a part-filled shelf leans on its neighbour), `tabRise`, `topDepth`/`sideDepth` (the visible top and side).
+  - `lifted` — raised 8 px off the board (120 ms up, 240 ms back down); `sewing` — just bound, stitched by `_Sewing`.
   - Draws the side face, top face (page block), tag tab, cloth front with title, seal, paperclip, and a brass glow when it's a drop target. Speaks "Title, notebook, 12 pages / sealed, pinned, tagged …".
 - **`_SpineLabel`** — the gold title and Roman count down the spine: one line scaled to fit (never below 12), otherwise two lines broken between words.
 - **`_Lean`** — tilts a book so its top rests on its neighbour.
 - **`_Cloth`** — the tappable cloth front. **`_SpinePainter`** — cloth weave, rounded-spine light, raised gold bands, sewn headband.
 - **`_SideFace`**, **`_TopFace`** — the book's visible right side and top (cloth edge and page block with leaf lines).
+- **`_Sewing`** — binding: stitches run down both joints, top to bottom (65% of the time), then the thread sinks into the cloth.
+
+### `lib/widgets/paper_route.dart` — screens that open out of things
+- **`rectOf(context)`** — where a widget sits on the screen (null if not laid out).
+- **`PaperRoute({builder, from, fill})`** — a `MaterialPageRoute` that opens out of `from` in `fill` (paper, or a notebook's cloth): 320 ms open, 240 ms back. The screen behind stays still (`canTransitionFrom` is false). While a back swipe drives it (`_bySwipe`), the theme's predictive back plays alone; any other return folds the screen back into its place. With no `from`, or "Remove animations", it is a plain route.
+- **`_OpenFrom`** — the transition: a box moves from `from` to the full screen, carrying a shadow that peaks mid-way; the screen is scaled to cover the box (top edges aligned), clipped to it, and fades in over the object's colour.
+- **`_RectClip`** — clips to the moving box.
+
+### `lib/widgets/cues.dart` — motion that crosses screens
+- **`IdSet`** — a set of ids as a Riverpod notifier (`add`, `remove`).
+- **`leavingProvider`** — items lifting away to the Basket. **`sewingProvider`** — notebooks just bound.
+- **`leaveTime`** (200 ms), **`sewTime`** (680 ms).
+- **`farewell(context, ref, ids)`** — waits for any closing sheet, marks the ids leaving, waits `leaveTime`, clears them. Returns at once with "Remove animations".
+- **`sew(ref, id)`** — marks a new notebook to be sewn for `sewTime`.
+- **`Leaving({id, child})`** — wraps an item that lifts 10 px and fades while its id is leaving.
+
+All motion timers multiply by Flutter's `timeDilation` (always 1 except when animations are slowed for debugging), so the drawn strike, the farewell and the sewing stay in step with their animations.
 
 ### Outside `lib/`
 - **`android/.../MainActivity.kt`** — handles `quire/window` → `setSecure` (adds or clears `FLAG_SECURE`).

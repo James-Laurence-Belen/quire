@@ -348,7 +348,20 @@ A page is one sheet, at most 600px wide and centred, inset at least 10px from th
 
 Until the first pages arrive from the store, the Shelf shows its furniture without counts or empty-state lines, so a slow start never reads as lost notes.
 
-Motion follows the phone's "Remove animations" setting: pages fade instead of sliding, the theme switch is instant, and sheets appear without rising. Otherwise pages use Android's predictive back, so a back swipe previews the Shelf behind the page.
+Motion follows the phone's "Remove animations" setting: pages fade instead of sliding, the theme switch is instant, and sheets appear without rising. Otherwise pages use Android's predictive back, so a back swipe previews the Shelf behind the page. See Motion.
+
+## Motion
+
+Handled paper: things move the way the object would in a hand. Paper slides and settles, a book comes off its shelf, wax presses, ink is drawn, thread is sewn. Nothing bounces, and nothing moves only to decorate.
+
+- **Weight.** Arrivals decelerate (ease-out cubic) and settle without overshoot; leaving speeds up (ease-in). Exits take about two-thirds of the entrance.
+- **From where it is.** A screen opens out of the thing tapped: a desk sheet or contents row grows into its page, a spine lifts 8px off its board (120ms) and opens into its notebook in its cloth colour, a new page rises from the ribbon. The screen behind stays still. 320ms open, 240ms back; a back swipe keeps Android's predictive back, any other return folds the screen back into its place.
+- **Ink is drawn.** Ticking a checklist box draws the tick (about 150ms), then a stroke runs left to right through the item's words, line by line, to where the real strike lands and softens them (420ms in all).
+- **Binding is sewn.** A new notebook's spine is stitched down both joints, top to bottom, then the thread sinks into the cloth (680ms). The two `thread` pulses land on the first stitch and the last.
+- **Leaving.** An item sent to the Basket lifts 10px and fades (200ms), after any menu has finished closing, then the Undo slip rises from the foot (220ms in, 160ms out).
+- **Light is slow, hands are quick.** Only the change of light takes 400ms; everything touched takes 320ms or less.
+
+With "Remove animations": screens cross-fade, ticks and strikes appear complete, the seal and spines stay still, nothing is sewn, and deleting is immediate. Confirmations (the slip, the strike) still show.
 
 The layout responds to text size. Spine height scales with the text scale (clamped 1.0 to 1.6), tab height is the scaled 12px plus 8, and the ribbon drops "New" and keeps only "+" when 19px text would render above 22px.
 
@@ -476,6 +489,7 @@ A floating snackbar with an ink fill and paper text.
 - **Do** keep a page's head unruled and rule its body, with the rules running across the margin column.
 - **Do** show formatting only while writing, in the ink strip above the keyboard, and mark a chosen tool with full ink and a stitched underline.
 - **Do** strike checked items in ink and soften their words.
+- **Do** open a screen out of the object that was tapped, and draw ink and thread rather than switching them on.
 
 ### Don't:
 - **Don't** use seal red anywhere except wax seals, including errors.
@@ -486,4 +500,5 @@ A floating snackbar with an ink fill and paper text.
 - **Don't** draw a perfectly circular seal or perfectly regular stitches.
 - **Don't** offer red ink, or let pen inks color anything but words.
 - **Don't** give bottom sheets rounded Material corners or a drag-handle pill. They are paper with a stitched thread.
+- **Don't** use bounce, elastic or overshoot curves, page curls, parallax, or staggered list entrances.
 - **Don't** bring back anything from the rejected "Study Cards on a Ring" world (index cards, binder rings, teal box).

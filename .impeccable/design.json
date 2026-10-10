@@ -454,6 +454,26 @@
         "name": "autosave",
         "value": "500ms debounce, plus save on leave",
         "purpose": "No save button; a blank page is discarded on leave."
+      },
+      {
+        "name": "open-from-object",
+        "value": "320ms ease-out cubic open, 240ms ease-in back; screen covers the tapped object's box",
+        "purpose": "A sheet grows into its page, a spine (lifted 8px, 120ms) opens into its notebook, a new page rises from the ribbon. Back swipe keeps predictive back."
+      },
+      {
+        "name": "ink-drawn",
+        "value": "420ms: tick 0-35%, strike 30-85%, real strike lands at 85%",
+        "purpose": "Ticking a checklist item draws the tick, then strikes the words left to right."
+      },
+      {
+        "name": "sewn",
+        "value": "680ms: stitches 0-65%, then fade",
+        "purpose": "A new notebook's spine is stitched down both joints; thread haptic on first and last stitch."
+      },
+      {
+        "name": "leave",
+        "value": "200ms ease-in, lift 10px and fade, after any sheet clears (200ms)",
+        "purpose": "Items going to the Basket; the Undo slip rises 220ms in, 160ms out."
       }
     ],
     "breakpoints": []
