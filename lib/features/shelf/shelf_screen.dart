@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/settings.dart';
@@ -6,6 +7,8 @@ import '../../data/library.dart';
 import '../../data/session.dart';
 import '../../theme/quire_palette.dart';
 import '../../widgets/book_objects.dart';
+import '../../widgets/cues.dart';
+import '../../widgets/paper_route.dart';
 import '../../widgets/paper_ui.dart';
 import '../../widgets/room.dart';
 import '../../widgets/shelf_parts.dart';
@@ -38,6 +41,11 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
 
   bool get _selecting => _selected != null;
 
+  /// The notebook raised off its board while it opens.
+  String? _lifted;
+
+  final _ribbon = GlobalKey();
+
   void _toggle(String id) => setState(() {
     final s = _selected!;
     if (!s.remove(id)) s.add(id);
@@ -57,6 +65,9 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
   }
 
   Future<void> _showNew() async {
+    // A new page rises from the ribbon.
+    final ribbon = _ribbon.currentContext;
+    final from = ribbon == null ? null : rectOf(ribbon);
     final choice = await showPaperSheet<String>(
       context,
       padded: false,
@@ -77,7 +88,7 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
       ),
     );
     if (!mounted) return;
-    if (choice == 'page') newPage(context, ref);
+    if (choice == 'page') newPage(context, ref, from: from);
     if (choice == 'notebook') await newNotebook(context, ref);
   }
 
@@ -211,7 +222,7 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
                 Positioned(
                   right: ShelfScreen.gutter,
                   bottom: 0,
-                  child: RibbonButton(onPressed: _showNew),
+                  child: RibbonButton(key: _ribbon, onPressed: _showNew),
                 ),
             ],
           ),
@@ -353,53 +364,91 @@ class _ShelfScreenState extends ConsumerState<ShelfScreen> {
 
   /// A spine: tap opens, hold for the menu, drop a loose page on it to
   /// add the page.
-  Widget _spine(Notebook nb, bool tabRoom, {bool lean = false}) =>
-      DragTarget<NotePage>(
-        onWillAcceptWithDetails: (d) => d.data.notebookId != nb.id,
-        onAcceptWithDetails: (d) => dropOnSpine(context, ref, d.data, nb),
-        builder: (context, candidates, _) => Spine(
-          title: nb.title,
-          cloth: nb.cloth,
-          pages: nb.pages,
-          tag: nb.tag,
-          sealed: nb.sealed,
-          pinned: nb.pinned,
-          reserveTabRoom: tabRoom,
-          lean: lean,
-          glow: candidates.isNotEmpty,
-          onTap: _selecting ? null : () => openNotebook(context, ref, nb),
-          onLongPress: _selecting ? null : () => notebookMenu(context, ref, nb),
-        ),
-      );
+  Widget _spine(Notebook nb, bool tabRoom, {bool lean = false}) => Leaving(
+    id: nb.id,
+    child: DragTarget<NotePage>(
+      onWillAcceptWithDetails: (d) => d.data.notebookId != nb.id,
+      onAcceptWithDetails: (d) => dropOnSpine(context, ref, d.data, nb),
+      builder: (context, candidates, _) => Spine(
+        title: nb.title,
+        cloth: nb.cloth,
+        pages: nb.pages,
+        tag: nb.tag,
+        sealed: nb.sealed,
+        pinned: nb.pinned,
+        reserveTabRoom: tabRoom,
+        lean: lean,
+        glow: candidates.isNotEmpty,
+        lifted: _lifted == nb.id,
+        sewing: ref.watch(sewingProvider.select((s) => s.contains(nb.id))),
+        onTap: _selecting ? null : () => _openBook(context, nb),
+        onLongPress: _selecting ? null : () => notebookMenu(context, ref, nb),
+      ),
+    ),
+  );
+
+  /// The book rises off its board, opens out of its cloth, and settles
+  /// back when the notebook is closed.
+  Future<void> _openBook(BuildContext spine, Notebook nb) async {
+    final box = rectOf(spine);
+    // The cloth front: the bottom of the spine's box, raised as it lifts.
+    final from = box == null
+        ? null
+        : Rect.fromLTWH(
+            box.left,
+            box.bottom - Spine.heightOf(spine, nb.title) - 8,
+            Spine.widthFor(nb.pages, sealed: nb.sealed),
+            Spine.heightOf(spine, nb.title),
+          );
+    await openNotebook(
+      context,
+      ref,
+      nb,
+      from: from,
+      lift: () async {
+        if (MediaQuery.disableAnimationsOf(context)) return;
+        setState(() => _lifted = nb.id);
+        await Future<void>.delayed(
+          const Duration(milliseconds: 130) * timeDilation,
+        );
+      },
+    );
+    if (mounted && _lifted == nb.id) setState(() => _lifted = null);
+  }
 
   /// A loose page: tap opens (or selects); hold for the menu; hold and
   /// move to drag it onto another page or a spine.
   Widget _sheet(NotePage page, double tuck, {bool pinned = false}) {
     final selected = _selected?.contains(page.id) ?? false;
-    final sheet = DeskSheet(
-      title: page.displayTitle,
-      date: dayLabel(page.edited),
-      tags: page.tags,
-      sealed: page.sealed,
-      pinned: pinned,
-      tuck: tuck,
-      selected: selected,
-      onTap: _selecting
-          ? () => _toggle(page.id)
-          : () => openPage(context, ref, page),
-    );
-    if (_selecting) return sheet;
-    return _DragSheet(
-      page: page,
-      onHold: () => pageMenu(
-        context,
-        ref,
-        page,
-        onSelect: pinned ? null : () => setState(() => _selected = {page.id}),
+    final sheet = Builder(
+      builder: (context) => DeskSheet(
+        title: page.displayTitle,
+        date: dayLabel(page.edited),
+        tags: page.tags,
+        sealed: page.sealed,
+        pinned: pinned,
+        tuck: tuck,
+        selected: selected,
+        onTap: _selecting
+            ? () => _toggle(page.id)
+            : () => openPage(context, ref, page, from: rectOf(context)),
       ),
-      onOver: (over) => setState(() => _overPage = over),
-      onDropPage: (dragged) => makeNotebook(context, ref, [page, dragged]),
-      child: sheet,
+    );
+    if (_selecting) return Leaving(id: page.id, child: sheet);
+    return Leaving(
+      id: page.id,
+      child: _DragSheet(
+        page: page,
+        onHold: () => pageMenu(
+          context,
+          ref,
+          page,
+          onSelect: pinned ? null : () => setState(() => _selected = {page.id}),
+        ),
+        onOver: (over) => setState(() => _overPage = over),
+        onDropPage: (dragged) => makeNotebook(context, ref, [page, dragged]),
+        child: sheet,
+      ),
     );
   }
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/library.dart';
+import '../../widgets/cues.dart';
+import '../../widgets/paper_route.dart';
 import '../../widgets/paper_ui.dart';
 import '../organize/actions.dart';
 
@@ -20,16 +22,21 @@ class AllLooseScreen extends ConsumerWidget {
         padding: EdgeInsets.only(top: 8, bottom: 24 + inset),
         children: [
           for (final page in loose)
-            ItemRow(
-              title: page.displayTitle,
-              sealed: page.sealed,
-              detail: [
-                dayLabel(page.edited),
-                if (page.tags.isNotEmpty)
-                  page.tags.map((t) => t.name).join(', '),
-              ].join(' · '),
-              onTap: () => openPage(context, ref, page),
-              onLongPress: () => pageMenu(context, ref, page),
+            Leaving(
+              id: page.id,
+              child: Builder(
+                builder: (row) => ItemRow(
+                  title: page.displayTitle,
+                  sealed: page.sealed,
+                  detail: [
+                    dayLabel(page.edited),
+                    if (page.tags.isNotEmpty)
+                      page.tags.map((t) => t.name).join(', '),
+                  ].join(' · '),
+                  onTap: () => openPage(context, ref, page, from: rectOf(row)),
+                  onLongPress: () => pageMenu(context, ref, page),
+                ),
+              ),
             ),
         ],
       ),

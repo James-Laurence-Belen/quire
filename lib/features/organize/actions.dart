@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/settings.dart';
 import '../../data/library.dart';
+import '../../theme/quire_palette.dart';
 import '../../widgets/book_objects.dart';
+import '../../widgets/cues.dart';
+import '../../widgets/paper_route.dart';
 import '../../widgets/paper_ui.dart';
 import '../notebook/notebook_screen.dart';
 import '../page/page_screen.dart';
@@ -56,25 +59,42 @@ Future<void> _withAccess(
 
 bool _idle(BuildContext context) => ModalRoute.of(context)?.isCurrent ?? true;
 
-Future<void> openPage(BuildContext context, WidgetRef ref, NotePage page) =>
-    _open(
-      context,
-      ref,
-      id: page.id,
-      sealed: page.sealed,
-      title: page.displayTitle,
-      screen: PageScreen(pageId: page.id),
-    );
+/// Opens a page, growing out of [from] (the sheet or row tapped) when
+/// given.
+Future<void> openPage(
+  BuildContext context,
+  WidgetRef ref,
+  NotePage page, {
+  Rect? from,
+}) => _open(
+  context,
+  ref,
+  id: page.id,
+  sealed: page.sealed,
+  title: page.displayTitle,
+  screen: PageScreen(pageId: page.id),
+  from: from,
+);
 
-Future<void> openNotebook(BuildContext context, WidgetRef ref, Notebook book) =>
-    _open(
-      context,
-      ref,
-      id: book.id,
-      sealed: book.sealed,
-      title: book.title,
-      screen: NotebookScreen(notebookId: book.id),
-    );
+/// Opens a notebook out of its spine ([from]). [lift] plays just before it
+/// opens, after any password.
+Future<void> openNotebook(
+  BuildContext context,
+  WidgetRef ref,
+  Notebook book, {
+  Rect? from,
+  Future<void> Function()? lift,
+}) => _open(
+  context,
+  ref,
+  id: book.id,
+  sealed: book.sealed,
+  title: book.title,
+  screen: NotebookScreen(notebookId: book.id),
+  from: from,
+  fill: book.cloth,
+  lift: lift,
+);
 
 /// Asks for the password first if the item is sealed and closed.
 Future<void> _open(
@@ -84,31 +104,51 @@ Future<void> _open(
   required bool sealed,
   required String title,
   required Widget screen,
+  Rect? from,
+  Cloth? fill,
+  Future<void> Function()? lift,
 }) async {
   if (!_idle(context)) return;
   // Captured now: the tapped item may rebuild while the password sheet
   // is up.
   final navigator = Navigator.of(context);
+  final palette = QuirePalette.of(context);
   if (sealed && !ref.read(libraryProvider).isOpen(id)) {
     final ok = await showUnsealSheet(context, id: id, title: title);
     if (!ok) return;
   }
-  await navigator.push(MaterialPageRoute<void>(builder: (_) => screen));
+  await lift?.call();
+  await navigator.push(
+    PaperRoute<void>(
+      builder: (_) => screen,
+      from: from,
+      fill: fill?.of(palette),
+    ),
+  );
 }
 
-/// A new page, straight onto the editor (loose, or in a notebook).
-void newPage(BuildContext context, WidgetRef ref, {String? notebookId}) {
+/// A new page, straight onto the editor (loose, or in a notebook), rising
+/// from [from] (the ribbon) when given.
+void newPage(
+  BuildContext context,
+  WidgetRef ref, {
+  String? notebookId,
+  Rect? from,
+}) {
   if (!_idle(context)) return;
   final id = _lib(ref).createPage(notebookId: notebookId);
-  Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: id)));
+  Navigator.of(context).push(
+    PaperRoute<void>(
+      builder: (_) => PageScreen(pageId: id),
+      from: from,
+    ),
+  );
 }
 
 Future<void> newNotebook(BuildContext context, WidgetRef ref) async {
   final made = await showNotebookSheet(context);
   if (made == null) return;
-  _lib(ref).createNotebook(made.$1, made.$2);
+  sew(ref, _lib(ref).createNotebook(made.$1, made.$2));
   ref.read(hapticsProvider).thread();
 }
 
@@ -396,7 +436,10 @@ Future<void> makeNotebook(
   await _withAccess(context, ref, ids, () async {
     final made = await showNotebookSheet(context);
     if (made == null) return;
-    _lib(ref).makeNotebook(made.$1, made.$2, [for (final p in pages) p.id]);
+    sew(
+      ref,
+      _lib(ref).makeNotebook(made.$1, made.$2, [for (final p in pages) p.id]),
+    );
     ref.read(hapticsProvider).thread();
   });
 }
@@ -409,6 +452,7 @@ Future<void> deletePages(
   List<NotePage> pages,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
+  await farewell(context, ref, [for (final p in pages) p.id]);
   for (final p in pages) {
     _lib(ref).deletePage(p.id);
   }
@@ -441,6 +485,7 @@ Future<void> deleteNotebook(
         for (final p in ref.read(libraryProvider).pages)
           if (p.notebookId == now.id) p,
       ];
+      await farewell(context, ref, [now.id]);
       _lib(ref).deleteNotebook(now.id, withPages: withPages);
       await _undoSlip(
         messenger,
@@ -461,6 +506,11 @@ Future<void> _undoSlip(
       duration: const Duration(seconds: 5),
       persist: false,
       action: SnackBarAction(label: 'Undo', onPressed: onUndo),
+    ),
+    // Rises from the foot of the screen, quicker to go than to come.
+    snackBarAnimationStyle: const AnimationStyle(
+      duration: Duration(milliseconds: 220),
+      reverseDuration: Duration(milliseconds: 160),
     ),
   );
   await slip.closed;

@@ -148,8 +148,9 @@ class Haptics {
   /// The wax seal pressing on.
   void press() => _play(HapticFeedback.heavyImpact);
 
-  /// Pages sewn into a notebook: two soft pulses.
-  void thread() => _twice(HapticFeedback.lightImpact, 120);
+  /// Pages sewn into a notebook: two soft pulses, on the first stitch and
+  /// the last (the spine's sewing on the Shelf).
+  void thread() => _twice(HapticFeedback.lightImpact, 440);
 
   /// Picking something up to drag; unsealing; adding to a spine.
   void light() => _play(HapticFeedback.lightImpact);

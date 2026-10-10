@@ -5,6 +5,8 @@ import '../../data/library.dart';
 import '../../theme/quire_palette.dart';
 import '../../theme/quire_theme.dart';
 import '../../widgets/book_objects.dart';
+import '../../widgets/cues.dart';
+import '../../widgets/paper_route.dart';
 import '../../widgets/room.dart';
 import '../../widgets/shelf_parts.dart';
 import '../organize/actions.dart';
@@ -164,10 +166,20 @@ class _NotebookScreenState extends ConsumerState<NotebookScreen> {
                   itemBuilder: (context, i) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _ContentsRow(
-                        page: pages[i],
-                        onTap: () => openPage(context, ref, pages[i]),
-                        onHold: () => pageMenu(context, ref, pages[i]),
+                      Leaving(
+                        id: pages[i].id,
+                        child: Builder(
+                          builder: (row) => _ContentsRow(
+                            page: pages[i],
+                            onTap: () => openPage(
+                              context,
+                              ref,
+                              pages[i],
+                              from: rectOf(row),
+                            ),
+                            onHold: () => pageMenu(context, ref, pages[i]),
+                          ),
+                        ),
                       ),
                       if (i == pinnedCount - 1 && pinnedCount < pages.length)
                         const Padding(
@@ -183,9 +195,16 @@ class _NotebookScreenState extends ConsumerState<NotebookScreen> {
             Positioned(
               right: 20,
               bottom: 0,
-              child: RibbonButton(
-                onPressed: () => newPage(context, ref, notebookId: book.id),
-                label: 'New page in ${book.title}',
+              child: Builder(
+                builder: (ribbon) => RibbonButton(
+                  onPressed: () => newPage(
+                    context,
+                    ref,
+                    notebookId: book.id,
+                    from: rectOf(ribbon),
+                  ),
+                  label: 'New page in ${book.title}',
+                ),
               ),
             ),
           ],

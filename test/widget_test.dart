@@ -215,6 +215,46 @@ void main() {
     expect(keys, {'bold'});
   });
 
+  testWidgets('a ticked item is struck once its ink is drawn', (tester) async {
+    final container = await pumpApp(tester, MemoryNoteStore(sampleItems()));
+    final lib = container.read(libraryProvider.notifier);
+    final id = lib.createPage();
+    lib.savePage(
+      id,
+      title: 'List',
+      body: [
+        {'insert': 'Sourdough loaf'},
+        {
+          'insert': '\n',
+          'attributes': {'list': 'unchecked'},
+        },
+      ],
+    );
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(
+      nav.push(MaterialPageRoute<void>(builder: (_) => PageScreen(pageId: id))),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.checked == false,
+      ),
+    );
+    // The tick and strike are drawn; the real strike lands as they end.
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 1));
+    nav.pop();
+    await tester.pumpAndSettle();
+
+    final body = container.read(libraryProvider).page(id)!.body;
+    expect(
+      body.firstWhere((op) => op['insert'] == 'Sourdough loaf')['attributes'],
+      {'strike': true},
+    );
+    expect(body.last['attributes'], {'list': 'checked'});
+  });
+
   testWidgets('a 40-character notebook name renders without overflow', (
     tester,
   ) async {

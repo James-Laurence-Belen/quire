@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/quire_palette.dart';
@@ -201,6 +202,21 @@ class SheetTitle extends StatelessWidget {
   }
 }
 
+/// How long a sheet takes to leave.
+const sheetExit = Duration(milliseconds: 200);
+
+DateTime? _sheetClosed;
+
+/// Waits for a sheet that just closed to finish leaving, so what happens
+/// next on the screen beneath (an item lifting away) is seen, not hidden
+/// behind it.
+Future<void> untilSheetsClear() async {
+  final closed = _sheetClosed;
+  if (closed == null) return;
+  final left = sheetExit * timeDilation - DateTime.now().difference(closed);
+  if (left > Duration.zero) await Future<void>.delayed(left);
+}
+
 /// Paper rising from the bottom: 3px corners and a stitched thread where
 /// a drag handle would be. Swipe down or tap the dimmed room to close.
 Future<T?> showPaperSheet<T>(
@@ -215,7 +231,10 @@ Future<T?> showPaperSheet<T>(
     useSafeArea: true,
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation
-        : AnimationStyle(duration: const Duration(milliseconds: 250)),
+        : AnimationStyle(
+            duration: const Duration(milliseconds: 250),
+            reverseDuration: sheetExit,
+          ),
     backgroundColor: p.paperRaised,
     barrierColor: p.shadow.withValues(alpha: 0.45),
     shape: const RoundedRectangleBorder(
@@ -244,7 +263,7 @@ Future<T?> showPaperSheet<T>(
         ),
       ),
     ),
-  );
+  ).whenComplete(() => _sheetClosed = DateTime.now());
 }
 
 /// One row of an action list in a sheet: an ink icon (or a drawn object)

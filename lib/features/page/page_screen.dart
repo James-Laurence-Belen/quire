@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,11 @@ class _PageScreenState extends ConsumerState<PageScreen>
   StreamSubscription<DocChange>? _changes;
   Timer? _debounce;
   var _syncingStrikes = false;
+
+  /// The checklist line just ticked, while its ink is drawn: its strike
+  /// waits for the drawn one to reach the end of the words.
+  Node? _inking;
+  Timer? _inked;
 
   @override
   void initState() {
@@ -106,6 +112,7 @@ class _PageScreenState extends ConsumerState<PageScreen>
     Future.microtask(() => library.lock(id));
     WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
+    _inked?.cancel();
     _changes?.cancel();
     _quill.dispose();
     _title.dispose();
@@ -181,7 +188,10 @@ class _PageScreenState extends ConsumerState<PageScreen>
                   op.data == '\n' ||
                   (op.attributes?[Attribute.strikeThrough.key] == true),
             );
-            if (list == 'checked' && !struck && len > 1) {
+            if (list == 'checked' &&
+                !struck &&
+                len > 1 &&
+                !identical(line, _inking)) {
               _quill.formatText(offset, len - 1, Attribute.strikeThrough);
             } else if (list == 'unchecked' && len > 1) {
               final anyStrike = line.toDelta().toList().any(
@@ -202,6 +212,22 @@ class _PageScreenState extends ConsumerState<PageScreen>
     } finally {
       _syncingStrikes = false;
     }
+  }
+
+  /// A box just ticked: its tick and strike are drawn in ink, and the
+  /// real strike lands as the drawn one finishes.
+  void _inkLine(Node line) {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _inked?.cancel();
+    _inking = line;
+    // Kept in step with the drawing, even when animations are slowed.
+    _inked = Timer(_InkCheckbox.strikeLands * timeDilation, () {
+      _inking = null;
+      if (!mounted) return;
+      _syncStrikes();
+      _scheduleSave();
+      setState(() {});
+    });
   }
 
   /// Puts the caret after the last word and opens the keyboard.
@@ -461,9 +487,13 @@ class _PageScreenState extends ConsumerState<PageScreen>
                 p: p,
                 rhythm: _rhythm,
                 checked: config.value,
+                inking: identical(node, _inking),
                 label: node.toPlainText().trim(),
                 onChanged: (checked) {
-                  if (checked) ref.read(hapticsProvider).tick();
+                  if (checked) {
+                    ref.read(hapticsProvider).tick();
+                    _inkLine(node);
+                  }
                   config.onCheckboxTap(checked);
                 },
               );
@@ -658,11 +688,16 @@ class _Ruling extends CustomPainter {
 /// checklist line has a blank ruled line above it, and the target reaches
 /// up into it, so the box is a full ~48dp target that never overlaps the
 /// item above.
-class _InkCheckbox extends StatelessWidget {
+///
+/// Just ticked ([inking]), the tick is drawn with the pen and then a
+/// stroke runs left to right through the item's words, where the real
+/// strike lands.
+class _InkCheckbox extends StatefulWidget {
   const _InkCheckbox({
     required this.p,
     required this.rhythm,
     required this.checked,
+    required this.inking,
     required this.label,
     required this.onChanged,
   });
@@ -670,32 +705,126 @@ class _InkCheckbox extends StatelessWidget {
   final QuirePalette p;
   final double rhythm;
   final bool checked;
+  final bool inking;
   final String label;
   final ValueChanged<bool> onChanged;
 
+  /// The whole drawing: tick, then strike, then the drawn strike giving
+  /// way to the real one.
+  static const _drawing = Duration(milliseconds: 420);
+
+  /// When the drawn strike reaches the end of the words.
+  static const _strikeEnds = 0.85;
+  static final strikeLands = _drawing * _strikeEnds;
+
+  @override
+  State<_InkCheckbox> createState() => _InkCheckboxState();
+}
+
+class _InkCheckboxState extends State<_InkCheckbox>
+    with SingleTickerProviderStateMixin {
+  late final _pen = AnimationController(
+    vsync: this,
+    duration: _InkCheckbox._drawing,
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.inking) _pen.forward(from: 0);
+  }
+
+  @override
+  void didUpdateWidget(_InkCheckbox old) {
+    super.didUpdateWidget(old);
+    if (widget.inking && !old.inking) _pen.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _pen.dispose();
+    super.dispose();
+  }
+
+  /// The item's words, line by line, in this box's coordinates.
+  List<Rect> _words() {
+    final me = context.findRenderObject();
+    final line = me?.parent;
+    if (me is! RenderBox || line == null) return const [];
+    RenderParagraph? words;
+    void find(RenderObject o) {
+      if (words != null || identical(o, me)) return;
+      if (o is RenderParagraph) {
+        words = o;
+      } else {
+        o.visitChildren(find);
+      }
+    }
+
+    line.visitChildren(find);
+    final body = words;
+    if (body == null || !body.attached) return const [];
+    final text = body.text.toPlainText();
+    final toMe = body.getTransformTo(me);
+    final rows = <double, Rect>{};
+    // Word runs only, so the stroke stops at the last letter of each line
+    // rather than at the space where it wraps.
+    for (final run in RegExp(r'\S+').allMatches(text)) {
+      for (final b in body.getBoxesForSelection(
+        TextSelection(baseOffset: run.start, extentOffset: run.end),
+      )) {
+        final r = MatrixUtils.transformRect(toMe, b.toRect());
+        final key = r.top.roundToDouble();
+        rows[key] = rows[key]?.expandToInclude(r) ?? r;
+      }
+    }
+    return rows.values.toList()..sort((a, b) => a.top.compareTo(b.top));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final rhythm = widget.rhythm;
+    void toggle() => widget.onChanged(!widget.checked);
     // The wider target must be the outermost render object: the editor
     // hit-tests this widget directly, and inner wrappers reject taps
     // outside their own bounds.
     return _GenerousHit(
       slop: EdgeInsets.fromLTRB(9, rhythm * 0.6, 9, 0),
-      onTap: () => onChanged(!checked),
+      onTap: toggle,
       child: Semantics(
-        checked: checked,
-        label: label.isEmpty ? 'Checklist item' : label,
-        onTap: () => onChanged(!checked),
+        checked: widget.checked,
+        label: widget.label.isEmpty ? 'Checklist item' : widget.label,
+        onTap: toggle,
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => onChanged(!checked),
-          child: SizedBox(
-            width: rhythm,
-            height: rhythm,
-            child: Center(
-              child: CustomPaint(
-                size: Size.square(rhythm * 0.57),
-                painter: _BoxPainter(p.ink, checked),
+          onTap: toggle,
+          child: AnimatedBuilder(
+            animation: _pen,
+            builder: (context, _) => CustomPaint(
+              foregroundPainter: widget.checked && _pen.value < 1
+                  ? _StrikePainter(
+                      ink: widget.p.ink,
+                      t: _pen.value,
+                      words: _words,
+                    )
+                  : null,
+              child: SizedBox(
+                width: rhythm,
+                height: rhythm,
+                child: Center(
+                  child: CustomPaint(
+                    size: Size.square(rhythm * 0.57),
+                    painter: _BoxPainter(
+                      widget.p.ink,
+                      widget.checked,
+                      tick: Curves.easeOut.transform(
+                        (_pen.value / 0.35).clamp(0.0, 1.0),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -706,10 +835,13 @@ class _InkCheckbox extends StatelessWidget {
 }
 
 class _BoxPainter extends CustomPainter {
-  _BoxPainter(this.ink, this.checked);
+  _BoxPainter(this.ink, this.checked, {this.tick = 1});
 
   final Color ink;
   final bool checked;
+
+  /// How much of the tick is drawn.
+  final double tick;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -723,18 +855,76 @@ class _BoxPainter extends CustomPainter {
       RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(2)),
       pen,
     );
-    if (checked) {
-      final tick = Path()
+    if (checked && tick > 0) {
+      final mark = Path()
         ..moveTo(size.width * 0.2, size.height * 0.55)
         ..lineTo(size.width * 0.42, size.height * 0.76)
         ..lineTo(size.width * 0.84, size.height * 0.24);
-      canvas.drawPath(tick, pen..strokeWidth = 1.9);
+      final drawn = tick >= 1 ? mark : _partOf(mark, tick);
+      canvas.drawPath(drawn, pen..strokeWidth = 1.9);
     }
   }
 
   @override
   bool shouldRepaint(_BoxPainter old) =>
-      old.ink != ink || old.checked != checked;
+      old.ink != ink || old.checked != checked || old.tick != tick;
+}
+
+/// The first [share] of [path], as a pen would have drawn it so far.
+Path _partOf(Path path, double share) {
+  final out = Path();
+  final metrics = path.computeMetrics().toList();
+  var left = metrics.fold(0.0, (a, m) => a + m.length) * share;
+  for (final m in metrics) {
+    if (left <= 0) break;
+    out.addPath(m.extractPath(0, math.min(left, m.length)), Offset.zero);
+    left -= m.length;
+  }
+  return out;
+}
+
+/// The strike drawn through a just-ticked item, left to right across each
+/// line of its words, then fading as the real strike takes its place.
+class _StrikePainter extends CustomPainter {
+  _StrikePainter({required this.ink, required this.t, required this.words});
+
+  final Color ink;
+  final double t;
+
+  /// Read while painting, once the line is laid out.
+  final List<Rect> Function() words;
+
+  /// Where the strike crosses a line of words, from its top.
+  static const _strikeAt = 0.55;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const start = 0.3, end = _InkCheckbox._strikeEnds;
+    final drawn = Curves.easeInOut.transform(
+      ((t - start) / (end - start)).clamp(0.0, 1.0),
+    );
+    if (drawn <= 0) return;
+    final fade = ((t - end) / (1 - end)).clamp(0.0, 1.0);
+    final pen = Paint()
+      ..color = ink.withValues(alpha: ink.a * (1 - fade))
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    final rows = words();
+    var left = rows.fold(0.0, (a, r) => a + r.width) * drawn;
+    for (final r in rows) {
+      if (left <= 0) break;
+      final y = r.top + r.height * _strikeAt;
+      canvas.drawLine(
+        Offset(r.left, y),
+        Offset(r.left + math.min(left, r.width), y),
+        pen,
+      );
+      left -= r.width;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StrikePainter old) => old.t != t || old.ink != ink;
 }
 
 /// Ruled lines on the rhythm, under each line of writing. The page's head
